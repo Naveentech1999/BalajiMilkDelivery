@@ -1,0 +1,117 @@
+import { address, calc, dayQty, getProducts, unitLabel, type DeliveryMode } from './billing';
+import { money, monthLabel } from './format';
+import type { Customer, MonthlyRegister } from './types';
+
+const SHOP = 'BALAJI MILK POINT';
+/** The hosted preview cannot save files; say so instead of doing nothing. */
+function checkDownloads() {
+  if (import.meta.env.VITE_PREVIEW) throw new Error('Downloads and sharing are off in this preview. They work in the real app.');
+}
+const fileName = (s: string) => s.replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+
+function save(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+const billRows = (v: ReturnType<typeof calc>, fmt: (n: number) => string): [string, string][] => [
+  ['Regular milk', fmt(v.regular)],
+  ['Absent credit', '- ' + fmt(v.absent)],
+  [`Extra milk (${v.extraQty})`, fmt(v.extra)],
+  [`Returned (${v.returnedQty})`, '- ' + fmt(v.returned)],
+  ['Delivery charge', fmt(v.delivery)],
+  ['Opening balance', fmt(v.opening)],
+  ['Advance applied', '- ' + fmt(v.advance)],
+];
+
+export function customersCsv(customers: Customer[]) {
+  checkDownloads();
+  // Quote every cell and neutralise leading =+-@ so spreadsheets don't run them as formulas.
+  const cell = (v: unknown) => `"${String(v ?? '').replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+  const rows = [['Name', 'Apartment / flat', 'Floor', 'Address', 'Products', 'Daily qty', 'Rate'],
+    ...customers.map(c => [c.name, c.apartment, c.floor, c.address,
+      getProducts(c).map(p => `${p.brand} ${p.milkType}`).join('; '),
+      getProducts(c).map(p => `${p.dailyQuantity} ${p.unit}`).join('; '),
+      getProducts(c).map(p => p.unitPrice).join('; ')])];
+  save(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }), 'milk-customers.csv');
+}
+
+export async function billPdf(c: Customer, month: string, register: MonthlyRegister | undefined, mode: DeliveryMode) {
+  checkDownloads();
+  const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+  // The built-in PDF font has no rupee sign, so print "Rs."
+  const rs = (n: number) => money(n).replace('₹', 'Rs. ');
+  const v = calc(c, month, register, mode), pdf = new jsPDF();
+  pdf.setFontSize(18); pdf.text(SHOP, 14, 18);
+  pdf.setFontSize(10); pdf.text(monthLabel(month), 14, 26); pdf.text(c.name, 14, 34); pdf.text(address(c), 14, 40);
+  autoTable(pdf, { startY: 46, head: [['Description', 'Amount']], body: [...billRows(v, rs), ['Total due', rs(v.total)]], headStyles: { fillColor: [53, 94, 29] } });
+  pdf.save(`${fileName(c.name)}-${month}.pdf`);
+}
+
+/** Draws the bill as an image and opens the phone's share sheet (WhatsApp). */
+export async function shareBill(c: Customer, month: string, register: MonthlyRegister | undefined, mode: DeliveryMode) {
+  checkDownloads();
+  const v = calc(c, month, register, mode), products = getProducts(c), rows = billRows(v, money);
+  const canvas = document.createElement('canvas');
+  canvas.width = 900; canvas.height = 560 + products.length * 40 + rows.length * 64 + 130;
+  const x = canvas.getContext('2d')!;
+  const text = (s: string, px: number, py: number, font: string, color: string, align: CanvasTextAlign = 'left', max = 790) => {
+    x.font = `${font} Arial`; x.fillStyle = color; x.textAlign = align; x.fillText(s, px, py, max);
+  };
+  const box = (px: number, py: number, w: number, h: number, color: string) => { x.fillStyle = color; x.fillRect(px, py, w, h); };
+  box(0, 0, canvas.width, canvas.height, '#f1f5ea'); box(0, 0, 900, 180, '#355e1d');
+  text(SHOP, 55, 85, 'bold 46px', '#fff'); text(`Milk bill · ${monthLabel(month)}`, 55, 135, '28px', '#d9ee9f');
+  text(c.name, 55, 250, 'bold 36px', '#1d2b16'); text(address(c), 55, 295, '24px', '#5d6b55');
+  let y = 350;
+  for (const p of products) { text(`${p.brand} ${p.milkType} · ${p.dailyQuantity} ${unitLabel(p.unit, p.dailyQuantity)} daily · ${money(p.unitPrice)}`, 55, y, '24px', '#2f4a20'); y += 40; }
+  box(55, y, 790, 110, '#dfedbf');
+  text('PRESENT DAYS', 85, y + 40, 'bold 22px', '#355e1d'); text('ABSENT DAYS', 500, y + 40, 'bold 22px', '#355e1d');
+  text(String(v.deliveredDays), 85, y + 88, 'bold 36px', '#1d2b16'); text(String(v.absentDays), 500, y + 88, 'bold 36px', '#1d2b16');
+  y += 175;
+  for (const [label, amount] of rows) {
+    box(55, y - 38, 790, 56, '#fff'); text(label, 80, y, '26px', '#2f3d28'); text(amount, 820, y, '26px', '#2f3d28', 'right'); y += 64;
+  }
+  box(55, y - 30, 790, 84, '#355e1d');
+  text('TOTAL DUE', 80, y + 24, 'bold 32px', '#fff'); text(money(v.total), 820, y + 24, 'bold 36px', '#fff', 'right');
+
+  const blob = await new Promise<Blob>((ok, no) => canvas.toBlob(b => (b ? ok(b) : no(new Error('Could not create bill image'))), 'image/png'));
+  const file = new File([blob], `${fileName(c.name)}-${month}-bill.png`, { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: `Milk bill - ${c.name}` }); }
+    catch (e) { if ((e as Error).name !== 'AbortError') throw e; }
+    return '';
+  }
+  save(blob, file.name);
+  window.open('https://wa.me/?text=' + encodeURIComponent(`Milk bill for ${c.name} - ${monthLabel(month)}: ${money(v.total)}`), '_blank', 'noopener,noreferrer');
+  return 'Bill image downloaded. Attach it in the WhatsApp chat.';
+}
+
+export async function registerDocx(customers: Customer[], registers: MonthlyRegister[], month: string, mode: DeliveryMode) {
+  checkDownloads();
+  const { Document, Packer, Paragraph, Table, TableRow, TableCell, TextRun, AlignmentType, WidthType, PageOrientation } = await import('docx');
+  const widths = [650, 2800, 3900, 1300, 1300, 1100, 1100, 2000];
+  const header = ['S.No', 'Customer name', 'Milk type / Quantity', 'Present', 'Absent', 'Extra', 'Return', 'Amount (₹)'];
+  const rows = customers.map((c, n) => {
+    const r = registers.find(x => x.customerId === c.id), v = calc(c, month, r, mode);
+    let extra = 0, returned = 0;
+    Object.values(r?.days || {}).forEach(d => getProducts(c).forEach((p, i) => { const q = dayQty(d, p, i); extra += q.extra; returned += q.returned; }));
+    return [n + 1, c.name, getProducts(c).map(p => `${p.brand} ${p.milkType} - ${p.dailyQuantity} ${unitLabel(p.unit, p.dailyQuantity)}`).join('; '), v.deliveredDays, v.absentDays, extra, returned, v.total.toFixed(2)].map(String);
+  });
+  const row = (cells: string[], head = false) => new TableRow({
+    tableHeader: head, cantSplit: true,
+    children: cells.map((t, i) => new TableCell({
+      width: { size: widths[i], type: WidthType.DXA }, shading: head ? { fill: '355E1D' } : undefined,
+      margins: { top: 60, bottom: 60, left: 80, right: 80 },
+      children: [new Paragraph({ alignment: i === 0 || i > 2 ? AlignmentType.CENTER : AlignmentType.LEFT, children: [new TextRun({ text: t, bold: head, color: head ? 'FFFFFF' : '1D2B16', size: 19 })] })],
+    })),
+  });
+  const title = (t: string, size: number) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 140 }, children: [new TextRun({ text: t, bold: true, size, color: '355E1D' })] });
+  const document_ = new Document({ sections: [{
+    properties: { page: { size: { width: 11906, height: 16838, orientation: PageOrientation.LANDSCAPE }, margin: { top: 500, right: 550, bottom: 500, left: 550 } } },
+    children: [title(SHOP, 30), title(`Monthly Customer Register - ${monthLabel(month)}`, 23),
+      new Table({ width: { size: widths.reduce((a, b) => a + b), type: WidthType.DXA }, columnWidths: widths, rows: [row(header, true), ...rows.map(r => row(r))] }),
+      new Paragraph({ children: [new TextRun({ text: 'Amount includes delivery charge and bill adjustments.', italics: true, size: 16 })] })],
+  }] });
+  save(await Packer.toBlob(document_), `Balaji-Milk-Point-Register-${month}.docx`);
+}

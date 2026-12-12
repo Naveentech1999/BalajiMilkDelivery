@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "Balaji Milk Point",
+  "short_name": "Balaji Milk",
+  "description": "Balaji Milk Point delivery register and billing",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f5ea",
+  "theme_color": "#355e1d",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

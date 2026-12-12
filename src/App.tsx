@@ -1,0 +1,106 @@
+import { useEffect, useState } from 'react';
+import Layout, { type Page } from './components/Layout';
+import Login from './components/Login';
+import Splash from './components/Splash';
+import CustomerForm from './components/CustomerForm';
+import { Sheet } from './components/ui';
+import Dashboard from './pages/Dashboard';
+import Customers from './pages/Customers';
+import Register from './pages/Register';
+import Bills from './pages/Bills';
+import { Ledger, Payments, Reports, Settings } from './pages/Money';
+import type { DeliveryMode } from './lib/billing';
+import { registerDocx } from './lib/exports';
+import { dateKey } from './lib/format';
+import { store } from './lib/store';
+import type { Customer, MonthlyRegister, Payment } from './lib/types';
+
+export interface Actions {
+  openForm(c: Customer | null): void;
+  confirmDelete(c: Customer): void;
+  go(p: Page): void;
+  notify(message: string): void;
+  run(task: () => Promise<unknown>, success?: string): Promise<boolean>;
+}
+
+function readMode(): DeliveryMode {
+  try { return localStorage.getItem('balaji-mode') === 'daily' ? 'daily' : 'monthly'; } catch { return 'monthly'; }
+}
+
+export default function App() {
+  const [user, setUser] = useState<{ email: string } | null>();
+  const [splash, setSplash] = useState(true);
+  useEffect(() => store.onUser(setUser), []);
+  useEffect(() => { const t = setTimeout(() => setSplash(false), 3400); return () => clearTimeout(t); }, []);
+  if (splash || user === undefined) return <Splash />;
+  return user ? <Main email={user.email} /> : <Login />;
+}
+
+/** Live monthly register for one month; undefined while loading. */
+export function useRegisters(month: string, fail: (e: Error) => void) {
+  const [state, setState] = useState<{ month: string; rows: MonthlyRegister[] }>();
+  useEffect(() => store.registers(month, rows => setState({ month, rows }), e => { setState({ month, rows: [] }); fail(e); }), [month]);
+  return state?.month === month ? state.rows : undefined;
+}
+
+function Main({ email }: { email: string }) {
+  const [page, setPage] = useState<Page>('dashboard');
+  const [customers, setCustomers] = useState<Customer[]>();
+  const [payments, setPayments] = useState<Payment[]>([]);
+  const [notice, setNotice] = useState('');
+  const [sync, setSync] = useState<'synced' | 'saving' | 'error'>('synced');
+  const [form, setForm] = useState<{ customer: Customer | null }>();
+  const [doomed, setDoomed] = useState<Customer>();
+  const [mode, setModeState] = useState<DeliveryMode>(readMode);
+  const setMode = (m: DeliveryMode) => { setModeState(m); try { localStorage.setItem('balaji-mode', m); } catch { /* ignore */ } };
+  const fail = (e: Error) => setNotice(e.message);
+
+  useEffect(() => store.customers(setCustomers, e => { setCustomers([]); fail(e); }), []);
+  useEffect(() => store.payments(setPayments, fail), []);
+  useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(''), 4000); return () => clearTimeout(t); }, [notice]);
+
+  const actions: Actions = {
+    openForm: customer => setForm({ customer }),
+    confirmDelete: setDoomed,
+    go: p => { setPage(p); window.scrollTo(0, 0); },
+    notify: setNotice,
+    async run(task, success) {
+      setSync('saving');
+      try { await task(); setSync('synced'); if (success) setNotice(success); return true; }
+      catch (e) { setSync('error'); setNotice('Failed: ' + (e as Error).message); return false; }
+    },
+  };
+
+  async function exportRegister() {
+    try {
+      const month = dateKey().slice(0, 7);
+      const rows = await store.registersOnce(month);
+      await registerDocx(customers || [], rows, month, mode);
+    } catch (e) { setNotice('Word export failed: ' + (e as Error).message); }
+  }
+
+  if (!customers) return <div className="loading" role="status" aria-label="Loading"><span className="spinner" /></div>;
+  const props = { customers, payments, mode, actions };
+
+  return <Layout page={page} setPage={actions.go} email={email} demo={store.demo} sync={sync} onExport={() => void exportRegister()} onLogout={() => void store.logout()}>
+    {page === 'dashboard' && <Dashboard {...props} />}
+    {page === 'customers' && <Customers {...props} />}
+    {page === 'register' && <Register {...props} />}
+    {page === 'bills' && <Bills {...props} />}
+    {page === 'payments' && <Payments {...props} />}
+    {page === 'ledger' && <Ledger {...props} />}
+    {page === 'reports' && <Reports {...props} />}
+    {page === 'settings' && <Settings mode={mode} setMode={setMode} />}
+    {notice && <button className="toast" role="status" onClick={() => setNotice('')}>{notice}</button>}
+    {form && <CustomerForm customer={form.customer} onClose={() => setForm(undefined)} onSave={async data => {
+      const ok = await actions.run(() => store.saveCustomer(data, form.customer?.id), 'Customer saved');
+      if (ok) setForm(undefined);
+      return ok;
+    }} />}
+    {doomed && <Sheet title="Delete permanently?" onClose={() => setDoomed(undefined)}>
+      <p><strong>{doomed.name}</strong> and all their attendance, bills and payment history will be deleted. This cannot be undone.</p>
+      <footer><button className="btn ghost" onClick={() => setDoomed(undefined)}>Keep customer</button>
+        <button className="btn danger" onClick={() => { const id = doomed.id!; setDoomed(undefined); void actions.run(() => store.deleteCustomer(id), 'Customer and records deleted'); }}>Delete</button></footer>
+    </Sheet>}
+  </Layout>;
+}

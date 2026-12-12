@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Replace with the admin sign-in email(s) before publishing these rules.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email in ['your-admin@example.com'];
+    }
+    match /customers/{id}        { allow read, write: if isAdmin(); }
+    match /monthlyRegisters/{id} { allow read, write: if isAdmin(); }
+    match /monthlyBills/{id}     { allow read, write: if isAdmin(); }
+    match /payments/{id}         { allow read, write: if isAdmin(); }
+  }
+}
