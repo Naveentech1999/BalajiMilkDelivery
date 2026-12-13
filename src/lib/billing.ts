@@ -43,20 +43,31 @@ export function calc(c: Customer, month: string, register?: MonthlyRegister, mod
 }
 export type Bill = ReturnType<typeof calc>;
 
-/** Sold litres and value for one day (daily + extra - returned), grouped by brand and type. 1 packet = 0.5 L. */
+/** Litres in one packet: Mother Dairy is 5 packets to a litre, every other brand is 2. */
+export const packetLitres = (brand: string) => (brand.trim().toLowerCase() === 'mother dairy' ? 1 / 5 : 1 / 2);
+// "tm" and "TM " are the same type. Short codes are shown in capitals.
+const typeName = (t: string) => { const s = (t || '').trim() || 'Milk'; return s.length <= 3 ? s.toUpperCase() : s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); };
+
+export interface Sale { litres: number; amount: number }
+export interface BrandSale extends Sale { types: Record<string, Sale> }
+
+/** Sold litres and value for one day (daily + extra - returned), grouped by brand and then milk type. */
 export function daySummary(customers: Customer[], registers: MonthlyRegister[], day: string) {
-  const brands: Record<string, { litres: number; amount: number; types: Record<string, number> }> = {};
+  const brands: Record<string, BrandSale> = {};
   let litres = 0, amount = 0;
   for (const c of customers) {
     const entry = registers.find(r => r.customerId === c.id)?.days?.[day];
-    if (entry?.status !== 'delivered') continue;
     getProducts(c).forEach((p, i) => {
+      const brand = p.brand || 'Other';
+      const b = (brands[brand] ??= { litres: 0, amount: 0, types: {} });
+      // Every subscribed type gets a row, even before anyone is marked.
+      const t = (b.types[typeName(p.milkType)] ??= { litres: 0, amount: 0 });
+      if (entry?.status !== 'delivered') return;
       const q = dayQty(entry, p, i);
       const qty = Math.max(0, p.dailyQuantity + q.extra - q.returned);
-      const l = p.unit === 'packet' ? qty / 2 : qty;
-      const b = (brands[p.brand || 'Other'] ??= { litres: 0, amount: 0, types: {} });
-      b.litres += l; b.amount += qty * p.unitPrice; b.types[p.milkType || 'Other'] = (b.types[p.milkType || 'Other'] || 0) + l;
-      litres += l; amount += qty * p.unitPrice;
+      const l = p.unit === 'packet' ? qty * packetLitres(brand) : qty, money = qty * p.unitPrice;
+      for (const sale of [t, b]) { sale.litres += l; sale.amount += money; }
+      litres += l; amount += money;
     });
   }
   return { brands, litres, amount };

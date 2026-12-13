@@ -21,7 +21,7 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
   const paid = payments.filter(p => p.date?.startsWith(month)).reduce((s, p) => s + p.amount, 0);
   const summary = daySummary(active, rows, day);
   // The main brands always show; any other brand appears only when it was delivered.
-  const brands = [...new Set([...SALE_BRANDS, ...Object.keys(summary.brands)])];
+  const brands = [...new Set([...SALE_BRANDS, ...Object.keys(summary.brands).filter(name => summary.brands[name].litres > 0)])];
   const commission = summary.litres * COMMISSION_PER_LITRE;
 
   return <>
@@ -46,8 +46,12 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
 
     {sales && <Sheet title="Today milk sales" onClose={() => setSales(false)}>
       <table className="sales">
-        <thead><tr><th>Brand</th><th>Litres</th><th>Money</th></tr></thead>
-        <tbody>{brands.map(name => <tr key={name}><td>{name}</td><td>{litresText(summary.brands[name]?.litres || 0)}</td><td>{money(summary.brands[name]?.amount || 0)}</td></tr>)}</tbody>
+        <thead><tr><th>Brand and type</th><th>Litres</th><th>Money</th></tr></thead>
+        {brands.map(name => <tbody key={name}>
+          <tr className="group"><th>{name}</th><th>{litresText(summary.brands[name]?.litres || 0)}</th><th>{money(summary.brands[name]?.amount || 0)}</th></tr>
+          {Object.entries(summary.brands[name]?.types || {}).sort(([a], [b]) => a.localeCompare(b)).map(([type, sale]) =>
+            <tr className="type" key={type}><td>{type}</td><td>{litresText(sale.litres)}</td><td>{money(sale.amount)}</td></tr>)}
+        </tbody>)}
         <tfoot>
           <tr><th>Total</th><th>{litresText(summary.litres)}</th><th>{money(summary.amount)}</th></tr>
           <tr className="minus"><td colSpan={2}>Commission ({litresText(summary.litres)} × ₹{COMMISSION_PER_LITRE})</td><td>− {money(commission)}</td></tr>
