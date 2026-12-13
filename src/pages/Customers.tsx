@@ -10,7 +10,7 @@ export default function Customers({ customers, actions }: PageProps) {
   const [term, setTerm] = useState(''), [open, setOpen] = useState('');
   const list = customers.filter(c => matches(c, term));
   return <>
-    <div className="row between"><h1>Customers</h1><button className="btn small" onClick={() => actions.openForm(null)}><Plus size={16} /> Add</button></div>
+    <div className="row between"><h1>People</h1><button className="btn small" onClick={() => actions.openForm(null)}><Plus size={16} /> Add</button></div>
     <SearchBox value={term} onChange={setTerm} />
     <p className="hint">Showing {list.length} of {customers.length}</p>
     {list.map(c => <CustomerCard key={c.id} c={c} sub={productSummary(c)} open={open === c.id} onToggle={() => setOpen(open === c.id ? '' : c.id!)}

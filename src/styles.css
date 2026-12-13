@@ -68,8 +68,8 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:0;font-size:1
 .profile{background:#fff;color:var(--green);font-weight:800;border:2px solid #cfe69c}.bell{background:#ffffff33;color:#fff}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tabs{position:fixed;left:0;right:0;bottom:0;max-width:760px;margin:auto;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -4px 20px #1d2b1614;padding:0 6px max(8px,env(safe-area-inset-bottom))}
-.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 0 4px;color:#9aa391;font-size:11px;font-weight:600}
-.tabs button.active{color:var(--green)}.tabs button.active::before{content:'';position:absolute;top:0;width:24px;height:3px;border-radius:0 0 4px 4px;background:var(--green)}
+.tabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 4px;color:#9aa391;font-size:11px;font-weight:600}
+.tabs button svg{box-sizing:content-box;padding:5px 14px;border-radius:12px;transition:background .25s}.tabs button.active{color:var(--green)}.tabs button.active svg{background:var(--soft)}
 /* ---- home ---- */
 .banner{display:flex;align-items:center;gap:6px;padding:14px;border-radius:22px;background:linear-gradient(120deg,#cfe78f,#f1f7d8 55%,#dcee9f);overflow:hidden}
 .banner .rider{position:relative;width:44%;flex:none;padding-bottom:8px;animation:ride .9s cubic-bezier(.2,.8,.2,1) both}.banner img{display:block;width:100%;max-height:142px;object-fit:contain;animation:cruise 2.4s ease-in-out infinite,bump .35s ease-in-out infinite alternate}
@@ -125,13 +125,15 @@ main>*{animation:rise .35s ease both}
 @keyframes road{to{background-position:-28px 0}}
 @keyframes wind{from{opacity:1;transform:translateX(8px)}to{opacity:0;transform:translateX(-12px)}}
 /* ---- register ---- */
-.reg-wrap{display:grid;grid-template-rows:1fr}.reg-wrap>div{min-height:0;padding-bottom:9px}
-.reg-wrap.leaving{animation:hideRow .65s ease forwards;pointer-events:none}.reg-wrap.leaving>div{overflow:hidden}
-@keyframes hideRow{0%,35%{grid-template-rows:1fr;opacity:1;transform:none}100%{grid-template-rows:0fr;opacity:0;transform:translateX(70%)}}
-.reg{padding:8px 8px 8px 12px}.reg-main{display:flex;align-items:center;gap:6px}
-.reg-name{flex:1;min-width:0;display:flex;align-items:center;gap:4px;text-align:left;min-height:38px}.reg-name strong{overflow-wrap:anywhere;min-width:0}.reg-name svg{flex:none;color:var(--muted)}
-.mark{flex:none;display:flex;align-items:center;gap:4px;height:38px;padding:0 9px;border-radius:11px;background:var(--bg);font-size:12px;font-weight:700;color:var(--muted);transition:background .25s,color .25s,transform .15s}.mark:active{transform:scale(.93)}.mark.on{background:var(--green);color:#fff}.mark.on.bad{background:var(--red)}
-.reg-body{display:flex;flex-direction:column;gap:9px;padding-top:9px;animation:unfold .3s ease}
-.reveal{animation:unfold .35s ease}.turn{transition:transform .25s}.turn.up{transform:rotate(180deg)}
-@keyframes unfold{from{opacity:0;transform:translateY(-12px)}}
-@media(prefers-reduced-motion:reduce){.banner img,.banner .rider::after,.banner .rider::before{animation:none!important}}
+.reg-status{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:12px;color:var(--muted)}.cloud{display:flex;align-items:center;gap:5px;color:var(--green);font-weight:600}.cloud.bad{color:var(--red)}
+.reg-list{display:flex;flex-direction:column;gap:12px}
+.reg{border-radius:22px;box-shadow:0 4px 16px #1d2b160a;transition:border-color .3s}.reg.open{border-color:#9dbd6c}
+.reg-head{display:flex;align-items:center;gap:10px;width:100%;padding:18px 16px;text-align:left}
+.reg-who{flex:1;min-width:0;overflow-wrap:anywhere}.reg-who strong,.reg-who small,.reg-who em{display:block}.reg-who strong{font-size:17px;font-weight:800;color:var(--green)}.reg-who small{font-size:15px;font-weight:700;color:#6b737c}.reg-who em{font-style:normal;font-size:14px;font-weight:700;color:#0d6efd;margin-top:6px}
+.reg .badge{font-size:12px;border-radius:9px;padding:5px 10px}
+.reg-chev{flex:none;color:#4d7326;transition:transform .35s}.reg.open .reg-chev{transform:rotate(180deg)}
+.fold{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .4s ease,opacity .3s ease,visibility .4s}.fold>div{min-height:0;overflow:hidden}.open .fold{grid-template-rows:1fr;visibility:visible;opacity:1}
+.reg-body{display:flex;flex-direction:column;gap:10px;margin:0 16px;padding:13px 0 16px;border-top:1px solid var(--line)}
+.reg-marks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mark{display:flex;justify-content:center;align-items:center;gap:6px;height:44px;border-radius:13px;background:var(--bg);font-weight:700;color:var(--muted);transition:background .25s,color .25s,transform .15s}.mark:active{transform:scale(.95)}.mark.on{background:var(--green);color:#fff}.mark.on.bad{background:var(--red)}
+@media(prefers-reduced-motion:reduce){.fold,.reg-chev{transition:none}.banner img,.banner .rider::after,.banner .rider::before{animation:none!important}}

@@ -4,7 +4,7 @@ import { Sheet } from './ui';
 import Wordmark from './Wordmark';
 
 export const PAGES = {
-  dashboard: ['Home', Home], customers: ['Customers', Users], register: ['Register', CalendarCheck], bills: ['Bills', Receipt],
+  dashboard: ['Home', Home], customers: ['People', Users], register: ['Register', CalendarCheck], bills: ['Bills', Receipt],
   payments: ['Payments', Wallet], ledger: ['Ledger', BookOpen], reports: ['Reports', BarChart3], settings: ['Settings', Settings],
 } as const;
 export type Page = keyof typeof PAGES;

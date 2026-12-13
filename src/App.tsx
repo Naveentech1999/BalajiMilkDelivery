@@ -85,7 +85,7 @@ function Main({ email }: { email: string }) {
   return <Layout page={page} setPage={actions.go} email={email} demo={store.demo} sync={sync} onExport={() => void exportRegister()} onLogout={() => void store.logout()}>
     {page === 'dashboard' && <Dashboard {...props} />}
     {page === 'customers' && <Customers {...props} />}
-    {page === 'register' && <Register {...props} />}
+    {page === 'register' && <Register {...props} sync={sync} />}
     {page === 'bills' && <Bills {...props} />}
     {page === 'payments' && <Payments {...props} />}
     {page === 'ledger' && <Ledger {...props} />}
