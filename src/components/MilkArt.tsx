@@ -1,5 +1,5 @@
 import type { MilkProduct } from '../lib/types';
-const COLORS: Record<string, string> = { Heritage: '#2f7d46', Vijaya: '#2b6cb0', Amul: '#c2413b', Jersey: '#d98a1f' };
+const COLORS: Record<string, string> = { Heritage: '#2f7d46', Vijaya: '#2b6cb0', Amul: '#c2413b', Jersey: '#d98a1f', Nandini: '#7a4ea3' };
 
 /** Original bottle / pouch drawings; the colour tells brands apart. */
 export default function MilkArt({ brand, unit = 'litre', size = 64 }: { brand: string; unit?: MilkProduct['unit']; size?: number }) {

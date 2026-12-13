@@ -2,7 +2,9 @@ import { daysInMonth } from './format';
 import type { Customer, DayEntry, MilkProduct, MonthlyRegister } from './types';
 
 export type DeliveryMode = 'monthly' | 'daily';
-export const BRANDS = ['Heritage', 'Vijaya', 'Amul', 'Jersey', 'Other'];
+export const SALE_BRANDS = ['Heritage', 'Vijaya', 'Amul', 'Jersey', 'Nandini'];
+export const BRANDS = [...SALE_BRANDS, 'Other'];
+export const COMMISSION_PER_LITRE = 5;
 export const unitLabel = (u: MilkProduct['unit'], qty = 2) => (u === 'packet' ? 'packet' : 'litre') + (qty === 1 ? '' : 's');
 
 /** Older customer records have one product stored flat on the customer. */
@@ -42,7 +44,7 @@ export function calc(c: Customer, month: string, register?: MonthlyRegister, mod
 }
 export type Bill = ReturnType<typeof calc>;
 
-/** Delivered litres and value for one day, grouped by brand and type. 1 packet = 0.5 L. */
+/** Sold litres and value for one day (daily + extra - returned), grouped by brand and type. 1 packet = 0.5 L. */
 export function daySummary(customers: Customer[], registers: MonthlyRegister[], day: string) {
   const brands: Record<string, { litres: number; amount: number; types: Record<string, number> }> = {};
   let litres = 0, amount = 0;
@@ -50,7 +52,8 @@ export function daySummary(customers: Customer[], registers: MonthlyRegister[], 
     const entry = registers.find(r => r.customerId === c.id)?.days?.[day];
     if (entry?.status !== 'delivered') continue;
     getProducts(c).forEach((p, i) => {
-      const qty = p.dailyQuantity + dayQty(entry, p, i).extra;
+      const q = dayQty(entry, p, i);
+      const qty = Math.max(0, p.dailyQuantity + q.extra - q.returned);
       const l = p.unit === 'packet' ? qty / 2 : qty;
       const b = (brands[p.brand || 'Other'] ??= { litres: 0, amount: 0, types: {} });
       b.litres += l; b.amount += qty * p.unitPrice; b.types[p.milkType || 'Other'] = (b.types[p.milkType || 'Other'] || 0) + l;

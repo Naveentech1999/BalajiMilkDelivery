@@ -18,6 +18,10 @@ Optional: enable Google under Authentication > Sign-in method to use the Google 
 4. Put your admin email in firestore.rules and publish the rules in the Firebase console.
 5. Open the link on a phone and choose "Add to Home screen".
 
+## Today milk sales
+- Litres and money per brand for customers marked present (daily + extra - returned).
+- Commission is Rs 5 per litre (COMMISSION_PER_LITRE in src/lib/billing.ts), taken off the total.
+
 ## Billing rules
 - Bill = daily quantity x days in the month x price + extra - absent - returned + delivery + opening balance - advance.
 - Uses the same month's register. 1 packet counts as 0.5 L in the daily summary.
