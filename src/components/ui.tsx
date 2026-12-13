@@ -6,19 +6,25 @@ import type { Customer } from '../lib/types';
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="field"><span>{label}</span>{children}</label>;
 }
-const EXAMPLE = 'Naveen';
-/** Placeholder that types an example name, holds it, erases it and starts again. */
+const EXAMPLES = [['customer name', 'Naveen'], ['flat number', '102'], ['apartment', 'Akash Residency']];
+const HOLD = 12;
+const stepsOf = ([, word]: string[]) => word.length * 2 + HOLD;
+const CYCLE = EXAMPLES.reduce((sum, e) => sum + stepsOf(e), 0);
+/** Placeholder that types each example, holds it, erases it and moves to the next. */
 function useTypedExample(running: boolean) {
   const still = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [step, setStep] = useState(0);
-  const hold = 12, total = EXAMPLE.length * 2 + hold;
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     if (!running || still) return;
-    const timer = setInterval(() => setStep(s => (s + 1) % total), 140);
+    const timer = setInterval(() => setTick(t => (t + 1) % CYCLE), 130);
     return () => clearInterval(timer);
-  }, [running, still, total]);
-  const letters = still ? EXAMPLE.length : Math.max(0, Math.min(step, EXAMPLE.length, total - step));
-  return `Search customer name "${EXAMPLE.slice(0, letters)}${letters < EXAMPLE.length ? '|' : '"'}`;
+  }, [running, still]);
+  if (still) return 'Search name, flat number, apartment';
+  let step = tick, i = 0;
+  while (step >= stepsOf(EXAMPLES[i])) step -= stepsOf(EXAMPLES[i++]);
+  const [label, word] = EXAMPLES[i];
+  const letters = Math.max(0, Math.min(step, word.length, stepsOf(EXAMPLES[i]) - step));
+  return `Search ${label} "${word.slice(0, letters)}${letters < word.length ? '|' : '"'}`;
 }
 export function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const placeholder = useTypedExample(!value);

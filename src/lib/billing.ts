@@ -13,7 +13,11 @@ export function getProducts(c: Customer): MilkProduct[] {
 }
 export const productSummary = (c: Customer) => getProducts(c).map(p => `${p.brand} ${p.milkType} · ${p.dailyQuantity} ${unitLabel(p.unit, p.dailyQuantity)}`).join(' + ');
 export const address = (c: Customer) => [c.apartment, c.floor, c.address].filter(Boolean).join(' · ');
-export const matches = (c: Customer, term: string) => [c.name, c.apartment, c.floor, c.address].some(v => String(v || '').toLowerCase().includes(term.trim().toLowerCase()));
+/** Every typed word must be found, so "akash 102" finds flat 102 of Akash. */
+export const matches = (c: Customer, term: string) => {
+  const text = [c.name, c.apartment, c.floor, c.address].map(v => String(v || '').toLowerCase());
+  return term.toLowerCase().split(/\s+/).every(word => text.some(v => v.includes(word)));
+};
 
 /** Extra and returned quantity of one product on one day (reads old and new record shapes). */
 export function dayQty(e: DayEntry | undefined, p: MilkProduct, index: number) {
