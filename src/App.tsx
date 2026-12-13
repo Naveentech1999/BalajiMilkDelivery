@@ -29,10 +29,11 @@ function readMode(): DeliveryMode {
 
 export default function App() {
   const [user, setUser] = useState<{ email: string } | null>();
-  const [splash, setSplash] = useState(true);
+  // Signed-in users only see the splash briefly; the full ride plays before the login page.
+  const [brief, setBrief] = useState(true), [full, setFull] = useState(true);
   useEffect(() => store.onUser(setUser), []);
-  useEffect(() => { const t = setTimeout(() => setSplash(false), 3400); return () => clearTimeout(t); }, []);
-  if (splash || user === undefined) return <Splash />;
+  useEffect(() => { const a = setTimeout(() => setBrief(false), 1200), b = setTimeout(() => setFull(false), 3400); return () => { clearTimeout(a); clearTimeout(b); }; }, []);
+  if (user === undefined || brief || (!user && full)) return <Splash />;
   return user ? <Main email={user.email} /> : <Login />;
 }
 

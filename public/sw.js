@@ -1,4 +1,4 @@
-const CACHE_NAME = 'balaji-milk-point-v20';
+const CACHE_NAME = 'balaji-milk-point-v21';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', event => {
@@ -23,12 +23,8 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Vite assets are content-hashed. Always fetch the exact deployed chunk from
-  // the network instead of serving a stale JS/CSS chunk from an older release.
-  if (url.pathname.startsWith('/assets/') || /\\.(?:js|css|mjs)$/i.test(url.pathname)) {
-    event.respondWith(fetch(event.request, { cache: 'no-store' }));
-    return;
-  }
+  // Files under /assets/ have a new name on every change, so the browser's own
+  // cache can keep them (see vercel.json) and they are not downloaded again.
 
   if (url.pathname === '/manifest.webmanifest' || url.pathname === '/icon.svg') {
     event.respondWith(fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request)));

@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { browserLocalPersistence, browserSessionPersistence, getAuth, GoogleAuthProvider, onAuthStateChanged, sendPasswordResetEmail, setPersistence, signInWithEmailAndPassword, signInWithPopup, signOut } from 'firebase/auth';
-import { addDoc, collection, doc, getDocs, getFirestore, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, type DocumentReference, type Query } from 'firebase/firestore';
+import { addDoc, collection, doc, getDocs, initializeFirestore, onSnapshot, orderBy, persistentLocalCache, persistentMultipleTabManager, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, type DocumentReference, type Query } from 'firebase/firestore';
 import type { Store } from './store';
 import type { MonthlyRegister } from './types';
 
@@ -16,7 +16,8 @@ export function firebaseStore(): Store {
     measurementId: env.VITE_FIREBASE_MEASUREMENT_ID || 'G-QWJJ0XB4JW',
   });
   const auth = getAuth(app);
-  const db = getFirestore(app);
+  // Keeps a copy on the phone, so the app opens with the saved data and then fetches only the changes.
+  const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
   function watch<T>(q: Query, next: (rows: T[]) => void, fail: (e: Error) => void) {
     return onSnapshot(q, s => next(s.docs.map(d => ({ id: d.id, ...d.data() }) as T)), fail);
   }
