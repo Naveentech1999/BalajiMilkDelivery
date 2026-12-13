@@ -43,6 +43,14 @@ export function useRegisters(month: string, fail: (e: Error) => void) {
   return state?.month === month ? state.rows : undefined;
 }
 
+function HomeSkeleton() {
+  return <div className="skeleton-page" role="status" aria-label="Loading">
+    <div className="skeleton top" /><div className="skeleton hero" />
+    <div className="brand-boxes">{[1, 2, 3, 4, 5, 6].map(n => <div className="skeleton tile" key={n} />)}</div>
+    <div className="skeleton bar" />
+  </div>;
+}
+
 function Main({ email }: { email: string }) {
   const [page, setPage] = useState<Page>('dashboard');
   const [customers, setCustomers] = useState<Customer[]>();
@@ -79,7 +87,7 @@ function Main({ email }: { email: string }) {
     } catch (e) { setNotice('Word export failed: ' + (e as Error).message); }
   }
 
-  if (!customers) return <div className="loading" role="status" aria-label="Loading"><span className="spinner" /></div>;
+  if (!customers) return <HomeSkeleton />;
   const props = { customers, payments, mode, actions };
 
   return <Layout page={page} setPage={actions.go} email={email} demo={store.demo} sync={sync} onExport={() => void exportRegister()} onLogout={() => void store.logout()}>

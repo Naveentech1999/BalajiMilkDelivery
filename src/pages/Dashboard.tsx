@@ -48,7 +48,7 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
     <h2>Today's milk</h2>
     <div className="brand-boxes">{brands.map(name => <div className="card box" key={name}>
       <BrandImage brand={name} />
-      <div><span>{name}</span><strong>{registers ? litresText(summary.brands[name]?.litres || 0) : '…'}</strong></div>
+      <div><span>{name}</span><strong>{registers ? litresText(summary.brands[name]?.litres || 0) : <i className="skeleton line" />}</strong></div>
     </div>)}</div>
     <button className="btn wide gradient" disabled={!registers} onClick={() => setSales(true)}><BarChart3 size={18} /> Today milk sales</button>
 
@@ -60,7 +60,7 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
         ['Delivery + commission', delivery + commissionToDate, `Delivery ${money(delivery)} + commission ${money(commissionToDate)}`, () => actions.go('bills')],
       ] as const).map(([title, value, note, open]) =>
         <button type="button" className="card money-card" key={title} disabled={!registers} onClick={open}>
-          <small>{title}</small><strong>{registers ? money(value) : '…'}</strong><span>{note}</span>
+          <small>{title}</small><strong>{registers ? money(value) : <i className="skeleton line wide" />}</strong><span>{note}</span>
         </button>)}
     </div>
 

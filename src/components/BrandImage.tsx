@@ -18,6 +18,9 @@ function photosOf(brand: string) {
 export default function BrandImage({ brand }: { brand: string }) {
   const photos = photosOf(brand);
   const [step, setStep] = useState(0);
+  const [loaded, setLoaded] = useState<string[]>([]);
+  // A failed picture also counts, so the skeleton never stays for ever.
+  const done = (src: string) => setLoaded(list => (list.includes(src) ? list : [...list, src]));
   useEffect(() => {
     if (photos.length < 2) return;
     const timer = setInterval(() => setStep(s => s + 1), CHANGE_EVERY_MS);
@@ -25,5 +28,7 @@ export default function BrandImage({ brand }: { brand: string }) {
   }, [photos.length]);
   if (!photos.length) return <MilkArt brand={brand} size={52} />;
   // All pictures stay loaded, so changing them never flashes an empty box.
-  return <span className="brand-photo">{photos.map((src, i) => <img key={src} src={src} alt="" className={i === step % photos.length ? 'on' : ''} />)}</span>;
+  const current = step % photos.length;
+  return <span className={'brand-photo' + (loaded.includes(photos[current]) ? '' : ' skeleton')}>{photos.map((src, i) =>
+    <img key={src} src={src} alt="" className={i === current ? 'on' : ''} onLoad={() => done(src)} onError={() => done(src)} ref={img => { if (img?.complete && img.naturalWidth) done(src); }} />)}</span>;
 }

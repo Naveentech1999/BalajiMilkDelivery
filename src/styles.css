@@ -30,7 +30,7 @@ aside{display:none}
 .search,.input-icon{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:15px;padding-left:14px;color:var(--muted)}.search input,.input-icon input{border:0;background:transparent;color:var(--deep)}
 .customer{overflow:hidden}.customer.open{border-color:#9dbd6c}
 .customer-head{display:flex;align-items:center;gap:10px;width:100%;padding:13px;text-align:left}
-.avatar{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:var(--soft);color:var(--green);font:800 16px var(--head);box-shadow:0 20px 0 #fff}
+.avatar{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:var(--soft);color:var(--green);font:800 16px var(--head)}
 .who{flex:1;min-width:0}.who strong,.who small,.who em{display:block}.who small{font-size:12px;color:var(--muted)}.who em{font-style:normal;font-size:12px;color:var(--green);font-weight:600}
 .right{text-align:right}.due strong{display:block;font:800 15px var(--head)}.due small{color:var(--muted)}
 .chev{flex:none;color:var(--muted);transition:transform .2s}.open .chev{transform:rotate(180deg)}
@@ -124,6 +124,12 @@ main>*{animation:rise .35s ease both}
 .money-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.money-card{display:flex;flex-direction:column;gap:5px;min-width:0;padding:13px;text-align:left;border:1.5px solid #cfe3a8}.money-card small{font-size:12px;font-weight:800;color:var(--green);background:var(--soft);align-self:stretch;margin:-13px -13px 4px;padding:9px 13px;border-radius:18px 18px 0 0;min-height:52px;display:flex;align-items:center}.money-card strong{font:800 18px var(--head);color:var(--deep);overflow-wrap:anywhere}.money-card span{font-size:11px;color:var(--muted)}
 .day-list{list-style:none;margin:0;padding:0}.day-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.day-list li>div{min-width:0;overflow-wrap:anywhere}.day-list small{display:block;font-size:12px;color:var(--muted)}.day-list strong{font-variant-numeric:tabular-nums}
 .day-total{position:sticky;bottom:0;display:flex;justify-content:space-between;margin:8px 0 0;padding:14px 13px;border-radius:14px;background:var(--soft);color:var(--green);font:800 16px var(--head);box-shadow:0 20px 0 #fff}
+/* ---- skeleton loading ---- */
+.skeleton{display:block;border-radius:14px;background:linear-gradient(100deg,#e6ecdb 30%,#f6f9ee 50%,#e6ecdb 70%) 0 0/300% 100%;animation:shimmer 1.3s linear infinite}
+.brand-photo.skeleton img{opacity:0}
+.skeleton.line{width:44px;height:14px;margin-top:4px;border-radius:6px}.skeleton.line.wide{width:90px;height:20px}
+.skeleton-page{display:flex;flex-direction:column;gap:14px;max-width:760px;margin:auto;padding:16px}.skeleton.top{height:56px}.skeleton.hero{height:170px;border-radius:22px}.skeleton.tile{height:76px;border-radius:20px}.skeleton.bar{height:52px;border-radius:18px}
+@keyframes shimmer{from{background-position:100% 0}to{background-position:0 0}}
 /* ---- bike keeps riding: sways, bumps, road and speed lines rush past ---- */
 .banner .rider::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:3px;border-radius:3px;background:repeating-linear-gradient(90deg,#355e1d66 0 16px,transparent 16px 28px);animation:road .4s linear infinite}
 .banner .rider::before{content:'';position:absolute;left:-6px;top:42%;width:26px;height:22px;background:linear-gradient(#355e1d55,#355e1d55) 0 0/100% 2px no-repeat,linear-gradient(#355e1d55,#355e1d55) 8px 10px/70% 2px no-repeat,linear-gradient(#355e1d55,#355e1d55) 2px 20px/85% 2px no-repeat;animation:wind .7s linear infinite}
@@ -143,4 +149,4 @@ main>*{animation:rise .35s ease both}
 .reg-body{display:flex;flex-direction:column;gap:10px;margin:0 16px;padding:13px 0 16px;border-top:1px solid var(--line)}
 .reg-marks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mark{display:flex;justify-content:center;align-items:center;gap:6px;height:44px;border-radius:13px;background:var(--bg);font-weight:700;color:var(--muted);transition:background .25s,color .25s,transform .15s}.mark:active{transform:scale(.95)}.mark.on{background:var(--green);color:#fff}.mark.on.bad{background:var(--red)}
-@media(prefers-reduced-motion:reduce){.fold,.reg-chev{transition:none}.banner img,.banner .rider::after,.banner .rider::before{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.skeleton{animation:none}.fold,.reg-chev{transition:none}.banner img,.banner .rider::after,.banner .rider::before{animation:none!important}}

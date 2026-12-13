@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronDown, Search, X } from 'lucide-react';
 import { address } from '../lib/billing';
 import type { Customer } from '../lib/types';
@@ -6,8 +6,23 @@ import type { Customer } from '../lib/types';
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return <label className="field"><span>{label}</span>{children}</label>;
 }
+const EXAMPLE = 'Naveen';
+/** Placeholder that types an example name, holds it, erases it and starts again. */
+function useTypedExample(running: boolean) {
+  const still = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [step, setStep] = useState(0);
+  const hold = 12, total = EXAMPLE.length * 2 + hold;
+  useEffect(() => {
+    if (!running || still) return;
+    const timer = setInterval(() => setStep(s => (s + 1) % total), 140);
+    return () => clearInterval(timer);
+  }, [running, still, total]);
+  const letters = still ? EXAMPLE.length : Math.max(0, Math.min(step, EXAMPLE.length, total - step));
+  return `Search customer name "${EXAMPLE.slice(0, letters)}${letters < EXAMPLE.length ? '|' : '"'}`;
+}
 export function SearchBox({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return <div className="search"><Search size={18} /><input type="search" aria-label="Search customers" placeholder="Search name, flat, floor, address" value={value} onChange={e => onChange(e.target.value)} /></div>;
+  const placeholder = useTypedExample(!value);
+  return <div className="search"><Search size={18} /><input type="search" aria-label="Search customers" placeholder={placeholder} value={value} onChange={e => onChange(e.target.value)} /></div>;
 }
 export function Empty({ children }: { children: ReactNode }) { return <p className="empty">{children}</p>; }
 
