@@ -1,10 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { BarChart3, Bell, BookOpen, CalendarCheck, FileText, Home, LogOut, Receipt, Settings, Users, Wallet } from 'lucide-react';
+import { BarChart3, Bell, BookOpen, CalendarCheck, FileText, Home, LogOut, ReceiptIndianRupee, Settings, Users, Wallet } from 'lucide-react';
 import { Sheet } from './ui';
 import Wordmark from './Wordmark';
 
 export const PAGES = {
-  dashboard: ['Home', Home], customers: ['People', Users], register: ['Register', CalendarCheck], bills: ['Bills', Receipt],
+  dashboard: ['Home', Home], customers: ['People', Users], register: ['Register', CalendarCheck], bills: ['Bills', ReceiptIndianRupee],
   payments: ['Payments', Wallet], ledger: ['Ledger', BookOpen], reports: ['Reports', BarChart3], settings: ['Settings', Settings],
 } as const;
 export type Page = keyof typeof PAGES;

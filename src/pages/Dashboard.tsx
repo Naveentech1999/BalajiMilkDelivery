@@ -10,7 +10,7 @@ import type { PageProps } from './common';
 
 const litresText = (n: number) => `${Number(n.toFixed(2))} L`;
 
-export default function Dashboard({ customers, payments, mode, actions }: PageProps) {
+export default function Dashboard({ customers, mode, actions }: PageProps) {
   const [sales, setSales] = useState(false), [list, setList] = useState<'dates' | 'customers'>();
   const today = dateKey(), month = today.slice(0, 7), day = String(Number(today.slice(8)));
   const registers = useRegisters(month, e => actions.notify(e.message));
@@ -31,8 +31,6 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
     .filter(x => x.c.active || x.amount > 0).sort((a, b) => a.c.name.localeCompare(b.c.name));
   const commissionToDate = days.reduce((s, d) => s + daySummary(customers, rows, d).litres, 0) * COMMISSION_PER_LITRE;
   const delivery = billed.reduce((s, c) => s + calc(c, month, rows.find(r => r.customerId === c.id), mode).delivery, 0);
-  const paidTillNow = payments.reduce((s, p) => s + p.amount, 0);
-  const paidThisMonth = payments.filter(p => p.date?.startsWith(month)).reduce((s, p) => s + p.amount, 0);
   const summary = daySummary(active, rows, day);
   // The main brands always show; any other brand appears only when it was delivered.
   const brands = [...new Set([...SALE_BRANDS, ...Object.keys(summary.brands).filter(name => summary.brands[name].litres > 0)])];
@@ -56,8 +54,8 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
       {([
         ['Daily payment', billToDate, `Till today · today ${money(byDate[0].amount)}`, () => setList('dates')],
         ['Customers bill', billToDate, 'Each customer, without delivery', () => setList('customers')],
-        ['Payments recorded', paidTillNow, `Till now · ${money(paidThisMonth)} this month`, () => actions.go('payments')],
-        ['Delivery + commission', delivery + commissionToDate, `Delivery ${money(delivery)} + commission ${money(commissionToDate)}`, () => actions.go('bills')],
+        ['Delivery charges', delivery, `All customers, ${monthLabel(month)}`, () => actions.go('bills')],
+        ['Commission', commissionToDate, `Till today · today ${money(summary.litres * COMMISSION_PER_LITRE)}`, () => setSales(true)],
       ] as const).map(([title, value, note, open]) =>
         <button type="button" className="card money-card" key={title} disabled={!registers} onClick={open}>
           <small>{title}</small><strong>{registers ? money(value) : <i className="skeleton line wide" />}</strong><span>{note}</span>
