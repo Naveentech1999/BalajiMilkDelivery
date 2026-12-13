@@ -45,19 +45,19 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
     </div>
 
     {sales && <Sheet title="Today milk sales" onClose={() => setSales(false)}>
-      <table className="sales">
-        <thead><tr><th>Brand and type</th><th>Litres</th><th>Money</th></tr></thead>
-        {brands.map(name => <tbody key={name}>
-          <tr className="group"><th>{name}</th><th>{litresText(summary.brands[name]?.litres || 0)}</th><th>{money(summary.brands[name]?.amount || 0)}</th></tr>
-          {Object.entries(summary.brands[name]?.types || {}).sort(([a], [b]) => a.localeCompare(b)).map(([type, sale]) =>
-            <tr className="type" key={type}><td>{type}</td><td>{litresText(sale.litres)}</td><td>{money(sale.amount)}</td></tr>)}
-        </tbody>)}
-        <tfoot>
-          <tr><th>Total</th><th>{litresText(summary.litres)}</th><th>{money(summary.amount)}</th></tr>
-          <tr className="minus"><td colSpan={2}>Commission ({litresText(summary.litres)} × ₹{COMMISSION_PER_LITRE})</td><td>− {money(commission)}</td></tr>
-          <tr className="net"><th colSpan={2}>Amount after commission</th><th>{money(summary.amount - commission)}</th></tr>
-        </tfoot>
-      </table>
+      {brands.map(name => {
+        const sale = summary.brands[name], types = Object.entries(sale?.types || {}).sort(([a], [b]) => a.localeCompare(b));
+        return <section className="sale-card" key={name} aria-label={name}>
+          <header><BrandImage brand={name} /><h3>{name}</h3><div><strong>{money(sale?.amount || 0)}</strong><small>{litresText(sale?.litres || 0)}</small></div></header>
+          {types.length > 0 && <ul>{types.map(([type, t]) => <li key={type}><b>{type}</b><span>{litresText(t.litres)}</span><strong>{money(t.amount)}</strong></li>)}</ul>}
+        </section>;
+      })}
+      <dl className="sale-totals">
+        <dt>Total litres</dt><dd>{litresText(summary.litres)}</dd>
+        <dt>Total amount</dt><dd>{money(summary.amount)}</dd>
+        <dt className="minus">Commission ({litresText(summary.litres)} × ₹{COMMISSION_PER_LITRE})</dt><dd className="minus">− {money(commission)}</dd>
+        <dt className="net">Amount after commission</dt><dd className="net">{money(summary.amount - commission)}</dd>
+      </dl>
       {unmarked > 0 && <p className="hint">{unmarked} customer{unmarked === 1 ? ' is' : 's are'} not marked yet, so not counted.</p>}
     </Sheet>}
   </>;
