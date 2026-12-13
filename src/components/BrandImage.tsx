@@ -25,5 +25,5 @@ export default function BrandImage({ brand }: { brand: string }) {
   }, [photos.length]);
   if (!photos.length) return <MilkArt brand={brand} size={52} />;
   // All pictures stay loaded, so changing them never flashes an empty box.
-  return <span className="brand-photo">{photos.map((src, i) => <img key={src} src={src} alt="" hidden={i !== step % photos.length} />)}</span>;
+  return <span className="brand-photo">{photos.map((src, i) => <img key={src} src={src} alt="" className={i === step % photos.length ? 'on' : ''} />)}</span>;
 }

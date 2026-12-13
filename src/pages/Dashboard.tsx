@@ -26,7 +26,7 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
 
   return <>
     <section className="banner">
-      <img src={rider} alt="Milk delivery rider on a scooter" />
+      <span className="rider"><img src={rider} alt="Milk delivery rider on a scooter" /></span>
       <div><h1>Fresh milk<br /><em>every morning!</em></h1><p>{registers ? `${active.length - unmarked} of ${active.length} marked today` : 'Loading today…'}</p>
         <button className="cta" onClick={() => actions.go('register')}>DELIVER NOW</button></div>
     </section>
