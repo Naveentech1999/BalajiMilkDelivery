@@ -18,8 +18,15 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
   const active = customers.filter(c => c.active);
   const unmarked = active.filter(c => !rows.find(r => r.customerId === c.id)?.days?.[day]).length;
   const billed = active.filter(isBilled);
-  const total = billed.reduce((s, c) => s + calc(c, month, rows.find(r => r.customerId === c.id), mode).total, 0);
-  const paid = payments.filter(p => p.date?.startsWith(month)).reduce((s, p) => s + p.amount, 0);
+  // This month up to today, counting only the days marked present.
+  const days = Array.from({ length: Number(day) }, (_, i) => String(i + 1));
+  const everBilled = customers.filter(isBilled);
+  const todayBill = daySummary(everBilled, rows, day).amount;
+  const billToDate = days.reduce((s, d) => s + daySummary(everBilled, rows, d).amount, 0);
+  const commissionToDate = days.reduce((s, d) => s + daySummary(customers, rows, d).litres, 0) * COMMISSION_PER_LITRE;
+  const delivery = billed.reduce((s, c) => s + calc(c, month, rows.find(r => r.customerId === c.id), mode).delivery, 0);
+  const paidTillNow = payments.reduce((s, p) => s + p.amount, 0);
+  const paidThisMonth = payments.filter(p => p.date?.startsWith(month)).reduce((s, p) => s + p.amount, 0);
   const summary = daySummary(active, rows, day);
   // The main brands always show; any other brand appears only when it was delivered.
   const brands = [...new Set([...SALE_BRANDS, ...Object.keys(summary.brands).filter(name => summary.brands[name].litres > 0)])];
@@ -39,10 +46,16 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
     </div>)}</div>
     <button className="btn wide gradient" disabled={!registers} onClick={() => setSales(true)}><BarChart3 size={18} /> Today milk sales</button>
 
-    <div className="row between section"><h2>This month</h2><button className="btn text small link" onClick={() => actions.go('bills')}>Bills</button></div>
-    <div className="scroller">
-      {[[`${monthLabel(month)} billing`, money(total), `${billed.length} customers billed`], ['Collected', money(paid), 'Payments received'], ['Outstanding', money(Math.max(0, total - paid)), 'Estimate']].map(([k, v, n]) =>
-        <div className="deal" key={k}><small>{k}</small><strong>{v}</strong><span>{n}</span></div>)}
+    <div className="money-cards">
+      {([
+        ['Daily payment', todayBill, 'Today, present customers', 'register'],
+        ['Customers bill', billToDate, `${monthLabel(month)} till today, without delivery`, 'bills'],
+        ['Payments recorded', paidTillNow, `Till now · ${money(paidThisMonth)} this month`, 'payments'],
+        ['Delivery + commission', delivery + commissionToDate, `Delivery ${money(delivery)} + commission ${money(commissionToDate)}`, 'bills'],
+      ] as const).map(([title, value, note, page]) =>
+        <button type="button" className="card money-card" key={title} onClick={() => actions.go(page)}>
+          <small>{title}</small><strong>{registers ? money(value) : '…'}</strong><span>{note}</span>
+        </button>)}
     </div>
 
     {sales && <Sheet title="Today milk sales" onClose={() => setSales(false)}>
