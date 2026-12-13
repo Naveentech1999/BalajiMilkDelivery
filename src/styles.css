@@ -116,3 +116,13 @@ main>*{animation:rise .35s ease both}
 .box:last-child:nth-child(odd){grid-column:1/-1}
 .sales{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sales th,.sales td{padding:9px 4px;text-align:right;border-bottom:1px solid var(--line)}.sales th:first-child,.sales td:first-child{text-align:left}
 .sales thead th{font-size:11px;color:var(--muted);text-transform:uppercase}.sales .minus td{color:var(--red)}.sales .net th{border:0;background:var(--soft);color:var(--green);font-size:16px;padding:13px 8px}
+
+/* ---- brand box animation: pop in one by one, packet bobs, shine sweeps, press shrinks ---- */
+.box{position:relative;overflow:hidden;animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--i)*90ms);transition:transform .15s}
+.box:active{transform:scale(.96)}
+.box>:first-child{animation:bob 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.4s)}
+.box::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#b4df5855 50%,transparent 60%);transform:translateX(-110%);animation:shine 4.5s ease-in-out infinite;animation-delay:calc(1s + var(--i)*.15s)}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.85)}}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-3deg)}}
+@keyframes shine{0%{transform:translateX(-110%)}30%,100%{transform:translateX(110%)}}
+@media(prefers-reduced-motion:reduce){.box,.box>:first-child{animation:none!important}.box::after{display:none}}

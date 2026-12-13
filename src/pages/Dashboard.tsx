@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { BarChart3 } from 'lucide-react';
 import { useRegisters } from '../App';
 import BrandImage from '../components/BrandImage';
@@ -32,7 +32,7 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
     </section>
 
     <h2>Today's milk</h2>
-    <div className="brand-boxes">{brands.map(name => <div className="card box" key={name}>
+    <div className="brand-boxes">{brands.map((name, i) => <div className="card box" key={name} style={{ '--i': i } as CSSProperties}>
       <BrandImage brand={name} />
       <div><span>{name}</span><strong>{registers ? litresText(summary.brands[name]?.litres || 0) : '…'}</strong></div>
     </div>)}</div>
