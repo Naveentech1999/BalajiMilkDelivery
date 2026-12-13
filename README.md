@@ -23,12 +23,11 @@ Optional: enable Google under Authentication > Sign-in method to use the Google 
 - Commission is Rs 5 per litre (COMMISSION_PER_LITRE in src/lib/billing.ts), taken off the total.
 
 ## Billing rules
-- Bill = daily quantity x days in the month x price + extra - absent - returned + delivery + opening balance - advance.
+- Bill = daily quantity x days in the month x price + extra - absent - returned + delivery.
 - Uses the same month's register. 1 packet counts as 0.5 L in the daily summary.
 - Delivery charge: per subscribed unit per month, or per delivered unit per day (Settings).
 
 ## Known limits
-- Advance and opening balances are not reduced automatically; update them on the customer each month.
 - Outstanding is an estimate: this month's bills minus this month's payments.
 - Needs an internet connection.
 

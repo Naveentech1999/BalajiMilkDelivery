@@ -20,7 +20,7 @@ export default function Bills({ customers, mode, actions }: PageProps) {
     <SearchBox value={term} onChange={setTerm} />
     {!registers ? <Empty>Loading register…</Empty> : list.map(c => {
       const r = registers.find(x => x.customerId === c.id), v = calc(c, month, r, mode);
-      const lines: [string, string][] = [['Regular milk', money(v.regular)], ['Absent credit', '− ' + money(v.absent)], [`Extra milk (${v.extraQty})`, money(v.extra)], [`Returned (${v.returnedQty})`, '− ' + money(v.returned)], ['Delivery charge', money(v.delivery)], ['Opening balance', money(v.opening)], ['Advance applied', '− ' + money(v.advance)]];
+      const lines: [string, string][] = [['Regular milk', money(v.regular)], ['Absent credit', '− ' + money(v.absent)], [`Extra milk (${v.extraQty})`, money(v.extra)], [`Returned (${v.returnedQty})`, '− ' + money(v.returned)], ['Delivery charge', money(v.delivery)]];
       return <CustomerCard key={c.id} c={c} sub={productSummary(c)} open={open === c.id} onToggle={() => setOpen(open === c.id ? '' : c.id!)}
         right={<span className="due"><strong>{money(v.total)}</strong><small>due</small></span>}>
         <p className="hint">{v.deliveredDays} present days · {v.absentDays} absent days</p>

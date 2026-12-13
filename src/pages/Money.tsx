@@ -25,7 +25,7 @@ export function Payments({ customers, payments, actions }: PageProps) {
     setBusy(false);
   }
   return <>
-    <h1>Payments & advances</h1>
+    <h1>Payments</h1>
     <div className="card total-strip"><span>Collected this month<strong>{money(thisMonth.reduce((s, p) => s + p.amount, 0))}</strong></span><span>Transactions<strong>{thisMonth.length}</strong></span></div>
     <form className="card pad" onSubmit={submit}>
       <h3>Record payment</h3>
@@ -50,9 +50,9 @@ export function Ledger({ customers, payments }: PageProps) {
     <h1>Customer ledger</h1>
     <select aria-label="Customer" value={id} onChange={e => setId(e.target.value)}><option value="">Select customer</option>{customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
     {c ? <>
-      <div className="card total-strip"><span>Opening<strong>{money(c.openingBalance)}</strong></span><span>Advance<strong>{money(c.advanceBalance)}</strong></span><span>Paid<strong>{money(own.reduce((s, p) => s + p.amount, 0))}</strong></span></div>
+      <div className="card total-strip"><span>Paid<strong>{money(own.reduce((s, p) => s + p.amount, 0))}</strong></span></div>
       <PaymentList payments={own} customers={customers} />
-    </> : <Empty>Choose a customer to see balances and payments.</Empty>}
+    </> : <Empty>Choose a customer to see payments.</Empty>}
   </>;
 }
 

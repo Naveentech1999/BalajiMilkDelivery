@@ -38,9 +38,8 @@ export function calc(c: Customer, month: string, register?: MonthlyRegister, mod
   const regular = dailyValue * daysInMonth(month);
   const absent = dailyValue * absentDays;
   const delivery = (mode === 'monthly' ? 1 : deliveredDays) * dailyUnits * c.deliveryChargeRate;
-  const beforeAdvance = Math.max(0, regular + extra + delivery + (c.openingBalance || 0) - absent - returned);
-  const advance = Math.min(c.advanceBalance || 0, beforeAdvance);
-  return { regular, absent, extra, returned, delivery, opening: c.openingBalance || 0, advance, total: Math.max(0, beforeAdvance - advance), extraQty, returnedQty, absentDays, deliveredDays };
+  const total = Math.max(0, regular + extra + delivery - absent - returned);
+  return { regular, absent, extra, returned, delivery, total, extraQty, returnedQty, absentDays, deliveredDays };
 }
 export type Bill = ReturnType<typeof calc>;
 
