@@ -2,7 +2,7 @@ import { daysInMonth } from './format';
 import type { Customer, DayEntry, MilkProduct, MonthlyRegister } from './types';
 
 export type DeliveryMode = 'monthly' | 'daily';
-export const SALE_BRANDS = ['Heritage', 'Vijaya', 'Amul', 'Jersey', 'Nandini'];
+export const SALE_BRANDS = ['Heritage', 'Vijaya', 'Amul', 'Jersey', 'Nandini', 'Mother Dairy'];
 export const BRANDS = [...SALE_BRANDS, 'Other'];
 export const COMMISSION_PER_LITRE = 5;
 export const unitLabel = (u: MilkProduct['unit'], qty = 2) => (u === 'packet' ? 'packet' : 'litre') + (qty === 1 ? '' : 's');

@@ -112,7 +112,7 @@ main>*{animation:rise .35s ease both}
 
 /* ---- home: brand boxes and sales ---- */
 .brand-boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.box{display:flex;align-items:center;gap:10px;padding:14px}.box>div{min-width:0}.box span{display:block;font-size:12px;font-weight:700;color:var(--muted)}.box strong{font-size:22px;font-weight:800;color:var(--green)}
+.box{display:flex;align-items:center;gap:10px;padding:10px}.brand-photo{flex:none;width:54px;height:54px;object-fit:contain}.box>div{min-width:0}.box span{display:block;font-size:12px;font-weight:700;color:var(--muted)}.box strong{font-size:14px;font-weight:800;color:var(--green)}
 .box:last-child:nth-child(odd){grid-column:1/-1}
 .sales{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sales th,.sales td{padding:9px 4px;text-align:right;border-bottom:1px solid var(--line)}.sales th:first-child,.sales td:first-child{text-align:left}
 .sales thead th{font-size:11px;color:var(--muted);text-transform:uppercase}.sales .minus td{color:var(--red)}.sales .net th{border:0;background:var(--soft);color:var(--green);font-size:16px;padding:13px 8px}

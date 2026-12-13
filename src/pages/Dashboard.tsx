@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BarChart3 } from 'lucide-react';
 import { useRegisters } from '../App';
-import MilkArt from '../components/MilkArt';
+import BrandImage from '../components/BrandImage';
 import { Sheet } from '../components/ui';
 import { calc, COMMISSION_PER_LITRE, daySummary, SALE_BRANDS } from '../lib/billing';
 import { dateKey, money, monthLabel } from '../lib/format';
@@ -20,7 +20,7 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
   const total = active.reduce((s, c) => s + calc(c, month, rows.find(r => r.customerId === c.id), mode).total, 0);
   const paid = payments.filter(p => p.date?.startsWith(month)).reduce((s, p) => s + p.amount, 0);
   const summary = daySummary(active, rows, day);
-  // The five main brands always show; any other brand appears only when it was delivered.
+  // The main brands always show; any other brand appears only when it was delivered.
   const brands = [...new Set([...SALE_BRANDS, ...Object.keys(summary.brands)])];
   const commission = summary.litres * COMMISSION_PER_LITRE;
 
@@ -33,7 +33,7 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
 
     <h2>Today's milk</h2>
     <div className="brand-boxes">{brands.map(name => <div className="card box" key={name}>
-      <MilkArt brand={name} size={40} />
+      <BrandImage brand={name} />
       <div><span>{name}</span><strong>{registers ? litresText(summary.brands[name]?.litres || 0) : '…'}</strong></div>
     </div>)}</div>
     <button className="btn wide gradient" disabled={!registers} onClick={() => setSales(true)}><BarChart3 size={18} /> Today milk sales</button>
