@@ -1,4 +1,4 @@
-import { address, calc, dayQty, getProducts, unitLabel, type DeliveryMode } from './billing';
+import { address, calc, dayQty, getProducts, isBilled, unitLabel, type DeliveryMode } from './billing';
 import { money, monthLabel } from './format';
 import type { Customer, MonthlyRegister } from './types';
 
@@ -94,7 +94,7 @@ export async function registerDocx(customers: Customer[], registers: MonthlyRegi
     const r = registers.find(x => x.customerId === c.id), v = calc(c, month, r, mode);
     let extra = 0, returned = 0;
     Object.values(r?.days || {}).forEach(d => getProducts(c).forEach((p, i) => { const q = dayQty(d, p, i); extra += q.extra; returned += q.returned; }));
-    return [n + 1, c.name, getProducts(c).map(p => `${p.brand} ${p.milkType} - ${p.dailyQuantity} ${unitLabel(p.unit, p.dailyQuantity)}`).join('; '), v.deliveredDays, v.absentDays, extra, returned, v.total.toFixed(2)].map(String);
+    return [n + 1, c.name, getProducts(c).map(p => `${p.brand} ${p.milkType} - ${p.dailyQuantity} ${unitLabel(p.unit, p.dailyQuantity)}`).join('; '), v.deliveredDays, v.absentDays, extra, returned, isBilled(c) ? v.total.toFixed(2) : 'No bill'].map(String);
   });
   const row = (cells: string[], head = false) => new TableRow({
     tableHeader: head, cantSplit: true,

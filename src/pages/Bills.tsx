@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Download, Save, Share2 } from 'lucide-react';
 import { useRegisters } from '../App';
 import { CustomerCard, Empty, SearchBox } from '../components/ui';
-import { calc, matches, productSummary } from '../lib/billing';
+import { calc, isBilled, matches, productSummary } from '../lib/billing';
 import { billPdf, shareBill } from '../lib/exports';
 import { money, monthKey, monthLabel } from '../lib/format';
 import { store } from '../lib/store';
@@ -11,7 +11,7 @@ import type { PageProps } from './common';
 export default function Bills({ customers, mode, actions }: PageProps) {
   const [month, setMonth] = useState(monthKey()), [open, setOpen] = useState(''), [term, setTerm] = useState('');
   const registers = useRegisters(month, e => actions.notify(e.message));
-  const active = customers.filter(c => c.active), list = active.filter(c => matches(c, term));
+  const active = customers.filter(c => c.active && isBilled(c)), list = active.filter(c => matches(c, term));
   const attempt = async (task: () => Promise<unknown>) => { try { const m = await task(); if (typeof m === 'string' && m) actions.notify(m); } catch (e) { actions.notify('Failed: ' + (e as Error).message); } };
 
   return <>
@@ -30,6 +30,6 @@ export default function Bills({ customers, mode, actions }: PageProps) {
           <button className="btn ghost small grow" onClick={() => void attempt(async () => (await store.saveBill({ customerId: c.id!, customerName: c.name, month, ...v })) ? 'Draft bill saved' : 'A bill already exists for this month')}><Save size={15} /> Save draft bill</button></div>
       </CustomerCard>;
     })}
-    {registers && !list.length && <Empty>{term ? 'No matching bills.' : 'No active customers yet.'}</Empty>}
+    {registers && !list.length && <Empty>{term ? 'No matching bills.' : 'No customers to bill yet.'}</Empty>}
   </>;
 }

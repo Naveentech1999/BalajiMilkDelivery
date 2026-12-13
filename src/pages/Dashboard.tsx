@@ -3,7 +3,7 @@ import { BarChart3 } from 'lucide-react';
 import { useRegisters } from '../App';
 import BrandImage from '../components/BrandImage';
 import { Sheet } from '../components/ui';
-import { calc, COMMISSION_PER_LITRE, daySummary, SALE_BRANDS } from '../lib/billing';
+import { calc, COMMISSION_PER_LITRE, daySummary, isBilled, SALE_BRANDS } from '../lib/billing';
 import { dateKey, money, monthLabel } from '../lib/format';
 import rider from '../assets/rider.png';
 import type { PageProps } from './common';
@@ -17,7 +17,8 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
   const rows = registers || [];
   const active = customers.filter(c => c.active);
   const unmarked = active.filter(c => !rows.find(r => r.customerId === c.id)?.days?.[day]).length;
-  const total = active.reduce((s, c) => s + calc(c, month, rows.find(r => r.customerId === c.id), mode).total, 0);
+  const billed = active.filter(isBilled);
+  const total = billed.reduce((s, c) => s + calc(c, month, rows.find(r => r.customerId === c.id), mode).total, 0);
   const paid = payments.filter(p => p.date?.startsWith(month)).reduce((s, p) => s + p.amount, 0);
   const summary = daySummary(active, rows, day);
   // The main brands always show; any other brand appears only when it was delivered.
@@ -40,7 +41,7 @@ export default function Dashboard({ customers, payments, mode, actions }: PagePr
 
     <div className="row between section"><h2>This month</h2><button className="btn text small link" onClick={() => actions.go('bills')}>Bills</button></div>
     <div className="scroller">
-      {[[`${monthLabel(month)} billing`, money(total), `${active.length} active customers`], ['Collected', money(paid), 'Payments received'], ['Outstanding', money(Math.max(0, total - paid)), 'Estimate']].map(([k, v, n]) =>
+      {[[`${monthLabel(month)} billing`, money(total), `${billed.length} customers billed`], ['Collected', money(paid), 'Payments received'], ['Outstanding', money(Math.max(0, total - paid)), 'Estimate']].map(([k, v, n]) =>
         <div className="deal" key={k}><small>{k}</small><strong>{v}</strong><span>{n}</span></div>)}
     </div>
 

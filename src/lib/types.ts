@@ -1,6 +1,6 @@
 export type MilkUnit = 'packet' | 'litre';
 export interface MilkProduct { id: string; brand: string; milkType: string; dailyQuantity: number; unit: MilkUnit; unitPrice: number; }
-export interface Customer { id?: string; name: string; address: string; apartment?: string; floor?: string; brand: string; milkType: string; dailyQuantity: number; unit: MilkUnit; unitPrice: number; deliveryChargeRate: number; active: boolean; openingBalance: number; advanceBalance: number; products?: MilkProduct[]; createdAt?: unknown; }
+export interface Customer { id?: string; name: string; address: string; apartment?: string; floor?: string; brand: string; milkType: string; dailyQuantity: number; unit: MilkUnit; unitPrice: number; deliveryChargeRate: number; active: boolean; noBill?: boolean; openingBalance: number; advanceBalance: number; products?: MilkProduct[]; createdAt?: unknown; }
 export interface DayEntry { status: 'delivered' | 'absent'; extraQuantity: number; returnedPackets: number; deliveredQuantity: number; extraByProduct?: Record<string, number>; returnedByProduct?: Record<string, number>; }
 export interface MonthlyRegister { id?: string; customerId: string; month: string; days: Record<string, DayEntry>; }
 export interface Payment { id?: string; customerId: string; amount: number; date: string; method: string; reference?: string; note?: string; }

@@ -22,6 +22,12 @@ export function dayQty(e: DayEntry | undefined, p: MilkProduct, index: number) {
   return index === 0 ? { extra: e.extraQuantity || 0, returned: e.returnedPackets || 0 } : { extra: 0, returned: 0 };
 }
 
+type Named = Pick<Customer, 'name' | 'apartment' | 'floor'>;
+/** Watchmen, KBR 1 and KBR 2 get no monthly bill unless the customer's own setting says otherwise. */
+export const noBillByName = (c: Named) => [c.name, c.apartment, c.floor].some(v => /watch[\s-]*man/i.test(v || '')) || /^\s*kbr[\s-]*[12]\s*$/i.test(c.name);
+/** Customers without a bill still count in today's milk sales. */
+export const isBilled = (c: Customer) => !(c.noBill ?? noBillByName(c));
+
 export function calc(c: Customer, month: string, register?: MonthlyRegister, mode: DeliveryMode = 'monthly') {
   const products = getProducts(c);
   let absentDays = 0, deliveredDays = 0, extra = 0, returned = 0, extraQty = 0, returnedQty = 0;
