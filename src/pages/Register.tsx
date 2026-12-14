@@ -3,16 +3,15 @@ import { Check, CheckCheck, ChevronDown, Cloud as CloudIcon, CloudOff, RefreshCw
 import { useRegisters } from '../App';
 import { Empty, SearchBox, Stepper } from '../components/ui';
 import { dayQty, getProducts, matches, unitLabel } from '../lib/billing';
-import { dateKey } from '../lib/format';
 import { store } from '../lib/store';
 import type { Customer, DayEntry } from '../lib/types';
-import type { PageProps } from './common';
+import type { DateProps, PageProps } from './common';
 
 // Long enough to see the choice light up before the card folds shut.
 const CLOSE_MS = 350;
 
-export default function Register({ customers, actions, sync }: PageProps & { sync: 'synced' | 'saving' | 'error' }) {
-  const [date, setDate] = useState(dateKey()), [open, setOpen] = useState(''), [term, setTerm] = useState('');
+export default function Register({ customers, actions, sync, date, setDate }: PageProps & DateProps & { sync: 'synced' | 'saving' | 'error' }) {
+  const [open, setOpen] = useState(''), [term, setTerm] = useState('');
   const timer = useRef(0);
   useEffect(() => () => clearTimeout(timer.current), []);
   const month = date.slice(0, 7), day = String(Number(date.slice(8)));

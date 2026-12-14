@@ -60,6 +60,9 @@ function Main({ email }: { email: string }) {
   const [sync, setSync] = useState<'synced' | 'saving' | 'error'>('synced');
   const [form, setForm] = useState<{ customer: Customer | null }>();
   const [doomed, setDoomed] = useState<Customer>();
+  // The date chosen in Register, also shown by the Home milk boxes and sales. Empty means today.
+  const [picked, setPicked] = useState('');
+  const date = picked || dateKey(), setDate = (d: string) => setPicked(d === dateKey() ? '' : d);
   const [mode, setModeState] = useState<DeliveryMode>(readMode);
   const setMode = (m: DeliveryMode) => { setModeState(m); try { localStorage.setItem('balaji-mode', m); } catch { /* ignore */ } };
   const fail = (e: Error) => setNotice(e.message);
@@ -92,9 +95,9 @@ function Main({ email }: { email: string }) {
   const props = { customers, payments, mode, actions };
 
   return <Layout page={page} setPage={actions.go} email={email} demo={store.demo} sync={sync} onExport={() => void exportRegister()} onLogout={() => void store.logout()}>
-    {page === 'dashboard' && <Dashboard {...props} />}
+    {page === 'dashboard' && <Dashboard {...props} date={date} setDate={setDate} />}
     {page === 'customers' && <Customers {...props} />}
-    {page === 'register' && <Register {...props} sync={sync} />}
+    {page === 'register' && <Register {...props} sync={sync} date={date} setDate={setDate} />}
     {page === 'bills' && <Bills {...props} />}
     {page === 'payments' && <Payments {...props} />}
     {page === 'ledger' && <Ledger {...props} />}

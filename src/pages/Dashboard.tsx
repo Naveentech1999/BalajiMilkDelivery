@@ -6,17 +6,24 @@ import { Sheet } from '../components/ui';
 import { address, calc, COMMISSION_PER_LITRE, daySummary, isBilled, SALE_BRANDS } from '../lib/billing';
 import { dateKey, money, monthLabel } from '../lib/format';
 import rider from '../assets/rider.png';
-import type { PageProps } from './common';
+import type { DateProps, PageProps } from './common';
 
+const shortDate = (key: string) => new Date(`${key}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 const litresText = (n: number) => `${Number(n.toFixed(2))} L`;
 
-export default function Dashboard({ customers, mode, actions }: PageProps) {
+export default function Dashboard({ customers, mode, actions, date, setDate }: PageProps & DateProps) {
   const [sales, setSales] = useState(false), [list, setList] = useState<'dates' | 'customers'>();
   const today = dateKey(), month = today.slice(0, 7), day = String(Number(today.slice(8)));
   const registers = useRegisters(month, e => actions.notify(e.message));
   const rows = registers || [];
+  // The milk boxes and sales follow the date chosen in Register.
+  const isToday = date === today, pickedDay = String(Number(date.slice(8)));
+  const pickedRegisters = useRegisters(date.slice(0, 7), e => actions.notify(e.message));
+  const pickedRows = pickedRegisters || [];
   const active = customers.filter(c => c.active);
   const unmarked = active.filter(c => !rows.find(r => r.customerId === c.id)?.days?.[day]).length;
+  const pickedUnmarked = active.filter(c => !pickedRows.find(r => r.customerId === c.id)?.days?.[pickedDay]).length;
+  const todayLitres = daySummary(active, rows, day).litres;
   const billed = active.filter(isBilled);
   // This month up to today, counting only the days marked present.
   const days = Array.from({ length: Number(day) }, (_, i) => String(i + 1));
@@ -31,7 +38,8 @@ export default function Dashboard({ customers, mode, actions }: PageProps) {
     .filter(x => x.c.active || x.amount > 0).sort((a, b) => a.c.name.localeCompare(b.c.name));
   const commissionToDate = days.reduce((s, d) => s + daySummary(customers, rows, d).litres, 0) * COMMISSION_PER_LITRE;
   const delivery = billed.reduce((s, c) => s + calc(c, month, rows.find(r => r.customerId === c.id), mode).delivery, 0);
-  const summary = daySummary(active, rows, day);
+  // A past date also counts customers who have been paused since.
+  const summary = daySummary(isToday ? active : customers, pickedRows, pickedDay);
   // The main brands always show; any other brand appears only when it was delivered.
   const brands = [...new Set([...SALE_BRANDS, ...Object.keys(summary.brands).filter(name => summary.brands[name].litres > 0)])];
   const commission = summary.litres * COMMISSION_PER_LITRE;
@@ -43,19 +51,20 @@ export default function Dashboard({ customers, mode, actions }: PageProps) {
         <button className="cta" onClick={() => actions.go('register')}>DELIVER NOW</button></div>
     </section>
 
-    <h2>Today's milk</h2>
+    <div className="row between"><h2>{isToday ? "Today's milk" : `Milk on ${shortDate(date)}`}</h2>
+      {!isToday && <button className="btn small" onClick={() => setDate(today)}>Show today</button>}</div>
     <div className="brand-boxes">{brands.map(name => <div className="card box" key={name}>
       <BrandImage brand={name} />
-      <div><span>{name}</span><strong>{registers ? litresText(summary.brands[name]?.litres || 0) : <i className="skeleton line" />}</strong></div>
+      <div><span>{name}</span><strong>{pickedRegisters ? litresText(summary.brands[name]?.litres || 0) : <i className="skeleton line" />}</strong></div>
     </div>)}</div>
-    <button className="btn wide gradient" disabled={!registers} onClick={() => setSales(true)}><BarChart3 size={18} /> Today milk sales</button>
+    <button className="btn wide gradient" disabled={!pickedRegisters} onClick={() => setSales(true)}><BarChart3 size={18} /> {isToday ? 'Today milk sales' : `${shortDate(date)} milk sales`}</button>
 
     <div className="money-cards">
       {([
         ['Daily payment', billToDate, `Till today · today ${money(byDate[0].amount)}`, () => setList('dates')],
         ['Customers bill', billToDate, 'Each customer, without delivery', () => setList('customers')],
         ['Delivery charges', delivery, `All customers, ${monthLabel(month)}`, () => actions.go('bills')],
-        ['Commission', commissionToDate, `Till today · today ${money(summary.litres * COMMISSION_PER_LITRE)}`, () => setSales(true)],
+        ['Commission', commissionToDate, `Till today · today ${money(todayLitres * COMMISSION_PER_LITRE)}`, () => setSales(true)],
       ] as const).map(([title, value, note, open]) =>
         <button type="button" className="card money-card" key={title} disabled={!registers} onClick={open}>
           <small>{title}</small><strong>{registers ? money(value) : <i className="skeleton line wide" />}</strong><span>{note}</span>
@@ -77,7 +86,9 @@ export default function Dashboard({ customers, mode, actions }: PageProps) {
       <p className="day-total"><span>All customers</span><strong>{money(billToDate)}</strong></p>
     </Sheet>}
 
-    {sales && <Sheet title="Today milk sales" onClose={() => setSales(false)}>
+    {sales && <Sheet title={isToday ? 'Today milk sales' : `${shortDate(date)} milk sales`} onClose={() => setSales(false)}>
+      <input type="date" className="sale-date" aria-label="Sales date" value={date} onChange={e => { if (e.target.value) setDate(e.target.value); }} />
+      {!pickedRegisters && <p className="hint">Loading…</p>}
       {brands.map(name => {
         const sale = summary.brands[name], types = Object.entries(sale?.types || {}).sort(([a], [b]) => a.localeCompare(b));
         return <section className="sale-card" key={name} aria-label={name}>
@@ -91,7 +102,7 @@ export default function Dashboard({ customers, mode, actions }: PageProps) {
         <dt className="minus">Commission ({litresText(summary.litres)} × ₹{COMMISSION_PER_LITRE})</dt><dd className="minus">− {money(commission)}</dd>
         <dt className="net">Amount after commission</dt><dd className="net">{money(summary.amount - commission)}</dd>
       </dl>
-      {unmarked > 0 && <p className="hint">{unmarked} customer{unmarked === 1 ? ' is' : 's are'} not marked yet, so not counted.</p>}
+      {pickedRegisters && pickedUnmarked > 0 && <p className="hint">{pickedUnmarked} customer{pickedUnmarked === 1 ? ' is' : 's are'} not marked yet, so not counted.</p>}
     </Sheet>}
   </>;
 }
