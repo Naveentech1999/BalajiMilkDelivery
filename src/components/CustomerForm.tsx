@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { BRANDS, getProducts, noBillByName } from '../lib/billing';
+import { BRANDS, getItems, getProducts, noBillByName } from '../lib/billing';
 import type { Customer, ExtraItem, MilkProduct } from '../lib/types';
 import { Field, Sheet } from './ui';
 
@@ -15,7 +15,7 @@ export default function CustomerForm({ customer, onSave, onClose }: { customer: 
   // Numbers stay as text while typing so a field can be cleared and retyped.
   const [products, setProducts] = useState(() => (customer ? getProducts(customer) : [newProduct()]).map(p => ({ ...p, dailyQuantity: String(p.dailyQuantity), unitPrice: String(p.unitPrice) })));
   const [busy, setBusy] = useState(false);
-  const [items, setItems] = useState(() => (customer?.items || []).map(i => ({ ...i, price: String(i.price) })));
+  const [items, setItems] = useState(() => (customer ? getItems(customer) : []).map(i => ({ ...i, price: String(i.price) })));
   const setItem = (id: string, k: keyof ExtraItem, v: string) => setItems(list => list.map(i => (i.id === id ? { ...i, [k]: v } : i)));
   // Left unset until the box is tapped, so the name rule (watchman, KBR 1, KBR 2) applies.
   const [noBill, setNoBill] = useState(customer?.noBill);

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, CheckCheck, ChevronDown, Cloud as CloudIcon, CloudOff, Plus, RefreshCw, X } from 'lucide-react';
 import { useRegisters } from '../App';
 import { Empty, SearchBox, Stepper } from '../components/ui';
-import { dayQty, getProducts, itemsTaken, matches, unitLabel } from '../lib/billing';
+import { dayQty, getItems, getProducts, itemsTaken, matches, unitLabel } from '../lib/billing';
 import { money } from '../lib/format';
 import { store } from '../lib/store';
 import type { Customer, DayEntry } from '../lib/types';
@@ -71,7 +71,7 @@ export default function Register({ customers, actions, sync, date, setDate }: Pa
           <div className="grid2"><Stepper label="Extra" step={0.5} value={q.extra} onChange={n => setQty(c, p.id, 'extra', n)} />
             <Stepper label="Returned" step={1} value={q.returned} onChange={n => setQty(c, p.id, 'returned', n)} /></div>
         </div>; })}
-        {(c.items || []).map(item => { const on = !!x?.items?.[item.id]; return <button type="button" key={item.id} className={'mark item' + (on ? ' on' : '')} aria-pressed={on} onClick={() => toggleItem(c, item.id)}>
+        {getItems(c).map(item => { const on = !!x?.items?.[item.id]; return <button type="button" key={item.id} className={'mark item' + (on ? ' on' : '')} aria-pressed={on} onClick={() => toggleItem(c, item.id)}>
           {on ? <Check size={17} /> : <Plus size={17} />} <span>{item.name} · {money(item.price)}</span>
         </button>; })}
       </div></div></div>

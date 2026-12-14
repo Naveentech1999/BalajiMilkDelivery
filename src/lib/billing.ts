@@ -1,5 +1,5 @@
 import { daysInMonth } from './format';
-import type { Customer, DayEntry, MilkProduct, MonthlyRegister } from './types';
+import type { Customer, DayEntry, ExtraItem, MilkProduct, MonthlyRegister } from './types';
 
 export type DeliveryMode = 'monthly' | 'daily';
 export const SALE_BRANDS = ['Heritage', 'Vijaya', 'Amul', 'Jersey', 'Nandini', 'Mother Dairy'];
@@ -26,9 +26,17 @@ export function dayQty(e: DayEntry | undefined, p: MilkProduct, index: number) {
   return index === 0 ? { extra: e.extraQuantity || 0, returned: e.returnedPackets || 0 } : { extra: 0, returned: 0 };
 }
 
+const CURD: ExtraItem = { id: 'curd-500', name: 'Heritage Curd 500 ml', price: 50 };
+/** A customer's own extra items. Sarvotham Reddy (Kundanika) has the curd packet without any setup. */
+export function getItems(c: Customer): ExtraItem[] {
+  if (c.items?.length) return c.items;
+  const known = /sarvoth/i.test([c.name, c.apartment, c.floor].join(' ')) || /kundanika/i.test(c.name);
+  return known ? [CURD] : [];
+}
+
 /** The extra items (curd and so on) ticked on one day. */
 export const itemsTaken = (c: Customer, e: DayEntry | undefined) =>
-  (c.items || []).map(item => ({ ...item, qty: Number(e?.items?.[item.id] || 0) })).filter(item => item.qty > 0);
+  getItems(c).map(item => ({ ...item, qty: Number(e?.items?.[item.id] || 0) })).filter(item => item.qty > 0);
 
 type Named = Pick<Customer, 'name' | 'apartment' | 'floor'>;
 /** Watchmen, KBR 1 and KBR 2 get no monthly bill unless the customer's own setting says otherwise. */
@@ -52,7 +60,7 @@ export function calc(c: Customer, month: string, register?: MonthlyRegister, mod
   const regular = dailyValue * daysInMonth(month);
   const absent = dailyValue * absentDays;
   const delivery = (mode === 'monthly' ? 1 : deliveredDays) * dailyUnits * c.deliveryChargeRate;
-  const items = (c.items || []).map(item => {
+  const items = getItems(c).map(item => {
     const qty = Object.values(register?.days || {}).reduce((n, day) => n + Number(day.items?.[item.id] || 0), 0);
     return { name: item.name, qty, amount: qty * item.price };
   }).filter(item => item.qty > 0);
