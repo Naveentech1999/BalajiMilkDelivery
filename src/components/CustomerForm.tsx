@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { BRANDS, getProducts, noBillByName } from '../lib/billing';
-import type { Customer, MilkProduct } from '../lib/types';
+import type { Customer, ExtraItem, MilkProduct } from '../lib/types';
 import { Field, Sheet } from './ui';
 
 const newProduct = (): MilkProduct => ({ id: 'product-' + Date.now(), brand: 'Heritage', milkType: 'Full Cream', dailyQuantity: 1, unit: 'litre', unitPrice: 60 });
@@ -15,6 +15,8 @@ export default function CustomerForm({ customer, onSave, onClose }: { customer: 
   // Numbers stay as text while typing so a field can be cleared and retyped.
   const [products, setProducts] = useState(() => (customer ? getProducts(customer) : [newProduct()]).map(p => ({ ...p, dailyQuantity: String(p.dailyQuantity), unitPrice: String(p.unitPrice) })));
   const [busy, setBusy] = useState(false);
+  const [items, setItems] = useState(() => (customer?.items || []).map(i => ({ ...i, price: String(i.price) })));
+  const setItem = (id: string, k: keyof ExtraItem, v: string) => setItems(list => list.map(i => (i.id === id ? { ...i, [k]: v } : i)));
   // Left unset until the box is tapped, so the name rule (watchman, KBR 1, KBR 2) applies.
   const [noBill, setNoBill] = useState(customer?.noBill);
   const set = (k: string, v: string | boolean) => setForm(f => ({ ...f, [k]: v }));
@@ -25,7 +27,7 @@ export default function CustomerForm({ customer, onSave, onClose }: { customer: 
     e.preventDefault(); setBusy(true);
     const list = products.map(p => ({ ...p, dailyQuantity: Number(p.dailyQuantity), unitPrice: Number(p.unitPrice) }));
     const { id: _, ...first } = list[0];
-    const ok = await onSave({ ...form, ...first, products: list, deliveryChargeRate: Number(form.deliveryChargeRate), openingBalance: customer?.openingBalance ?? 0, advanceBalance: customer?.advanceBalance ?? 0, ...(noBill === undefined ? {} : { noBill }) });
+    const ok = await onSave({ ...form, ...first, products: list, items: items.map(i => ({ ...i, name: i.name.trim(), price: Number(i.price) })), deliveryChargeRate: Number(form.deliveryChargeRate), openingBalance: customer?.openingBalance ?? 0, advanceBalance: customer?.advanceBalance ?? 0, ...(noBill === undefined ? {} : { noBill }) });
     if (!ok) setBusy(false);
   }
   const text = (k: 'name' | 'apartment' | 'floor' | 'address', label: string, required = false) =>
@@ -44,6 +46,16 @@ export default function CustomerForm({ customer, onSave, onClose }: { customer: 
           <Field label="Price per unit (₹)"><input type="number" min="0" step="0.01" required inputMode="decimal" value={p.unitPrice} onChange={e => setProduct(p.id, 'unitPrice', e.target.value)} /></Field>
         </div>
         {products.length > 1 && <button type="button" className="btn text danger small" onClick={() => setProducts(l => l.filter(x => x.id !== p.id))}><Trash2 size={14} /> Remove</button>}
+      </fieldset>)}
+      <div className="row between"><h3>Only when taken</h3><button type="button" className="btn ghost small" onClick={() => setItems(l => [...l, { id: 'item-' + Date.now(), name: '', price: '' }])}><Plus size={15} /> Add item</button></div>
+      {!items.length && <p className="hint">For things like a curd packet. It is charged only on the days you tap it in Register.</p>}
+      {items.map(item => <fieldset key={item.id} className="product">
+        <legend>Item</legend>
+        <div className="grid2">
+          <Field label="Item name"><input required placeholder="Heritage Curd 500 ml" value={item.name} onChange={e => setItem(item.id, 'name', e.target.value)} /></Field>
+          <Field label="Item price (₹)"><input type="number" min="0" step="0.01" required inputMode="decimal" value={item.price} onChange={e => setItem(item.id, 'price', e.target.value)} /></Field>
+        </div>
+        <button type="button" className="btn text danger small" onClick={() => setItems(l => l.filter(x => x.id !== item.id))}><Trash2 size={14} /> Remove</button>
       </fieldset>)}
       <div className="grid2"><Field label="Delivery charge per unit (₹)"><input type="number" step="0.01" min="0" required inputMode="decimal" value={form.deliveryChargeRate} onChange={e => set('deliveryChargeRate', e.target.value)} /></Field>
         <label className="check"><input type="checkbox" checked={form.active} onChange={e => set('active', e.target.checked)} /> Active subscription</label>

@@ -28,13 +28,15 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
   // This month up to today, counting only the days marked present.
   const days = Array.from({ length: Number(day) }, (_, i) => String(i + 1));
   const everBilled = customers.filter(isBilled);
+  // What customers owe for one day: milk plus any extra items.
+  const billOf = (list: typeof customers, d: string) => { const s = daySummary(list, rows, d); return s.amount + s.itemsAmount; };
   // Attendance and milk amount of every date, newest first.
   const byDate = [...days].reverse().map(d => {
     const marks = everBilled.map(c => rows.find(r => r.customerId === c.id)?.days?.[d]?.status);
-    return { d, present: marks.filter(m => m === 'delivered').length, absent: marks.filter(m => m === 'absent').length, amount: daySummary(everBilled, rows, d).amount };
+    return { d, present: marks.filter(m => m === 'delivered').length, absent: marks.filter(m => m === 'absent').length, amount: billOf(everBilled, d) };
   });
   const billToDate = byDate.reduce((sum, x) => sum + x.amount, 0);
-  const byCustomer = everBilled.map(c => ({ c, amount: days.reduce((sum, d) => sum + daySummary([c], rows, d).amount, 0) }))
+  const byCustomer = everBilled.map(c => ({ c, amount: days.reduce((sum, d) => sum + billOf([c], d), 0) }))
     .filter(x => x.c.active || x.amount > 0).sort((a, b) => a.c.name.localeCompare(b.c.name));
   const commissionToDate = days.reduce((s, d) => s + daySummary(customers, rows, d).litres, 0) * COMMISSION_PER_LITRE;
   const delivery = billed.reduce((s, c) => s + calc(c, month, rows.find(r => r.customerId === c.id), mode).delivery, 0);
@@ -96,6 +98,10 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
           {types.length > 0 && <ul>{types.map(([type, t]) => <li key={type}><b>{type}</b><span>{litresText(t.litres)}</span><strong>{money(t.amount)}</strong></li>)}</ul>}
         </section>;
       })}
+      {Object.keys(summary.items).length > 0 && <section className="sale-card" aria-label="Other items">
+        <header><h3>Other items</h3><div><strong>{money(summary.itemsAmount)}</strong><small>not in milk totals</small></div></header>
+        <ul>{Object.entries(summary.items).map(([name, item]) => <li key={name}><b>{name}</b><span>× {item.qty}</span><strong>{money(item.amount)}</strong></li>)}</ul>
+      </section>}
       <dl className="sale-totals">
         <dt>Total litres</dt><dd>{litresText(summary.litres)}</dd>
         <dt>Total amount</dt><dd>{money(summary.amount)}</dd>

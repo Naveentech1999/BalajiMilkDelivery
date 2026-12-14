@@ -21,6 +21,7 @@ const billRows = (v: ReturnType<typeof calc>, fmt: (n: number) => string): [stri
   [`Extra milk (${v.extraQty})`, fmt(v.extra)],
   [`Returned (${v.returnedQty})`, '- ' + fmt(v.returned)],
   ['Delivery charge', fmt(v.delivery)],
+  ...v.items.map(i => [`${i.name} × ${i.qty}`, fmt(i.amount)] as [string, string]),
 ];
 
 export function customersCsv(customers: Customer[]) {

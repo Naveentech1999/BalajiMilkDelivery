@@ -16,6 +16,7 @@ export default function Customers({ customers, actions }: PageProps) {
     {list.map(c => <CustomerCard key={c.id} c={c} sub={productSummary(c)} open={open === c.id} onToggle={() => setOpen(open === c.id ? '' : c.id!)}
       right={<span className={'badge ' + (c.active ? 'ok' : '')}>{c.active ? 'Active' : 'Paused'}</span>}>
       {getProducts(c).map(p => <div className="product-line" key={p.id}><strong>{p.brand} · {p.milkType}</strong><small>{p.dailyQuantity} {unitLabel(p.unit, p.dailyQuantity)} daily · {money(p.unitPrice)} per unit</small></div>)}
+      {(c.items || []).map(i => <div className="product-line" key={i.id}><strong>{i.name}</strong><small>{money(i.price)} · only when taken</small></div>)}
       <dl><dt>Delivery charge per unit</dt><dd>{money(c.deliveryChargeRate)}</dd><dt>Monthly bill</dt><dd>{isBilled(c) ? 'Yes' : 'No bill'}</dd></dl>
       <div className="row wrap">
         <button className="btn small" onClick={() => actions.openForm(c)}>Edit</button>

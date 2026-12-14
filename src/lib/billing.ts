@@ -26,6 +26,10 @@ export function dayQty(e: DayEntry | undefined, p: MilkProduct, index: number) {
   return index === 0 ? { extra: e.extraQuantity || 0, returned: e.returnedPackets || 0 } : { extra: 0, returned: 0 };
 }
 
+/** The extra items (curd and so on) ticked on one day. */
+export const itemsTaken = (c: Customer, e: DayEntry | undefined) =>
+  (c.items || []).map(item => ({ ...item, qty: Number(e?.items?.[item.id] || 0) })).filter(item => item.qty > 0);
+
 type Named = Pick<Customer, 'name' | 'apartment' | 'floor'>;
 /** Watchmen, KBR 1 and KBR 2 get no monthly bill unless the customer's own setting says otherwise. */
 export const noBillByName = (c: Named) => [c.name, c.apartment, c.floor].some(v => /watch[\s-]*man/i.test(v || '')) || /^\s*kbr[\s-]*[12]\s*$/i.test(c.name);
@@ -48,8 +52,12 @@ export function calc(c: Customer, month: string, register?: MonthlyRegister, mod
   const regular = dailyValue * daysInMonth(month);
   const absent = dailyValue * absentDays;
   const delivery = (mode === 'monthly' ? 1 : deliveredDays) * dailyUnits * c.deliveryChargeRate;
-  const total = Math.max(0, regular + extra + delivery - absent - returned);
-  return { regular, absent, extra, returned, delivery, total, extraQty, returnedQty, absentDays, deliveredDays };
+  const items = (c.items || []).map(item => {
+    const qty = Object.values(register?.days || {}).reduce((n, day) => n + Number(day.items?.[item.id] || 0), 0);
+    return { name: item.name, qty, amount: qty * item.price };
+  }).filter(item => item.qty > 0);
+  const total = Math.max(0, regular + extra + delivery - absent - returned) + items.reduce((s, i) => s + i.amount, 0);
+  return { regular, absent, extra, returned, delivery, items, total, extraQty, returnedQty, absentDays, deliveredDays };
 }
 export type Bill = ReturnType<typeof calc>;
 
@@ -64,9 +72,15 @@ export interface BrandSale extends Sale { types: Record<string, Sale> }
 /** Sold litres and value for one day (daily + extra - returned), grouped by brand and then milk type. */
 export function daySummary(customers: Customer[], registers: MonthlyRegister[], day: string) {
   const brands: Record<string, BrandSale> = {};
-  let litres = 0, amount = 0;
+  let litres = 0, amount = 0, itemsAmount = 0;
+  // Extra items are not milk: they are kept out of litres, milk amount and commission.
+  const items: Record<string, { qty: number; amount: number }> = {};
   for (const c of customers) {
     const entry = registers.find(r => r.customerId === c.id)?.days?.[day];
+    for (const item of itemsTaken(c, entry)) {
+      const row = (items[item.name] ??= { qty: 0, amount: 0 });
+      row.qty += item.qty; row.amount += item.qty * item.price; itemsAmount += item.qty * item.price;
+    }
     getProducts(c).forEach((p, i) => {
       const brand = p.brand || 'Other';
       const b = (brands[brand] ??= { litres: 0, amount: 0, types: {} });
@@ -80,5 +94,5 @@ export function daySummary(customers: Customer[], registers: MonthlyRegister[], 
       litres += l; amount += money;
     });
   }
-  return { brands, litres, amount };
+  return { brands, litres, amount, items, itemsAmount };
 }

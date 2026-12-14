@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, CheckCheck, ChevronDown, Cloud as CloudIcon, CloudOff, RefreshCw, X } from 'lucide-react';
+import { Check, CheckCheck, ChevronDown, Cloud as CloudIcon, CloudOff, Plus, RefreshCw, X } from 'lucide-react';
 import { useRegisters } from '../App';
 import { Empty, SearchBox, Stepper } from '../components/ui';
-import { dayQty, getProducts, matches, unitLabel } from '../lib/billing';
+import { dayQty, getProducts, itemsTaken, matches, unitLabel } from '../lib/billing';
+import { money } from '../lib/format';
 import { store } from '../lib/store';
 import type { Customer, DayEntry } from '../lib/types';
 import type { DateProps, PageProps } from './common';
@@ -35,6 +36,12 @@ export default function Register({ customers, actions, sync, date, setDate }: Pa
     clearTimeout(timer.current);
     save(c, { status: 'delivered', deliveredQuantity: c.dailyQuantity, extraQuantity: 0, returnedPackets: 0, ...current, extraByProduct, returnedByProduct });
   }
+  // Ticks or unticks an extra item for the chosen date. An unmarked day becomes present.
+  function toggleItem(c: Customer, id: string) {
+    const current = entryOf(c);
+    clearTimeout(timer.current);
+    save(c, { status: 'delivered', deliveredQuantity: c.dailyQuantity, extraQuantity: 0, returnedPackets: 0, ...current, items: { ...current?.items, [id]: current?.items?.[id] ? 0 : 1 } });
+  }
   function markRest() {
     setOpen('');
     void actions.run(() => Promise.all(unmarked.map(c => store.setDay(c.id!, month, day, { status: 'delivered', deliveredQuantity: c.dailyQuantity, extraQuantity: 0, returnedPackets: 0 }))), `${unmarked.length} marked present`);
@@ -49,6 +56,7 @@ export default function Register({ customers, actions, sync, date, setDate }: Pa
           <strong>{c.name}</strong>
           <small>{[c.apartment, c.floor, c.address].filter(Boolean).join(' ')}</small>
           {getProducts(c).map(p => <em key={p.id}>{p.brand} · {p.milkType} · {p.dailyQuantity} {p.unit === 'packet' ? 'packet' : unitLabel(p.unit, p.dailyQuantity)} daily</em>)}
+          {itemsTaken(c, x).map(item => <em className="taken" key={item.id}>+ {item.name} {money(item.price * item.qty)}</em>)}
         </span>
         <span className={'badge ' + state}>{state === 'ok' ? 'Present' : state === 'bad' ? 'Absent' : 'Not marked'}</span>
         <ChevronDown size={28} strokeWidth={3} className="reg-chev" />
@@ -63,6 +71,9 @@ export default function Register({ customers, actions, sync, date, setDate }: Pa
           <div className="grid2"><Stepper label="Extra" step={0.5} value={q.extra} onChange={n => setQty(c, p.id, 'extra', n)} />
             <Stepper label="Returned" step={1} value={q.returned} onChange={n => setQty(c, p.id, 'returned', n)} /></div>
         </div>; })}
+        {(c.items || []).map(item => { const on = !!x?.items?.[item.id]; return <button type="button" key={item.id} className={'mark item' + (on ? ' on' : '')} aria-pressed={on} onClick={() => toggleItem(c, item.id)}>
+          {on ? <Check size={17} /> : <Plus size={17} />} <span>{item.name} · {money(item.price)}</span>
+        </button>; })}
       </div></div></div>
     </article>;
   };
