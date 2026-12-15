@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, CheckCheck, ChevronDown, Cloud as CloudIcon, CloudOff, Plus, RefreshCw, X } from 'lucide-react';
 import { useRegisters } from '../App';
 import { Empty, SearchBox, Stepper } from '../components/ui';
-import { dayQty, getItems, getProducts, itemsTaken, matches, unitLabel } from '../lib/billing';
-import { money } from '../lib/format';
+import { daySummary, dayQty, getItems, getProducts, itemsTaken, isBilled, matches, paysDaily, unitLabel } from '../lib/billing';
+import { dateKey, money } from '../lib/format';
 import { store } from '../lib/store';
 import type { Customer, DayEntry } from '../lib/types';
 import type { DateProps, PageProps } from './common';
@@ -50,12 +50,15 @@ export default function Register({ customers, actions, sync, date, setDate }: Pa
   const card = (c: Customer) => {
     const x = entryOf(c), expanded = open === c.id;
     const state = x?.status === 'delivered' ? 'ok' : x?.status === 'absent' ? 'bad' : '';
+    // Milk and extra items of this date, to be collected from customers who pay daily.
+    const sale = paysDaily(c) && !isBilled(c) ? daySummary([c], registers || [], day) : null;
     return <article className={'card reg' + (expanded ? ' open' : '')} key={c.id}>
       <button type="button" className="reg-head" aria-expanded={expanded} onClick={() => toggle(c.id!)}>
         <span className="reg-who">
           <strong>{c.name}</strong>
           <small>{[c.apartment, c.floor, c.address].filter(Boolean).join(' ')}</small>
           {getProducts(c).map(p => <em key={p.id}>{p.brand} · {p.milkType} · {p.dailyQuantity} {p.unit === 'packet' ? 'packet' : unitLabel(p.unit, p.dailyQuantity)} daily</em>)}
+          {sale && <em className="taken">Pays daily · {money(sale.amount + sale.itemsAmount)} {date === dateKey() ? 'today' : 'this date'}</em>}
           {itemsTaken(c, x).map(item => <em className="taken" key={item.id}>+ {item.name} {money(item.price * item.qty)}</em>)}
         </span>
         <span className={'badge ' + state}>{state === 'ok' ? 'Present' : state === 'bad' ? 'Absent' : 'Not marked'}</span>

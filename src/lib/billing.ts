@@ -39,8 +39,10 @@ export const itemsTaken = (c: Customer, e: DayEntry | undefined) =>
   getItems(c).map(item => ({ ...item, qty: Number(e?.items?.[item.id] || 0) })).filter(item => item.qty > 0);
 
 type Named = Pick<Customer, 'name' | 'apartment' | 'floor'>;
-/** Watchmen, KBR 1 and KBR 2 get no monthly bill unless the customer's own setting says otherwise. */
-export const noBillByName = (c: Named) => [c.name, c.apartment, c.floor].some(v => /watch[\s-]*man/i.test(v || '')) || /^\s*kbr[\s-]*[12]\s*$/i.test(c.name);
+/** Tea points pay each day, so their money is collected on the spot and never billed monthly. */
+export const paysDaily = (c: Named) => [c.name, c.apartment, c.floor].some(v => /tea[\s-]*point/i.test(v || ''));
+/** Tea points, watchmen, KBR 1 and KBR 2 get no monthly bill unless the customer's own setting says otherwise. */
+export const noBillByName = (c: Named) => paysDaily(c) || [c.name, c.apartment, c.floor].some(v => /watch[\s-]*man/i.test(v || '')) || /^\s*kbr[\s-]*[12]\s*$/i.test(c.name);
 /** Customers without a bill still count in today's milk sales. */
 export const isBilled = (c: Customer) => !(c.noBill ?? noBillByName(c));
 

@@ -24,7 +24,7 @@ Optional: enable Google under Authentication > Sign-in method to use the Google 
 
 ## Billing rules
 - Bill = daily quantity x days in the month x price + extra - absent - returned + delivery.
-- Watchmen, KBR 1 and KBR 2 (or any customer with "No bill" ticked) get no bill, but their milk counts in today's sales.
+- Tea points (paid daily), watchmen, KBR 1 and KBR 2 (or any customer with "No bill" ticked) get no bill, but their milk counts in today's sales.
 - Uses the same month's register. In the daily summary 2 packets make 1 L, except Mother Dairy where 5 packets make 1 L.
 - Delivery charge: per subscribed unit per month, or per delivered unit per day (Settings).
 
