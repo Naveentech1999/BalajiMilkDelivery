@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, CheckCheck, ChevronDown, Cloud as CloudIcon, CloudOff, Plus, RefreshCw, X } from 'lucide-react';
 import { useRegisters } from '../App';
 import { Empty, SearchBox, Stepper } from '../components/ui';
-import { daySummary, dayQty, getItems, getProducts, itemsTaken, isBilled, matches, paysDaily, unitLabel } from '../lib/billing';
+import { daySummary, dayQty, getItems, getProducts, itemsTaken, isBilled, matches, paysDaily, startedBy, unitLabel } from '../lib/billing';
 import { dateKey, money } from '../lib/format';
 import { store } from '../lib/store';
 import type { Customer, DayEntry } from '../lib/types';
@@ -17,7 +17,7 @@ export default function Register({ customers, actions, sync, date, setDate }: Pa
   useEffect(() => () => clearTimeout(timer.current), []);
   const month = date.slice(0, 7), day = String(Number(date.slice(8)));
   const registers = useRegisters(month, e => actions.notify(e.message));
-  const active = customers.filter(c => c.active);
+  const active = customers.filter(c => c.active && startedBy(c, date));
   const entryOf = (c: Customer) => registers?.find(r => r.customerId === c.id)?.days?.[day];
   const unmarked = active.filter(c => !entryOf(c));
   const shown = active.filter(c => matches(c, term));

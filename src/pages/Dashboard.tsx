@@ -3,7 +3,7 @@ import { BarChart3 } from 'lucide-react';
 import { useRegisters } from '../App';
 import BrandImage from '../components/BrandImage';
 import { Sheet } from '../components/ui';
-import { address, calc, COMMISSION_PER_LITRE, daySummary, isBilled, SALE_BRANDS } from '../lib/billing';
+import { address, calc, COMMISSION_PER_LITRE, daySummary, isBilled, SALE_BRANDS, startedBy } from '../lib/billing';
 import { dateKey, money, monthLabel } from '../lib/format';
 import rider from '../assets/rider.png';
 import type { DateProps, PageProps } from './common';
@@ -22,7 +22,7 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
   const pickedRows = pickedRegisters || [];
   const active = customers.filter(c => c.active);
   const unmarked = active.filter(c => !rows.find(r => r.customerId === c.id)?.days?.[day]).length;
-  const pickedUnmarked = active.filter(c => !pickedRows.find(r => r.customerId === c.id)?.days?.[pickedDay]).length;
+  const pickedUnmarked = active.filter(c => startedBy(c, date) && !pickedRows.find(r => r.customerId === c.id)?.days?.[pickedDay]).length;
   const todayLitres = daySummary(active, rows, day).litres;
   const billed = active.filter(isBilled);
   // This month up to today, counting only the days marked present.

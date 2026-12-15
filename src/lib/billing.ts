@@ -41,6 +41,9 @@ export const itemsTaken = (c: Customer, e: DayEntry | undefined) =>
 type Named = Pick<Customer, 'name' | 'apartment' | 'floor'>;
 /** Tea points pay each day, so their money is collected on the spot and never billed monthly. */
 export const paysDaily = (c: Named) => [c.name, c.apartment, c.floor].some(v => /tea[\s-]*point/i.test(v || ''));
+const TEA_POINT_FROM = '2026-12-13';
+/** Tea Point is shown and counted only from Sunday 13 December 2026. */
+export const startedBy = (c: Named, date: string) => !paysDaily(c) || date >= TEA_POINT_FROM;
 /** Tea points, watchmen, KBR 1 and KBR 2 get no monthly bill unless the customer's own setting says otherwise. */
 export const noBillByName = (c: Named) => paysDaily(c) || [c.name, c.apartment, c.floor].some(v => /watch[\s-]*man/i.test(v || '')) || /^\s*kbr[\s-]*[12]\s*$/i.test(c.name);
 /** Customers without a bill still count in today's milk sales. */
@@ -86,7 +89,8 @@ export function daySummary(customers: Customer[], registers: MonthlyRegister[], 
   // Extra items are not milk: they are kept out of litres, milk amount and commission.
   const items: Record<string, { qty: number; amount: number }> = {};
   for (const c of customers) {
-    const entry = registers.find(r => r.customerId === c.id)?.days?.[day];
+    const register = registers.find(r => r.customerId === c.id);
+    const entry = register && startedBy(c, `${register.month}-${day.padStart(2, '0')}`) ? register.days?.[day] : undefined;
     for (const item of itemsTaken(c, entry)) {
       const row = (items[item.name] ??= { qty: 0, amount: 0 });
       row.qty += item.qty; row.amount += item.qty * item.price; itemsAmount += item.qty * item.price;
