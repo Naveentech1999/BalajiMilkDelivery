@@ -85,7 +85,7 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
     const cardFooter = 58;
     const cardGap = 20;
     const cardHeights = activeBrands.map(brand =>
-      cardHeader + calculations.filter(item => item.row.brand === brand).length * rowHeight + cardFooter
+      cardHeader + 40 + calculations.filter(item => item.row.brand === brand).length * rowHeight + cardFooter
     );
     const totalsHeight = 330;
     const canvasHeight = padding * 2 + 150 + cardHeights.reduce((sum, height) => sum + height, 0)
