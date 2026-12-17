@@ -70,7 +70,29 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
     const ty0=y+bands[bands.length-1]+g;ctx.fillStyle='#fff';ctx.fillRect(p,ty0,canvas.width-p*2,280);ctx.strokeStyle='#d8e1ec';ctx.strokeRect(p,ty0,canvas.width-p*2,280);
     const totals=[['Taken litres',Number(totalTaken.toFixed(2))+' L'],['Returned litres',Number(totalReturned.toFixed(2))+' L'],['Special packets net',Number(totalPackets.toFixed(2))+' packets'],['Net litres',Number(totalQuantity.toFixed(2))+' L'],['Total amount',money(totalAmount)],['Commission (net litres x Rs 5)','- '+money(commission)],['FINAL AMOUNT',money(finalAmount)]];let ty=ty0+34;
     totals.forEach((v,i)=>{ctx.fillStyle=i===6?'#087443':'#25364a';ctx.font=i===6?'bold 24px Arial':'18px Arial';ctx.fillText(v[0],p+20,ty);ctx.textAlign='right';ctx.fillText(v[1],canvas.width-p-20,ty);ctx.textAlign='left';ty+=i===6?42:31;});
-    try{const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob){notify('Could not create collection image.');return;}const file=new File([blob],'today-milk-collection.png',{type:'image/png'});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})))await navigator.share({title:'Today Milk Collection',files:[file]});else{const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=file.name;link.click();URL.revokeObjectURL(url);notify('Collection image downloaded. You can share it on WhatsApp.');}}catch(error){if((error as Error).name!=='AbortError')notify('Could not share the collection image.');}
+    const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob || blob.type !== 'image/png'){notify('Could not create the PNG collection image.');return;}
+    const file=new File([blob],'today-milk-collection.png',{type:'image/png'});
+    // Share the actual PNG file only. Never fall back to sharing a text summary.
+    try {
+      if(typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({files:[file]})) {
+        await navigator.share({title:'Today Milk Collection',files:[file]});
+        return;
+      }
+    } catch(error) {
+      if((error as Error).name === 'AbortError') return;
+      // If the browser rejects file sharing, save the PNG so it can be attached manually.
+    }
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement('a');
+    link.href=url;
+    link.download=file.name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+    notify('PNG image downloaded. Open it from Downloads and share the image on WhatsApp. This browser cannot share image files directly.');
+
   }
 
   return <section className="collection-calculator">
@@ -102,7 +124,7 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
       <dt className="minus">Commission ({Number(totalQuantity.toFixed(2))} L × ₹5)</dt><dd className="minus">− {money(commission)}</dd>
       <dt className="final">Final amount</dt><dd className="final">{money(finalAmount)}</dd>
     </dl>
-    <button type="button" className="btn wide gradient" onClick={() => void shareBill()}>Create &amp; share collection bill</button>
+    <button type="button" className="btn wide gradient" onClick={() => void shareBill()}>Share PNG image</button>
     <p className="hint">Regular milk quantities are entered in litres. Heritage Curd (including Curd-200ml / Small Curd) and Mother Dairy TM-200ml are entered as packets at ₹8 per packet. Commission is ₹5 per net litre only. Other packet-based customer prices are converted to per-litre rates.</p>
   </section>;
 }
