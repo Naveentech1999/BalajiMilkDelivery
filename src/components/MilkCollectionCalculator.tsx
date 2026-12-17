@@ -56,7 +56,7 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
     if (!activeBrands.length) { notify('No milk products to include in the bill.'); return; }
     const w=520,g=24,p=36,rowH=58,head=150,foot=58;
     const heights=activeBrands.map(brand=>head+calculations.filter(item=>item.row.brand===brand).length*rowH+foot);
-    const bands=[];for(let i=0;i<heights.length;i+=2)bands.push(Math.max(...heights.slice(i,i+2)));
+    const bands: number[] = [];for(let i=0;i<heights.length;i+=2)bands.push(Math.max(...heights.slice(i,i+2)));
     const canvas=document.createElement('canvas');canvas.width=p*2+w*2+g;canvas.height=p*2+140+bands.reduce((a,b)=>a+b,0)+(bands.length-1)*g+280;
     const ctx=canvas.getContext('2d');if(!ctx){notify('Could not create collection image.');return;}
     ctx.fillStyle='#f4f7fb';ctx.fillRect(0,0,canvas.width,canvas.height);
