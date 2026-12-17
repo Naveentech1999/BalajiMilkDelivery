@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Customer, MilkProduct } from '../lib/types';
-import { getProducts, unitLabel } from '../lib/billing';
+import { getProducts } from '../lib/billing';
 import { money } from '../lib/format';
 
 type Props = { customers: Customer[]; date: string; notify: (message: string) => void };
@@ -15,10 +15,12 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
   const rows = useMemo(() => {
     const grouped = new Map<string, { product: MilkProduct; prices: number[] }>();
     customers.forEach(customer => getProducts(customer).forEach(product => {
-      const key = [product.brand || 'Other', product.milkType || 'Milk', product.unit].join('||');
+      const brand = product.brand || 'Other';
+      const key = [brand, product.milkType || 'Milk'].join('||');
+      const pricePerLitre = product.unit === 'packet' ? (Number(product.unitPrice) || 0) / (brand.trim().toLowerCase() === 'mother dairy' ? 0.2 : 0.5) : (Number(product.unitPrice) || 0);
       const found = grouped.get(key);
-      if (found) found.prices.push(Number(product.unitPrice) || 0);
-      else grouped.set(key, { product, prices: [Number(product.unitPrice) || 0] });
+      if (found) found.prices.push(pricePerLitre);
+      else grouped.set(key, { product: { ...product, unit: 'litre' }, prices: [pricePerLitre] });
     }));
     return [...grouped.entries()].map(([key, item]) => ({
       ...item.product,
@@ -51,12 +53,12 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
       '',
       ...brands.flatMap(brand => {
         const items = calculations.filter(item => item.row.brand === brand);
-        return [brand, ...items.map(item => `${item.row.milkType}: Taken ${item.taken} · Return ${item.returned} · Net ${item.net} · ${money(item.amount)}`),
+        return [brand, ...items.map(item => `${item.row.milkType}: Taken ${item.taken} L · Return ${item.returned} L · Net ${item.net} L · ${money(item.amount)}`),
           `Brand total: ${money(items.reduce((sum, item) => sum + item.amount, 0))}`, ''];
       }),
-      `Total taken: ${totalTaken}`,
-      `Total returned: ${totalReturned}`,
-      `Net quantity: ${totalQuantity}`,
+      `Total taken: ${totalTaken} L`,
+      `Total returned: ${totalReturned} L`,
+      `Net quantity: ${totalQuantity} L`,
       `Total amount: ${money(totalAmount)}`,
       `Commission (${totalQuantity} × ₹5): -${money(commission)}`,
       `FINAL AMOUNT: ${money(finalAmount)}`,
@@ -73,7 +75,7 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
 
   return <section className="collection-calculator">
     <div className="collection-heading">
-      <div><h2>Today Milk Collection</h2><p>Enter the quantity taken and returned for each milk type.</p></div>
+      <div><h2>Today Milk Collection</h2><p>Enter all quantities in litres.</p></div>
       <span>{dateLabel(date)}</span>
     </div>
     {brands.length === 0 ? <p className="hint">Add customer milk products to see the brand-wise calculator.</p> : brands.map(brand => {
@@ -82,24 +84,24 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
       return <section className="collection-brand" key={brand}>
         <header><h3>{brand}</h3><strong>{money(brandAmount)}</strong></header>
         {items.map(item => <div className="collection-row" key={item.row.key}>
-          <div className="collection-product"><strong>{item.row.milkType}</strong><small>{money(item.row.rate)} per {item.row.unit}</small></div>
-          <label><span>Taken</span><input aria-label={brand + ' ' + item.row.milkType + ' taken'} type="number" min="0" step={item.row.unit === 'packet' ? '1' : '0.5'} inputMode="decimal" value={(quantities[item.row.key] || { taken: '', returned: '' }).taken} onChange={event => setQuantities(old => ({ ...old, [item.row.key]: { ...(old[item.row.key] || { taken: '', returned: '' }), taken: event.target.value } }))} /></label>
+          <div className="collection-product"><strong>{item.row.milkType}</strong><small>{money(item.row.rate)} per litre</small></div>
+          <label><span>Taken</span><input aria-label={brand + ' ' + item.row.milkType + ' taken'} type="number" min="0" step="0.01" inputMode="decimal" value={(quantities[item.row.key] || { taken: '', returned: '' }).taken} onChange={event => setQuantities(old => ({ ...old, [item.row.key]: { ...(old[item.row.key] || { taken: '', returned: '' }), taken: event.target.value } }))} /></label>
           <label><span>Return</span><input aria-label={brand + ' ' + item.row.milkType + ' returned'} type="number" min="0" step={item.row.unit === 'packet' ? '1' : '0.5'} inputMode="decimal" value={(quantities[item.row.key] || { taken: '', returned: '' }).returned} onChange={event => setQuantities(old => ({ ...old, [item.row.key]: { ...(old[item.row.key] || { taken: '', returned: '' }), returned: event.target.value } }))} /></label>
-          <div className="collection-net"><small>Net ({unitLabel(item.row.unit, item.net)})</small><strong>{item.net}</strong></div>
+          <div className="collection-net"><small>Net litres</small><strong>{Number(item.net.toFixed(2))}</strong></div>
           <div className="collection-line-amount">{money(item.amount)}</div>
         </div>)}
         <footer>Amount after returns <strong>{money(brandAmount)}</strong></footer>
       </section>;
     })}
     <dl className="collection-totals">
-      <dt>Total taken</dt><dd>{totalTaken}</dd>
-      <dt>Total returned</dt><dd>{totalReturned}</dd>
-      <dt>Net quantity</dt><dd>{totalQuantity}</dd>
+      <dt>Total taken</dt><dd>{Number(totalTaken.toFixed(2))} L</dd>
+      <dt>Total returned</dt><dd>{Number(totalReturned.toFixed(2))} L</dd>
+      <dt>Net quantity</dt><dd>{Number(totalQuantity.toFixed(2))} L</dd>
       <dt>Total amount</dt><dd>{money(totalAmount)}</dd>
-      <dt className="minus">Commission (net quantity × ₹5)</dt><dd className="minus">− {money(commission)}</dd>
+      <dt className="minus">Commission ({Number(totalQuantity.toFixed(2))} L × ₹5)</dt><dd className="minus">− {money(commission)}</dd>
       <dt className="final">Final amount</dt><dd className="final">{money(finalAmount)}</dd>
     </dl>
     <button type="button" className="btn wide gradient" onClick={() => void shareBill()}>Create &amp; share collection bill</button>
-    <p className="hint">Commission is calculated at ₹5 per net packet or litre. If customer prices differ, the calculator uses the average configured price for that brand and milk type.</p>
+    <p className="hint">All quantities and commission are calculated in litres. Packet-based customer prices are converted to a per-litre rate before calculating the collection amount. If customer prices differ, the average converted price for that brand and milk type is used.</p>
   </section>;
 }
