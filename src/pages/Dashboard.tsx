@@ -13,7 +13,7 @@ const shortDate = (key: string) => new Date(`${key}T00:00:00`).toLocaleDateStrin
 const litresText = (n: number) => `${Number(n.toFixed(2))} L`;
 
 export default function Dashboard({ customers, mode, actions, date, setDate }: PageProps & DateProps) {
-  const [sales, setSales] = useState(false), [list, setList] = useState<'dates' | 'customers'>();
+  const [sales, setSales] = useState(false), [showCollection, setShowCollection] = useState(false), [list, setList] = useState<'dates' | 'customers'>();
   const today = dateKey(), month = today.slice(0, 7), day = String(Number(today.slice(8)));
   const registers = useRegisters(month, e => actions.notify(e.message));
   const rows = registers || [];
@@ -54,8 +54,6 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
         <button className="cta" onClick={() => actions.go('register')}>DELIVER NOW</button></div>
     </section>
 
-    <MilkCollectionCalculator customers={customers} date={date} notify={actions.notify} />
-
     <div className="row between"><h2>{isToday ? "Today's milk" : `Milk on ${shortDate(date)}`}</h2>
       {!isToday && <button className="btn small" onClick={() => setDate(today)}>Show today</button>}</div>
     <div className="brand-boxes">{brands.map(name => <div className="card box" key={name}>
@@ -63,6 +61,8 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
       <div><span>{name}</span><strong>{pickedRegisters ? litresText(summary.brands[name]?.litres || 0) : <i className="skeleton line" />}</strong></div>
     </div>)}</div>
     <button className="btn wide gradient" disabled={!pickedRegisters} onClick={() => setSales(true)}><BarChart3 size={18} /> {isToday ? 'Today milk sales' : `${shortDate(date)} milk sales`}</button>
+    <button type="button" className="btn wide" aria-expanded={showCollection} onClick={() => setShowCollection(value => !value)}>{showCollection ? 'Hide Today Milk Calculation' : 'Today Milk Calculation'}</button>
+    {showCollection && <MilkCollectionCalculator customers={customers} date={date} notify={actions.notify} />}
 
     <div className="money-cards">
       {([
