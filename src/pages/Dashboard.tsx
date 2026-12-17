@@ -61,7 +61,7 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
       <div><span>{name}</span><strong>{pickedRegisters ? litresText(summary.brands[name]?.litres || 0) : <i className="skeleton line" />}</strong></div>
     </div>)}</div>
     <button className="btn wide gradient" disabled={!pickedRegisters} onClick={() => setSales(true)}><BarChart3 size={18} /> {isToday ? 'Today milk sales' : `${shortDate(date)} milk sales`}</button>
-    <button type="button" className="btn wide" aria-expanded={showCollection} onClick={() => setShowCollection(value => !value)}>{showCollection ? 'Hide Today Milk Calculation' : 'Today Milk Calculation'}</button>
+    <button type="button" className="btn wide gradient" aria-expanded={showCollection} onClick={() => setShowCollection(value => !value)}>{showCollection ? 'Hide Today Milk Calculation' : 'Today Milk Calculation'}</button>
     {showCollection && <MilkCollectionCalculator customers={customers} date={date} notify={actions.notify} />}
 
     <div className="money-cards">
