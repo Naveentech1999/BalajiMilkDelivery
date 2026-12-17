@@ -168,3 +168,13 @@ main>*{animation:rise .35s ease both}
 .collection-totals{gap:0;background:#fff;border:1.5px solid #cfe3a8;border-radius:16px;overflow:hidden;font-variant-numeric:tabular-nums}
 .collection-totals dt,.collection-totals dd{padding:9px 12px;border-bottom:1px solid var(--line)}.collection-totals dd{font-weight:800}
 .collection-totals .minus{color:var(--red)}.collection-totals .final{background:var(--soft);color:var(--green);font:800 17px var(--head);padding-block:13px;border:0}
+
+/* Brand-wise milk collection tables */
+.collection-brand-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.collection-table-head,.collection-row{display:grid;grid-template-columns:minmax(0,1fr) 68px 68px;gap:7px;align-items:center;padding:8px 10px}
+.collection-table-head{background:#f3f6fa;border-top:1px solid var(--line);font-size:10px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.collection-row{padding:8px 10px}
+.collection-row label input{width:100%;min-width:0;height:36px;padding:0 5px;text-align:center}
+.collection-product small{font-size:10px;line-height:1.35}
+@media(max-width:520px){.collection-brand-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.collection-brand>header{padding:9px 8px}.collection-brand>header h3{font-size:13px}.collection-brand>header strong{font-size:13px}.collection-table-head,.collection-row{grid-template-columns:minmax(0,1fr) 52px 52px;gap:4px;padding:7px 6px}.collection-product strong{font-size:11px}.collection-product small{font-size:9px}.collection-row label input{height:34px;font-size:12px}}
+@media(max-width:350px){.collection-brand-grid{grid-template-columns:1fr}}
