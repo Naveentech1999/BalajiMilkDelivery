@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { BarChart3 } from 'lucide-react';
 import { useRegisters } from '../App';
 import BrandImage from '../components/BrandImage';
+import MilkCollectionCalculator from '../components/MilkCollectionCalculator';
 import { Sheet } from '../components/ui';
 import { address, calc, COMMISSION_PER_LITRE, daySummary, isBilled, SALE_BRANDS, startedBy } from '../lib/billing';
 import { dateKey, money, monthLabel } from '../lib/format';
@@ -52,6 +53,8 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
       <div><h1>Fresh milk<br /><em>every morning!</em></h1><p>{registers ? `${active.length - unmarked} of ${active.length} marked today` : 'Loading today…'}</p>
         <button className="cta" onClick={() => actions.go('register')}>DELIVER NOW</button></div>
     </section>
+
+    <MilkCollectionCalculator customers={customers} date={date} notify={actions.notify} />
 
     <div className="row between"><h2>{isToday ? "Today's milk" : `Milk on ${shortDate(date)}`}</h2>
       {!isToday && <button className="btn small" onClick={() => setDate(today)}>Show today</button>}</div>
