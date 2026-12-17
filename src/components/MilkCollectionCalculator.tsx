@@ -26,13 +26,30 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
       if (found) found.prices.push(pricePerLitre);
       else grouped.set(key, { product: { ...product, unit: packetFixedPrice ? 'packet' : 'litre' }, prices: [pricePerLitre] });
     }));
-    return [...grouped.entries()].map(([key, item]) => ({
+    const result: Row[] = [...grouped.entries()].map(([key, item]) => ({
       ...item.product,
       brand: item.product.brand || 'Other',
       key,
       rate: item.prices.reduce((sum, price) => sum + price, 0) / item.prices.length,
       packetFixedPrice: isFixedPacket(item.product.brand || 'Other', item.product.milkType || 'Milk'),
     }));
+    const standardBrands = ['Heritage', 'Vijaya', 'Amul', 'Nandini', 'Mother Dairy'];
+    const standardTypes = ['TM', 'CM', 'SM', 'WM', 'Small Curd'];
+    for (const brand of standardBrands) {
+      for (const milkType of standardTypes) {
+        const existing = result.some(row => normalize(row.brand || '') === normalize(brand) && normalize(row.milkType || '') === normalize(milkType));
+        if (!existing) {
+          const key = [brand, milkType].join('||');
+          result.push({
+            id: key, brand, milkType, dailyQuantity: 0,
+            unit: milkType === 'Small Curd' || brand === 'Mother Dairy' && milkType === 'TM' ? 'packet' : 'litre',
+            unitPrice: 0, key, rate: 0,
+            packetFixedPrice: isFixedPacket(brand, milkType),
+          });
+        }
+      }
+    }
+    return result;
   }, [customers]);
 
   const brandOrder = ['heritage', 'vijaya', 'amul', 'nandini', 'motherdairy'];
