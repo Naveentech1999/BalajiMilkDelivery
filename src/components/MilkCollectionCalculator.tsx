@@ -35,7 +35,12 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
     }));
   }, [customers]);
 
-  const brands = [...new Set(rows.map(row => row.brand || 'Other'))];
+  const brandOrder = ['heritage', 'vijaya', 'amul', 'nandini', 'motherdairy'];
+  const typeOrder = ['tm', 'cm', 'sm', 'wm', 'smallcurd'];
+  const brands = [...new Set(rows.map(row => row.brand || 'Other'))].sort((a, b) => {
+    const ai = brandOrder.indexOf(normalize(a)), bi = brandOrder.indexOf(normalize(b));
+    return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi) || a.localeCompare(b);
+  });
   const calculations = rows.map(row => {
     const input = quantities[row.key] || { taken: '', returned: '' };
     const taken = Math.max(0, Number(input.taken) || 0);
@@ -101,21 +106,24 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
       <div><h2>Today Milk Collection</h2><p>Enter regular milk in litres and the two special products in packets.</p></div>
       <span>{dateLabel(date)}</span>
     </div>
-    {brands.length === 0 ? <p className="hint">Add customer milk products to see the brand-wise calculator.</p> : brands.map(brand => {
+    {brands.length === 0 ? <p className="hint">Add customer milk products to see the brand-wise calculator.</p> : <div className="collection-brand-grid">{brands.map(brand => {
       const items = calculations.filter(item => item.row.brand === brand);
       const brandAmount = items.reduce((sum, item) => sum + item.amount, 0);
+      const sortedItems = [...items].sort((a, b) => {
+        const ai = typeOrder.indexOf(normalize(a.row.milkType)), bi = typeOrder.indexOf(normalize(b.row.milkType));
+        return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi) || a.row.milkType.localeCompare(b.row.milkType);
+      });
       return <section className="collection-brand" key={brand}>
         <header><h3>{brand}</h3><strong>{money(brandAmount)}</strong></header>
-        {items.map(item => <div className="collection-row" key={item.row.key}>
-          <div className="collection-product"><strong>{item.row.milkType}</strong><small>{money(item.row.rate)} per {item.row.packetFixedPrice ? 'packet' : 'litre'}</small></div>
-          <label><span>Taken ({item.row.packetFixedPrice ? 'packets' : 'litres'})</span><input aria-label={brand + ' ' + item.row.milkType + ' taken'} type="number" min="0" step={item.row.packetFixedPrice ? "1" : "0.01"} inputMode="decimal" value={(quantities[item.row.key] || { taken: '', returned: '' }).taken} onChange={event => setQuantities(old => ({ ...old, [item.row.key]: { ...(old[item.row.key] || { taken: '', returned: '' }), taken: event.target.value } }))} /></label>
-          <label><span>Return ({item.row.packetFixedPrice ? 'packets' : 'litres'})</span><input aria-label={brand + ' ' + item.row.milkType + ' returned'} type="number" min="0" step={item.row.packetFixedPrice ? '1' : '0.01'} inputMode="decimal" value={(quantities[item.row.key] || { taken: '', returned: '' }).returned} onChange={event => setQuantities(old => ({ ...old, [item.row.key]: { ...(old[item.row.key] || { taken: '', returned: '' }), returned: event.target.value } }))} /></label>
-          <div className="collection-net"><small>Net {item.row.packetFixedPrice ? 'packets' : 'litres'}</small><strong>{Number(item.net.toFixed(2))}</strong></div>
-          <div className="collection-line-amount">{money(item.amount)}</div>
+        <div className="collection-table-head"><span>Type</span><span>Taken</span><span>Return</span></div>
+        {sortedItems.map(item => <div className="collection-row" key={item.row.key}>
+          <div className="collection-product"><strong>{item.row.milkType}</strong><small>{item.row.packetFixedPrice ? 'Packets' : 'Litres'} · Net {Number(item.net.toFixed(2))} · {money(item.amount)}</small></div>
+          <label><input aria-label={brand + ' ' + item.row.milkType + ' taken'} type="number" min="0" step={item.row.packetFixedPrice ? '1' : '0.01'} inputMode="decimal" placeholder="0" value={(quantities[item.row.key] || { taken: '', returned: '' }).taken} onChange={event => setQuantities(old => ({ ...old, [item.row.key]: { ...(old[item.row.key] || { taken: '', returned: '' }), taken: event.target.value } }))} /></label>
+          <label><input aria-label={brand + ' ' + item.row.milkType + ' returned'} type="number" min="0" step={item.row.packetFixedPrice ? '1' : '0.01'} inputMode="decimal" placeholder="0" value={(quantities[item.row.key] || { taken: '', returned: '' }).returned} onChange={event => setQuantities(old => ({ ...old, [item.row.key]: { ...(old[item.row.key] || { taken: '', returned: '' }), returned: event.target.value } }))} /></label>
         </div>)}
         <footer>Amount after returns <strong>{money(brandAmount)}</strong></footer>
       </section>;
-    })}
+    })}</div>}
     <dl className="collection-totals">
       <dt>Total taken (litres)</dt><dd>{Number(totalTaken.toFixed(2))} L</dd>
       <dt>Total returned (litres)</dt><dd>{Number(totalReturned.toFixed(2))} L</dd>
