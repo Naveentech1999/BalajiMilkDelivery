@@ -21,6 +21,7 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
     }));
     return [...grouped.entries()].map(([key, item]) => ({
       ...item.product,
+      brand: item.product.brand || 'Other',
       key,
       rate: item.prices.reduce((sum, price) => sum + price, 0) / item.prices.length,
     }));
@@ -80,7 +81,7 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
       return <section className="collection-brand" key={brand}>
         <header><h3>{brand}</h3><strong>{money(brandAmount)}</strong></header>
         {items.map(item => <div className="collection-row" key={item.row.key}>
-          <div className="collection-product"><strong>{item.row.milkType}</strong><small>{money(item.row.unitPrice)} per {item.row.unit}</small></div>
+          <div className="collection-product"><strong>{item.row.milkType}</strong><small>{money(item.row.rate)} per {item.row.unit}</small></div>
           <label><span>Taken</span><input aria-label={brand + ' ' + item.row.milkType + ' taken'} type="number" min="0" step={item.row.unit === 'packet' ? '1' : '0.5'} inputMode="decimal" value={(quantities[item.row.key] || { taken: '', returned: '' }).taken} onChange={event => setQuantities(old => ({ ...old, [item.row.key]: { ...(old[item.row.key] || { taken: '', returned: '' }), taken: event.target.value } }))} /></label>
           <label><span>Return</span><input aria-label={brand + ' ' + item.row.milkType + ' returned'} type="number" min="0" step={item.row.unit === 'packet' ? '1' : '0.5'} inputMode="decimal" value={(quantities[item.row.key] || { taken: '', returned: '' }).returned} onChange={event => setQuantities(old => ({ ...old, [item.row.key]: { ...(old[item.row.key] || { taken: '', returned: '' }), returned: event.target.value } }))} /></label>
           <div className="collection-net"><small>Net ({unitLabel(item.row.unit, item.net)})</small><strong>{item.net}</strong></div>
