@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Customer, MilkProduct } from '../lib/types';
 import { getProducts, unitLabel } from '../lib/billing';
 import { money } from '../lib/format';
@@ -11,6 +11,7 @@ const dateLabel = (value: string) => new Date(value + 'T00:00:00').toLocaleDateS
 
 export default function MilkCollectionCalculator({ customers, date, notify }: Props) {
   const [quantities, setQuantities] = useState<Record<string, Qty>>({});
+  useEffect(() => setQuantities({}), [date]);
   const rows = useMemo(() => {
     const grouped = new Map<string, { product: MilkProduct; prices: number[] }>();
     customers.forEach(customer => getProducts(customer).forEach(product => {
