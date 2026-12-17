@@ -76,46 +76,165 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
   async function shareBill() {
     const activeBrands = brands.filter(brand => calculations.some(item => item.row.brand === brand));
     if (!activeBrands.length) { notify('No milk products to include in the bill.'); return; }
-    const w=520,g=24,p=36,rowH=58,head=150,foot=58;
-    const heights=activeBrands.map(brand=>head+calculations.filter(item=>item.row.brand===brand).length*rowH+foot);
-    const bands: number[] = [];for(let i=0;i<heights.length;i+=2)bands.push(Math.max(...heights.slice(i,i+2)));
-    const canvas=document.createElement('canvas');canvas.width=p*2+w*2+g;canvas.height=p*2+140+bands.reduce((a,b)=>a+b,0)+(bands.length-1)*g+280;
-    const ctx=canvas.getContext('2d');if(!ctx){notify('Could not create collection image.');return;}
-    ctx.fillStyle='#f4f7fb';ctx.fillRect(0,0,canvas.width,canvas.height);
-    ctx.fillStyle='#10243a';ctx.font='bold 34px Arial';ctx.fillText('BALAJI MILK POINT',p,p+38);ctx.font='bold 24px Arial';ctx.fillText('TODAY MILK COLLECTION',p,p+78);ctx.font='18px Arial';ctx.fillStyle='#526174';ctx.fillText(dateLabel(date),p,p+110);
-    let y=p+140;
-    activeBrands.forEach((brand,i)=>{const col=i%2,band=Math.floor(i/2);if(col===0&&band>0)y+=bands[band-1]+g;const x=p+col*(w+g),top=y,items=calculations.filter(it=>it.row.brand===brand),h=heights[i];
-      ctx.fillStyle='#fff';ctx.fillRect(x,top,w,h);ctx.strokeStyle='#d8e1ec';ctx.strokeRect(x,top,w,h);ctx.fillStyle='#e8f1fb';ctx.fillRect(x,top,w,58);ctx.fillStyle='#10243a';ctx.font='bold 24px Arial';ctx.fillText(brand,x+18,top+37);
-      ctx.textAlign='right';ctx.font='bold 20px Arial';ctx.fillText(money(items.reduce((z,it)=>z+it.amount,0)),x+w-18,top+37);ctx.textAlign='left';
-      let yy=top+88;items.forEach(it=>{const unit=it.row.packetFixedPrice?'pkt':'L';ctx.fillStyle='#25364a';ctx.font='bold 17px Arial';ctx.fillText(it.row.milkType,x+18,yy);ctx.fillStyle='#526174';ctx.font='15px Arial';ctx.fillText('Taken '+it.taken+' '+unit+' | Return '+it.returned+' '+unit+' | Net '+it.net+' '+unit,x+18,yy+24);ctx.textAlign='right';ctx.fillStyle='#10243a';ctx.font='bold 17px Arial';ctx.fillText(money(it.amount),x+w-18,yy+24);ctx.textAlign='left';yy+=rowH;});
-      ctx.strokeStyle='#d8e1ec';ctx.beginPath();ctx.moveTo(x+16,top+h-foot);ctx.lineTo(x+w-16,top+h-foot);ctx.stroke();ctx.fillStyle='#10243a';ctx.font='bold 18px Arial';ctx.fillText('Brand total',x+18,top+h-20);ctx.textAlign='right';ctx.fillText(money(items.reduce((z,it)=>z+it.amount,0)),x+w-18,top+h-20);ctx.textAlign='left';
+
+    const canvasWidth = 900;
+    const padding = 36;
+    const cardWidth = canvasWidth - padding * 2;
+    const cardHeader = 68;
+    const rowHeight = 64;
+    const cardFooter = 58;
+    const cardGap = 20;
+    const cardHeights = activeBrands.map(brand =>
+      cardHeader + calculations.filter(item => item.row.brand === brand).length * rowHeight + cardFooter
+    );
+    const totalsHeight = 330;
+    const canvasHeight = padding * 2 + 150 + cardHeights.reduce((sum, height) => sum + height, 0)
+      + cardGap * (activeBrands.length - 1) + 24 + totalsHeight;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = canvasWidth;
+    canvas.height = canvasHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) { notify('Could not create collection image.'); return; }
+
+    ctx.fillStyle = '#f3f6ee';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#20351b';
+    ctx.font = 'bold 38px Arial';
+    ctx.fillText('BALAJI MILK POINT', padding, padding + 42);
+    ctx.font = 'bold 27px Arial';
+    ctx.fillText('TODAY MILK COLLECTION', padding, padding + 88);
+    ctx.fillStyle = '#63715b';
+    ctx.font = '20px Arial';
+    ctx.fillText(dateLabel(date), padding, padding + 124);
+
+    let y = padding + 158;
+    activeBrands.forEach(brand => {
+      const items = calculations.filter(item => item.row.brand === brand);
+      const height = cardHeights[activeBrands.indexOf(brand)];
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(padding, y, cardWidth, height);
+      ctx.strokeStyle = '#d5dfca';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(padding, y, cardWidth, height);
+
+      ctx.fillStyle = '#e7f0d8';
+      ctx.fillRect(padding, y, cardWidth, cardHeader);
+      ctx.fillStyle = '#29451e';
+      ctx.font = 'bold 27px Arial';
+      ctx.fillText(brand, padding + 22, y + 43);
+      ctx.textAlign = 'right';
+      ctx.font = 'bold 25px Arial';
+      ctx.fillText(money(items.reduce((sum, item) => sum + item.amount, 0)), canvasWidth - padding - 22, y + 43);
+      ctx.textAlign = 'left';
+
+      const left = padding + 22;
+      const cols = { type: left, taken: 310, returned: 440, net: 570, amount: canvasWidth - padding - 22 };
+      let rowY = y + cardHeader;
+      ctx.fillStyle = '#f7f9f4';
+      ctx.fillRect(padding, rowY, cardWidth, 40);
+      ctx.fillStyle = '#66735f';
+      ctx.font = 'bold 16px Arial';
+      ctx.fillText('TYPE', cols.type, rowY + 26);
+      ctx.fillText('TAKEN', cols.taken, rowY + 26);
+      ctx.fillText('RETURN', cols.returned, rowY + 26);
+      ctx.fillText('NET', cols.net, rowY + 26);
+      ctx.textAlign = 'right';
+      ctx.fillText('AMOUNT', cols.amount, rowY + 26);
+      ctx.textAlign = 'left';
+      rowY += 40;
+
+      items.forEach(item => {
+        ctx.strokeStyle = '#e7ece2';
+        ctx.beginPath();
+        ctx.moveTo(padding + 16, rowY + rowHeight);
+        ctx.lineTo(canvasWidth - padding - 16, rowY + rowHeight);
+        ctx.stroke();
+
+        const unit = item.row.packetFixedPrice ? 'pkt' : 'L';
+        ctx.fillStyle = '#263624';
+        ctx.font = 'bold 19px Arial';
+        ctx.fillText(item.row.milkType, cols.type, rowY + 38);
+        ctx.font = '18px Arial';
+        ctx.fillStyle = '#43513f';
+        ctx.fillText(item.taken + ' ' + unit, cols.taken, rowY + 38);
+        ctx.fillText(item.returned + ' ' + unit, cols.returned, rowY + 38);
+        ctx.fillStyle = '#29451e';
+        ctx.font = 'bold 18px Arial';
+        ctx.fillText(item.net + ' ' + unit, cols.net, rowY + 38);
+        ctx.textAlign = 'right';
+        ctx.fillText(money(item.amount), cols.amount, rowY + 38);
+        ctx.textAlign = 'left';
+        rowY += rowHeight;
+      });
+
+      const footerY = y + height - cardFooter;
+      ctx.fillStyle = '#f7f9f4';
+      ctx.fillRect(padding, footerY, cardWidth, cardFooter);
+      ctx.fillStyle = '#53634b';
+      ctx.font = 'bold 19px Arial';
+      ctx.fillText('BRAND TOTAL', padding + 22, footerY + 36);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#29451e';
+      ctx.font = 'bold 22px Arial';
+      ctx.fillText(money(items.reduce((sum, item) => sum + item.amount, 0)), canvasWidth - padding - 22, footerY + 36);
+      ctx.textAlign = 'left';
+      y += height + cardGap;
     });
-    const ty0=y+bands[bands.length-1]+g;ctx.fillStyle='#fff';ctx.fillRect(p,ty0,canvas.width-p*2,280);ctx.strokeStyle='#d8e1ec';ctx.strokeRect(p,ty0,canvas.width-p*2,280);
-    const totals=[['Taken litres',Number(totalTaken.toFixed(2))+' L'],['Returned litres',Number(totalReturned.toFixed(2))+' L'],['Special packets net',Number(totalPackets.toFixed(2))+' packets'],['Net litres',Number(totalQuantity.toFixed(2))+' L'],['Total amount',money(totalAmount)],['Commission (net litres x Rs 5)','- '+money(commission)],['FINAL AMOUNT',money(finalAmount)]];let ty=ty0+34;
-    totals.forEach((v,i)=>{ctx.fillStyle=i===6?'#087443':'#25364a';ctx.font=i===6?'bold 24px Arial':'18px Arial';ctx.fillText(v[0],p+20,ty);ctx.textAlign='right';ctx.fillText(v[1],canvas.width-p-20,ty);ctx.textAlign='left';ty+=i===6?42:31;});
-    const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/png'));
-    if(!blob || blob.type !== 'image/png'){notify('Could not create the PNG collection image.');return;}
-    const file=new File([blob],'today-milk-collection.png',{type:'image/png'});
-    // Share the actual PNG file only. Never fall back to sharing a text summary.
+
+    y -= cardGap;
+    y += 24;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(padding, y, cardWidth, totalsHeight);
+    ctx.strokeStyle = '#d5dfca';
+    ctx.strokeRect(padding, y, cardWidth, totalsHeight);
+
+    const totals = [
+      ['Total taken (litres)', Number(totalTaken.toFixed(2)) + ' L'],
+      ['Total returned (litres)', Number(totalReturned.toFixed(2)) + ' L'],
+      ['Special packets (net)', Number(totalPackets.toFixed(2)) + ' packets'],
+      ['Net litres', Number(totalQuantity.toFixed(2)) + ' L'],
+      ['Total amount', money(totalAmount)],
+      ['Commission (net litres × ₹5)', '− ' + money(commission)],
+      ['FINAL AMOUNT', money(finalAmount)],
+    ];
+    let totalY = y + 42;
+    totals.forEach((item, index) => {
+      const isFinal = index === totals.length - 1;
+      if (isFinal) {
+        ctx.fillStyle = '#e7f0d8';
+        ctx.fillRect(padding + 1, totalY - 30, cardWidth - 2, 62);
+      }
+      ctx.fillStyle = isFinal ? '#29451e' : '#344331';
+      ctx.font = isFinal ? 'bold 25px Arial' : '20px Arial';
+      ctx.fillText(item[0], padding + 22, totalY + (isFinal ? 8 : 0));
+      ctx.textAlign = 'right';
+      ctx.font = isFinal ? 'bold 27px Arial' : 'bold 20px Arial';
+      ctx.fillText(item[1], canvasWidth - padding - 22, totalY + (isFinal ? 8 : 0));
+      ctx.textAlign = 'left';
+      totalY += isFinal ? 54 : 39;
+    });
+
+    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (!blob || blob.type !== 'image/png') { notify('Could not create the PNG collection image.'); return; }
+    const file = new File([blob], 'today-milk-collection.png', { type: 'image/png' });
     try {
-      if(typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({files:[file]})) {
-        await navigator.share({title:'Today Milk Collection',files:[file]});
+      if (typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+        await navigator.share({ title: 'Today Milk Collection', files: [file] });
         return;
       }
-    } catch(error) {
-      if((error as Error).name === 'AbortError') return;
-      // If the browser rejects file sharing, save the PNG so it can be attached manually.
+    } catch (error) {
+      if ((error as Error).name === 'AbortError') return;
     }
-    const url=URL.createObjectURL(blob);
-    const link=document.createElement('a');
-    link.href=url;
-    link.download=file.name;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.name;
     document.body.appendChild(link);
     link.click();
     link.remove();
-    window.setTimeout(()=>URL.revokeObjectURL(url),1500);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
     notify('PNG image downloaded. Open it from Downloads and share the image on WhatsApp. This browser cannot share image files directly.');
-
   }
 
   return <section className="collection-calculator">
