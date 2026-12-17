@@ -6,7 +6,8 @@ import { money } from '../lib/format';
 type Props = { customers: Customer[]; date: string; notify: (message: string) => void };
 type Qty = { taken: string; returned: string };
 type Row = MilkProduct & { key: string; rate: number; packetFixedPrice: boolean };
-const isFixedPacket = (brand: string, type: string) => { const b = brand.trim().toLowerCase().replace(/\\s+/g, ' '); const t = type.trim().toLowerCase().replace(/[\\s_-]+/g, ''); return (b === 'heritage' && /curd/.test(t)) || (b === 'mother dairy' && /tm.*200ml|200ml.*tm/.test(t)); };
+const normalize = (value: string) => value.trim().toLowerCase().replace(/[\s_-]+/g, '');
+const isFixedPacket = (brand: string, type: string) => { const b = normalize(brand); const t = normalize(type); return (b === 'heritage' && t.includes('curd')) || (b.includes('motherdairy') && /(?:tm|2m).*200ml|200ml.*(?:tm|2m)/.test(t)); };
 
 const dateLabel = (value: string) => new Date(value + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 
@@ -20,7 +21,7 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
       const milkType = product.milkType || 'Milk';
       const packetFixedPrice = isFixedPacket(brand, milkType);
       const key = [brand, milkType].join('||');
-      const pricePerLitre = packetFixedPrice ? 8 : product.unit === 'packet' ? (Number(product.unitPrice) || 0) / (brand.trim().toLowerCase() === 'mother dairy' ? 0.2 : 0.5) : (Number(product.unitPrice) || 0);
+      const pricePerLitre = packetFixedPrice ? 9 : product.unit === 'packet' ? (Number(product.unitPrice) || 0) / (brand.trim().toLowerCase() === 'mother dairy' ? 0.2 : 0.5) : (Number(product.unitPrice) || 0);
       const found = grouped.get(key);
       if (found) found.prices.push(pricePerLitre);
       else grouped.set(key, { product: { ...product, unit: packetFixedPrice ? 'packet' : 'litre' }, prices: [pricePerLitre] });
@@ -125,6 +126,6 @@ export default function MilkCollectionCalculator({ customers, date, notify }: Pr
       <dt className="final">Final amount</dt><dd className="final">{money(finalAmount)}</dd>
     </dl>
     <button type="button" className="btn wide gradient" onClick={() => void shareBill()}>Share PNG image</button>
-    <p className="hint">Regular milk quantities are entered in litres. Heritage Curd (including Curd-200ml / Small Curd) and Mother Dairy TM-200ml are entered as packets at ₹8 per packet. Commission is ₹5 per net litre only. Other packet-based customer prices are converted to per-litre rates.</p>
+    <p className="hint">Regular milk quantities are entered in litres. Heritage Curd (including Curd-200ml / Small Curd) and Mother Dairy TM-200ml are entered as packets at ₹9 per packet. Commission is ₹5 per net litre only. Other packet-based customer prices are converted to per-litre rates.</p>
   </section>;
 }
