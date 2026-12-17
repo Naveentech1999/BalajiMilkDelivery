@@ -55,6 +55,8 @@ function HomeSkeleton() {
 function Main({ email }: { email: string }) {
   const [page, setPage] = useState<Page>('dashboard');
   const [customers, setCustomers] = useState<Customer[]>();
+  const [customerLoadError, setCustomerLoadError] = useState('');
+  const [customerRetry, setCustomerRetry] = useState(0);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [notice, setNotice] = useState('');
   const [sync, setSync] = useState<'synced' | 'saving' | 'error'>('synced');
@@ -67,7 +69,27 @@ function Main({ email }: { email: string }) {
   const setMode = (m: DeliveryMode) => { setModeState(m); try { localStorage.setItem('balaji-mode', m); } catch { /* ignore */ } };
   const fail = (e: Error) => setNotice(e.message);
 
-  useEffect(() => store.customers(setCustomers, e => { setCustomers([]); fail(e); }), []);
+  useEffect(() => {
+    let settled = false;
+    const timeout = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      setCustomerLoadError('Customer data is taking too long to load. Check your internet connection and Firebase access, then retry.');
+    }, 15000);
+    const unsubscribe = store.customers(rows => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      setCustomerLoadError('');
+      setCustomers(rows);
+    }, e => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      setCustomerLoadError(e.message || 'Unable to load customer data from Firebase.');
+    });
+    return () => { clearTimeout(timeout); unsubscribe(); };
+  }, [customerRetry]);
   useEffect(() => store.payments(setPayments, fail), []);
   useEffect(() => { if (!notice) return; const t = setTimeout(() => setNotice(''), 4000); return () => clearTimeout(t); }, [notice]);
 
@@ -91,6 +113,10 @@ function Main({ email }: { email: string }) {
     } catch (e) { setNotice('Word export failed: ' + (e as Error).message); }
   }
 
+  if (customerLoadError) return <div className="skeleton-page">
+    <p role="alert">{customerLoadError}</p>
+    <button className="btn" onClick={() => { setCustomers(undefined); setCustomerLoadError(''); setCustomerRetry(n => n + 1); }}>Retry loading</button>
+  </div>;
   if (!customers) return <HomeSkeleton />;
   const props = { customers, payments, mode, actions };
 
