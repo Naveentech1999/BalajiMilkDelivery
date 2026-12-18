@@ -1,5 +1,5 @@
-const CACHE_NAME = 'balaji-milk-point-v21';
-const APP_SHELL = ['/', '/manifest.webmanifest', '/icon.svg'];
+const CACHE_NAME = 'balaji-milk-point-v22';
+const APP_SHELL = ['/', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)));
@@ -26,7 +26,7 @@ self.addEventListener('fetch', event => {
   // Files under /assets/ have a new name on every change, so the browser's own
   // cache can keep them (see vercel.json) and they are not downloaded again.
 
-  if (url.pathname === '/manifest.webmanifest' || url.pathname === '/icon.svg') {
+  if (url.pathname === '/manifest.webmanifest' || url.pathname === '/icon-192.png') {
     event.respondWith(fetch(event.request, { cache: 'no-store' }).catch(() => caches.match(event.request)));
   }
 });
