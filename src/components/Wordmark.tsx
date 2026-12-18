@@ -1,1 +1,1 @@
-export default function Wordmark() { return <span className="wordmark">Balaji <em>Milk.</em></span>; }
+export default function Wordmark() { return <span className="wordmark">Balaji Milk <em>Delivery</em></span>; }

@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Balaji Milk Point",
+  "name": "Balaji Milk Delivery",
   "short_name": "Balaji Milk",
-  "description": "Balaji Milk Point delivery register and billing",
+  "description": "Balaji Milk Delivery delivery register and billing",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

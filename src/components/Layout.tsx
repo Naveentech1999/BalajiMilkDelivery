@@ -27,7 +27,7 @@ export default function Layout({ page, setPage, email, demo, sync, onExport, onL
     <aside><div className="brand"><Wordmark /></div><nav>{ids.map(link)}</nav><div className="menu">{account}</div></aside>
     <header className="topbar">
       <button className="profile" aria-label="Menu and account" onClick={() => setMore(true)}>{(email[0] || 'B').toUpperCase()}</button>
-      <div><small>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</small><strong>Balaji Milk Point</strong><span className="sr" role="status">{status}</span></div>
+      <div><small>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</small><strong>Balaji Milk Delivery</strong><span className="sr" role="status">{status}</span></div>
       <button className="bell" aria-label="Open today's register" onClick={() => go('register')}><Bell size={19} /></button>
     </header>
     <main key={page}>{children}</main>

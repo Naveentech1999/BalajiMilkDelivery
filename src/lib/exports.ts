@@ -2,7 +2,7 @@ import { address, calc, dayQty, getProducts, isBilled, unitLabel, type DeliveryM
 import { money, monthLabel } from './format';
 import type { Customer, MonthlyRegister } from './types';
 
-const SHOP = 'BALAJI MILK POINT';
+const SHOP = 'BALAJI MILK DELIVERY';
 /** The hosted preview cannot save files; say so instead of doing nothing. */
 function checkDownloads() {
   if (import.meta.env.VITE_PREVIEW) throw new Error('Downloads and sharing are off in this preview. They work in the real app.');
@@ -112,5 +112,5 @@ export async function registerDocx(customers: Customer[], registers: MonthlyRegi
       new Table({ width: { size: widths.reduce((a, b) => a + b), type: WidthType.DXA }, columnWidths: widths, rows: [row(header, true), ...rows.map(r => row(r))] }),
       new Paragraph({ children: [new TextRun({ text: 'Amount includes delivery charge and bill adjustments.', italics: true, size: 16 })] })],
   }] });
-  save(await Packer.toBlob(document_), `Balaji-Milk-Point-Register-${month}.docx`);
+  save(await Packer.toBlob(document_), `Balaji-Milk-Delivery-Register-${month}.docx`);
 }

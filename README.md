@@ -1,4 +1,4 @@
-# Balaji Milk Point
+# Balaji Milk Delivery
 
 Flow: scooter splash, login, home with brand categories and customer cards, then register, bills and payments.
 
