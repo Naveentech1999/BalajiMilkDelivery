@@ -45,7 +45,7 @@ export default function Login() {
     </div>
     <form className="login-form" onSubmit={submit} noValidate>
       <h1>Welcome Back</h1>
-      <div className="tabs" role="tablist" data-mode={mode}>
+      <div className="mode-tabs" role="tablist" data-mode={mode}>
         <button type="button" role="tab" aria-selected={mode === 'phone'} onClick={() => { setMode('phone'); setError(''); }}>Mobile OTP</button>
         <button type="button" role="tab" aria-selected={mode === 'email'} onClick={() => { setMode('email'); setError(''); }}>Email</button>
         <i aria-hidden="true" />

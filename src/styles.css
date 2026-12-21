@@ -151,11 +151,11 @@ main>*{animation:rise .35s ease both}
 .reg-marks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .mark{display:flex;justify-content:center;align-items:center;gap:6px;height:44px;border-radius:13px;background:var(--bg);font-weight:700;color:var(--muted);transition:background .25s,color .25s,transform .15s}.mark:active{transform:scale(.95)}.mark.on{background:var(--green);color:#fff}.mark.on.bad{background:var(--red)}
 @media(prefers-reduced-motion:reduce){.skeleton{animation:none}.fold,.reg-chev{transition:none}.banner img,.banner .rider::after,.banner .rider::before{animation:none!important}}
-.tabs{width:100%;box-sizing:border-box;position:relative;display:grid;grid-template-columns:1fr 1fr;background:#eef2e6;border-radius:16px;padding:4px}
-.tabs button{position:relative;z-index:1;border:0;background:transparent;font:inherit;font-weight:700;font-size:14px;color:var(--muted);min-height:42px;border-radius:12px;cursor:pointer;transition:color .25s}
-.tabs button[aria-selected=true]{color:var(--green)}
-.tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(53,94,29,.15);transition:transform .3s cubic-bezier(.3,.9,.3,1)}
-.tabs[data-mode=email] i{transform:translateX(100%)}
+.mode-tabs{width:100%;box-sizing:border-box;position:relative;display:grid;grid-template-columns:1fr 1fr;background:#eef2e6;border-radius:16px;padding:4px}
+.mode-tabs button{position:relative;z-index:1;border:0;background:transparent;font:inherit;font-weight:700;font-size:14px;color:var(--muted);min-height:42px;border-radius:12px;cursor:pointer;transition:color .25s}
+.mode-tabs button[aria-selected=true]{color:var(--green)}
+.mode-tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(53,94,29,.15);transition:transform .3s cubic-bezier(.3,.9,.3,1)}
+.mode-tabs[data-mode=email] i{transform:translateX(100%)}
 .phone{display:grid;gap:12px}
 .phone-step{display:grid;gap:12px;animation:phIn .35s cubic-bezier(.2,.8,.2,1)}
 @keyframes phIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
@@ -174,4 +174,4 @@ main>*{animation:rise .35s ease both}
 .phone-done{display:grid;justify-items:center;gap:10px;padding:18px 0;font-weight:700;color:var(--green);animation:phIn .3s}
 .tick{width:68px;height:68px;border-radius:50%;background:var(--grad,#355e1d);color:#fff;display:grid;place-items:center;animation:tickPop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes tickPop{from{transform:scale(0)}to{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.phone-step,.otp input,.otp[data-shake=true],.tick,.phone-done{animation:none}.tabs i{transition:none}}
+@media (prefers-reduced-motion:reduce){.phone-step,.otp input,.otp[data-shake=true],.tick,.phone-done{animation:none}.mode-tabs i{transition:none}}
