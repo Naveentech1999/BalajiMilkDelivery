@@ -8,6 +8,8 @@ export interface Store {
   onUser(cb: (user: { email: string } | null) => void): () => void;
   login(email: string, password: string, remember: boolean): Promise<void>;
   loginGoogle(remember: boolean): Promise<void>;
+  sendOtp(phone: string, remember: boolean, holderId: string): Promise<void>;
+  verifyOtp(code: string): Promise<void>;
   resetPassword(email: string): Promise<void>;
   logout(): Promise<void>;
   customers: Watch<Customer>;

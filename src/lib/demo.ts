@@ -49,12 +49,19 @@ export function demoStore(): Store {
     if (remember) try { localStorage.setItem(USER, email); } catch { /* ignore */ }
     onAuth({ email });
   };
+  let pending: { phone: string; remember: boolean } | null = null;
   const newId = () => Math.random().toString(36).slice(2);
   return {
     demo: true,
     onUser: cb => { onAuth = cb; cb(session()); return () => {}; },
     login: async (email, _password, remember) => signIn(email, remember),
     loginGoogle: async remember => signIn('demo@sample.test', remember),
+    sendOtp: async (phone, remember) => { await new Promise(r => setTimeout(r, 700)); pending = { phone, remember }; },
+    verifyOtp: async code => {
+      await new Promise(r => setTimeout(r, 600));
+      if (code !== '123456' || !pending) throw { code: 'auth/invalid-verification-code' };
+      await signIn(pending.phone, pending.remember);
+    },
     resetPassword: async () => {},
     logout: async () => {
       try { localStorage.removeItem(KEY); localStorage.removeItem(USER); } catch { /* ignore */ }

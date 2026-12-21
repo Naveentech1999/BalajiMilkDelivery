@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { browserLocalPersistence, browserSessionPersistence, getAuth, GoogleAuthProvider, onAuthStateChanged, sendPasswordResetEmail, setPersistence, signInWithEmailAndPassword, signInWithPopup, signOut } from 'firebase/auth';
+import { browserLocalPersistence, browserSessionPersistence, getAuth, GoogleAuthProvider, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber, type ConfirmationResult, sendPasswordResetEmail, setPersistence, signInWithEmailAndPassword, signInWithPopup, signOut } from 'firebase/auth';
 import { addDoc, collection, doc, getDocs, initializeFirestore, onSnapshot, orderBy, persistentLocalCache, persistentMultipleTabManager, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, type DocumentReference, type Query } from 'firebase/firestore';
 import type { Store } from './store';
 import type { MonthlyRegister } from './types';
@@ -22,11 +22,25 @@ export function firebaseStore(): Store {
     return onSnapshot(q, s => next(s.docs.map(d => ({ id: d.id, ...d.data() }) as T)), fail);
   }
   const persist = (remember: boolean) => setPersistence(auth, remember ? browserLocalPersistence : browserSessionPersistence);
+  let confirmation: ConfirmationResult | null = null, verifier: RecaptchaVerifier | null = null;
   return {
     demo: false,
-    onUser: cb => onAuthStateChanged(auth, u => cb(u ? { email: u.email || '' } : null)),
+    onUser: cb => onAuthStateChanged(auth, u => cb(u ? { email: u.email || u.phoneNumber || '' } : null)),
     login: async (email, password, remember) => { await persist(remember); await signInWithEmailAndPassword(auth, email, password); },
     loginGoogle: async remember => { await persist(remember); await signInWithPopup(auth, new GoogleAuthProvider()); },
+    async sendOtp(phone, remember, holderId) {
+      await persist(remember);
+      verifier?.clear();
+      const holder = document.getElementById(holderId);
+      if (holder) holder.innerHTML = '';
+      verifier = new RecaptchaVerifier(auth, holderId, { size: 'invisible' });
+      try { confirmation = await signInWithPhoneNumber(auth, phone, verifier); }
+      catch (e) { verifier.clear(); verifier = null; throw e; }
+    },
+    async verifyOtp(code) {
+      if (!confirmation) throw { code: 'auth/missing-verification-code' };
+      await confirmation.confirm(code);
+    },
     resetPassword: email => sendPasswordResetEmail(auth, email),
     logout: () => signOut(auth),
     customers: (n, f) => watch(query(collection(db, 'customers'), orderBy('name')), n, f),
