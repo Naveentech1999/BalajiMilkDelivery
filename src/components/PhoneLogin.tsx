@@ -5,13 +5,15 @@ import { store } from '../lib/store';
 function explain(err: unknown) {
   const code = (err as { code?: string }).code || '';
   if (code.includes('unauthorized-domain')) return 'This web address is not authorised in Firebase yet.';
-  if (code.includes('operation-not-allowed') || code.includes('billing')) return 'Mobile OTP login is not switched on in Firebase yet.';
+  if (code.includes('billing')) return 'Firebase needs the Blaze (pay-as-you-go) plan to send real SMS. Use a test number, or upgrade the plan.';
+  if (code.includes('operation-not-allowed')) return 'Firebase blocked the SMS. Turn on Phone sign-in and allow India in Authentication → Settings → SMS region policy.';
+  if (code.includes('captcha') || code.includes('app-not-authorized') || code.includes('invalid-app-credential')) return 'reCAPTCHA check failed. Reload the page and try again.';
   if (code.includes('invalid-phone')) return 'That mobile number is not valid.';
   if (code.includes('too-many') || code.includes('quota')) return 'Too many tries. Wait a few minutes and try again.';
   if (code.includes('invalid-verification-code')) return 'Wrong code. Check the SMS and try again.';
   if (code.includes('code-expired') || code.includes('session-expired')) return 'The code expired. Tap Resend OTP.';
   if (code.includes('network')) return 'No internet connection. Try again.';
-  return 'Could not complete the login. Try again.';
+  return 'Could not complete the login' + (code ? ' (' + code.replace('auth/', '') + ')' : '') + '. Try again.';
 }
 
 export default function PhoneLogin({ remember }: { remember: boolean }) {
