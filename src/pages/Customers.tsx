@@ -20,7 +20,7 @@ export default function Customers({ customers, actions }: PageProps) {
       <dl><dt>Delivery charge per unit</dt><dd>{money(c.deliveryChargeRate)}</dd><dt>Monthly bill</dt><dd>{isBilled(c) ? 'Yes' : 'No bill'}</dd></dl>
       <div className="row wrap">
         <button className="btn small" onClick={() => actions.openForm(c)}>Edit</button>
-        <button className="btn ghost small" onClick={() => void actions.run(() => store.saveCustomer({ active: !c.active }, c.id))}>{c.active ? 'Pause subscription' : 'Activate'}</button>
+        <button className="btn ghost small" onClick={() => void actions.run(() => store.saveCustomer({ active: !c.active }, c.id), c.active ? `${c.name} paused` : `${c.name} is active again`)}>{c.active ? 'Pause subscription' : 'Activate'}</button>
         <button className="btn text danger small" onClick={() => actions.confirmDelete(c)}>Delete permanently</button>
       </div>
     </CustomerCard>)}
