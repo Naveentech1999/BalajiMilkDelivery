@@ -50,7 +50,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:0;font-size:1
 
 
 @media(min-width:900px){
- .shell{padding-left:250px}.shell>.topbar,.shell>nav.tabs{display:none}.grid-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .shell{padding-left:250px}.shell>nav.tabs{left:250px;right:0;width:auto}.grid-cards{grid-template-columns:repeat(4,minmax(0,1fr))!important}
  aside{display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;width:250px;background:#fff;border-right:1px solid var(--line);padding:20px 12px;overflow:auto}aside nav{flex:1;margin-top:20px}
  main{padding:30px 24px 50px}
  .backdrop{align-items:center}.sheet{border-radius:24px}.toast{bottom:24px}
