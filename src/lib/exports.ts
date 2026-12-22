@@ -89,20 +89,20 @@ export async function shareBill(c: Customer, month: string, register: MonthlyReg
 export async function registerDocx(customers: Customer[], registers: MonthlyRegister[], month: string, mode: DeliveryMode) {
   checkDownloads();
   const { Document, Packer, Paragraph, Table, TableRow, TableCell, TextRun, AlignmentType, WidthType, PageOrientation } = await import('docx');
-  const widths = [650, 2800, 3900, 1300, 1300, 1100, 1100, 2000];
-  const header = ['S.No', 'Customer name', 'Milk type / Quantity', 'Present', 'Absent', 'Extra', 'Return', 'Amount (₹)'];
+  const widths = [600, 2300, 1900, 3300, 1100, 1100, 1000, 1000, 1700];
+  const header = ['S.No', 'Customer name', 'Apartment - Flat', 'Milk type / Quantity', 'Present', 'Absent', 'Extra', 'Return', 'Amount (₹)'];
   const rows = customers.map((c, n) => {
     const r = registers.find(x => x.customerId === c.id), v = calc(c, month, r, mode);
     let extra = 0, returned = 0;
     Object.values(r?.days || {}).forEach(d => getProducts(c).forEach((p, i) => { const q = dayQty(d, p, i); extra += q.extra; returned += q.returned; }));
-    return [n + 1, c.name, getProducts(c).map(p => `${p.brand} ${p.milkType} - ${p.dailyQuantity} ${unitLabel(p.unit, p.dailyQuantity)}`).join('; '), v.deliveredDays, v.absentDays, extra, returned, isBilled(c) ? v.total.toFixed(2) : 'No bill'].map(String);
+    return [n + 1, c.name, [c.apartment, c.floor].map(x => (x || '').trim()).filter(Boolean).join('-'), getProducts(c).map(p => `${p.brand} ${p.milkType} - ${p.dailyQuantity} ${unitLabel(p.unit, p.dailyQuantity)}`).join('; '), v.deliveredDays, v.absentDays, extra, returned, isBilled(c) ? v.total.toFixed(2) : 'No bill'].map(String);
   });
   const row = (cells: string[], head = false) => new TableRow({
     tableHeader: head, cantSplit: true,
     children: cells.map((t, i) => new TableCell({
       width: { size: widths[i], type: WidthType.DXA }, shading: head ? { fill: '355E1D' } : undefined,
       margins: { top: 60, bottom: 60, left: 80, right: 80 },
-      children: [new Paragraph({ alignment: i === 0 || i > 2 ? AlignmentType.CENTER : AlignmentType.LEFT, children: [new TextRun({ text: t, bold: head, color: head ? 'FFFFFF' : '1D2B16', size: 19 })] })],
+      children: [new Paragraph({ alignment: i === 0 || i > 3 ? AlignmentType.CENTER : AlignmentType.LEFT, children: [new TextRun({ text: t, bold: head, color: head ? 'FFFFFF' : '1D2B16', size: 19 })] })],
     })),
   });
   const title = (t: string, size: number) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 140 }, children: [new TextRun({ text: t, bold: true, size, color: '355E1D' })] });
