@@ -88,6 +88,7 @@ export default function PhoneLogin({ remember }: { remember: boolean }) {
         <button type="button" className="btn text small link" disabled={wait > 0 || busy} onClick={() => void send()}>Resend OTP</button>
       </div>
     </div>}
+    {step !== 'done' && <p className="recaptcha-note">Protected by reCAPTCHA · <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Privacy</a> · <a href="https://policies.google.com/terms" target="_blank" rel="noreferrer">Terms</a></p>}
     {step === 'done' && <div className="phone-done" role="status"><span className="tick"><Check size={34} strokeWidth={3} /></span><p>Verified. Opening the app…</p></div>}
   </div>;
 }

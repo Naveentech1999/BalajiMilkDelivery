@@ -175,3 +175,6 @@ main>*{animation:rise .35s ease both}
 .tick{width:68px;height:68px;border-radius:50%;background:var(--grad,#355e1d);color:#fff;display:grid;place-items:center;animation:tickPop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes tickPop{from{transform:scale(0)}to{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.phone-step,.otp input,.otp[data-shake=true],.tick,.phone-done{animation:none}.mode-tabs i{transition:none}}
+.grecaptcha-badge{visibility:hidden!important}
+.recaptcha-note{margin:0;font-size:11px;color:var(--muted);text-align:center}
+.recaptcha-note a{color:inherit;text-decoration:underline}
