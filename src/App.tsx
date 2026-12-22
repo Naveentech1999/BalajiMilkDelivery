@@ -77,7 +77,6 @@ function Main({ email }: { email: string }) {
       setCustomerLoadError('Customer data is taking too long to load. Check your internet connection and Firebase access, then retry.');
     }, 15000);
     const unsubscribe = store.customers(rows => {
-      if (settled) return;
       settled = true;
       clearTimeout(timeout);
       setCustomerLoadError('');
