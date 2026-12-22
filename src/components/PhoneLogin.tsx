@@ -78,7 +78,7 @@ export default function PhoneLogin({ remember }: { remember: boolean }) {
       <p className="phone-title">Enter the OTP</p>
       <p className="hint">Sent to +91 {phone}{store.demo ? ' (demo code: 123456)' : ''}</p>
       <div className="otp" key={shake} data-shake={shake > 0}>
-        {digits.map((d, i) => <input key={i} ref={el => { boxes.current[i] = el; }} className={d ? 'filled' : ''} inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'} aria-label={`Digit ${i + 1}`}
+        {digits.map((d, i) => <input key={i} ref={el => { boxes.current[i] = el; }} className={d ? 'filled' : ''} type="password" inputMode="numeric" autoComplete={i === 0 ? 'one-time-code' : 'off'} aria-label={`Digit ${i + 1}`}
           maxLength={1} value={d} disabled={busy} style={{ animationDelay: `${i * 50}ms` }} onChange={e => put(i, e.target.value)} onKeyDown={e => key(i, e)} onPaste={paste} />)}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
