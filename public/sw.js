@@ -1,4 +1,4 @@
-const CACHE_NAME = 'balaji-milk-point-v26';
+const CACHE_NAME = 'balaji-milk-point-v27';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/icon-192.png'];
 
 self.addEventListener('install', event => {
