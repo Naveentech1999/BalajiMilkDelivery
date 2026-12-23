@@ -178,3 +178,15 @@ main>*{animation:rise .35s ease both}
 .grecaptcha-badge{visibility:hidden!important}
 .recaptcha-note{margin:0;font-size:11px;color:var(--muted);text-align:center}
 .recaptcha-note a{color:inherit;text-decoration:underline}
+.festive{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.flake{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.9;border:1px solid #b9d6ee;box-shadow:0 0 5px #8fc0e8aa;animation:fall linear infinite}
+@keyframes fall{0%{transform:translate3d(0,-10px,0)}50%{transform:translate3d(var(--drift),55vh,0)}100%{transform:translate3d(calc(var(--drift)*-1),108vh,0)}}
+.santa{position:absolute;top:70px;left:-190px;animation:fly 24s linear infinite;animation-delay:2s;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
+@keyframes fly{0%{transform:translate(0,0)}25%{transform:translate(32vw,-14px)}50%{transform:translate(64vw,10px)}75%{transform:translate(96vw,-10px)}100%{transform:translate(calc(100vw + 220px),4px)}}
+.lights{position:absolute;left:0;right:0;bottom:-9px;display:flex;justify-content:space-around;pointer-events:none;z-index:2}
+.lights i{width:7px;height:10px;border-radius:50% 50% 55% 55%;animation:twinkle 1.6s ease-in-out infinite;background:#ffd23f;box-shadow:0 0 8px 2px #ffd23fcc}
+.lights i:nth-child(4n+2){background:#ff4d4d;box-shadow:0 0 8px 2px #ff4d4dcc}
+.lights i:nth-child(4n+3){background:#4dd4ff;box-shadow:0 0 8px 2px #4dd4ffcc}
+.lights i:nth-child(4n){background:#8cf05a;box-shadow:0 0 8px 2px #8cf05acc}
+@keyframes twinkle{50%{opacity:.35;transform:scale(.85)}}
+@media (prefers-reduced-motion:reduce){.flake,.santa,.lights i{animation:none}.santa{display:none}}

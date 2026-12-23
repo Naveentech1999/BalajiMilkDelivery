@@ -1,3 +1,4 @@
+import Festive from './components/Festive';
 import { useEffect, useState } from 'react';
 import Layout, { type Page } from './components/Layout';
 import Login from './components/Login';
@@ -33,8 +34,8 @@ export default function App() {
   const [brief, setBrief] = useState(true), [full, setFull] = useState(true);
   useEffect(() => store.onUser(setUser), []);
   useEffect(() => { const a = setTimeout(() => setBrief(false), 1200), b = setTimeout(() => setFull(false), 3400); return () => { clearTimeout(a); clearTimeout(b); }; }, []);
-  if (user === undefined || brief || (!user && full)) return <Splash />;
-  return user ? <Main email={user.email} /> : <Login />;
+  if (user === undefined || brief || (!user && full)) return <><Splash /><Festive /></>;
+  return <>{user ? <Main email={user.email} /> : <Login />}<Festive /></>;
 }
 
 /** Live monthly register for one month; undefined while loading. */

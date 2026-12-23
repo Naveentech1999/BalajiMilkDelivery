@@ -1,3 +1,4 @@
+import { Lights } from './Festive';
 import { useState, type ReactNode } from 'react';
 import { BarChart3, Bell, BookOpen, CalendarCheck, FileText, Home, LogOut, ReceiptIndianRupee, Settings, Users, Wallet } from 'lucide-react';
 import { Sheet } from './ui';
@@ -26,6 +27,7 @@ export default function Layout({ page, setPage, email, demo, sync, onExport, onL
   return <div className="shell">
     <aside><div className="brand"><Wordmark /></div><nav>{ids.map(link)}</nav><div className="menu">{account}</div></aside>
     <header className="topbar">
+      <Lights />
       <button className="profile" aria-label="Menu and account" onClick={() => setMore(true)}>{email.includes('@') ? email[0].toUpperCase() : 'NB'}</button>
       <div><small>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</small><strong>Balaji Milk Delivery</strong><span className="sr" role="status">{status}</span></div>
       <button className="bell" aria-label="Open today's register" onClick={() => go('register')}><Bell size={19} /></button>
