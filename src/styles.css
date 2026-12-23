@@ -228,3 +228,4 @@ main>*{animation:rise .35s ease both}
 
 :root[data-theme=dark]{--sk1:#1f2a1a;--sk2:#2d3b26}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sk1:#1f2a1a;--sk2:#2d3b26}}
+.fx-btn:not(.on){opacity:.55}.fx-btn:not(.on) svg{opacity:.6}

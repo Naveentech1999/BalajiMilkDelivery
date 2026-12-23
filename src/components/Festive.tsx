@@ -1,4 +1,16 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+
+/** Festive effects (snow, Santa, lights) can be switched on or off with a header button. */
+export const effectsOn = () => { try { return localStorage.getItem('effects') !== 'off'; } catch { return true; } };
+export function setEffects(on: boolean) {
+  try { if (on) localStorage.removeItem('effects'); else localStorage.setItem('effects', 'off'); } catch { /* ignore */ }
+  window.dispatchEvent(new Event('effectschange'));
+}
+export function useEffectsOn() {
+  const [on, setOn] = useState(effectsOn);
+  useEffect(() => { const f = () => setOn(effectsOn()); window.addEventListener('effectschange', f); return () => window.removeEventListener('effectschange', f); }, []);
+  return on;
+}
 
 /** Christmas 20-29 Dec, New Year 30 Dec - 7 Jan, otherwise nothing. */
 export function season(now = new Date()): 'xmas' | 'newyear' | null {
@@ -16,11 +28,12 @@ export function greeting(now = new Date()) {
 }
 
 export default function Festive() {
+  const on = useEffectsOn();
   const flakes = useMemo(() => Array.from({ length: 26 }, (_, i) => ({
     left: (i * 37 + 11) % 100, size: 3 + (i * 7) % 6, dur: 9 + (i * 5) % 9, delay: -((i * 13) % 17), drift: ((i * 11) % 40) - 20,
   })), []);
   const sea = season();
-  if (!sea) return null;
+  if (!sea || !on) return null;
   if (sea === 'newyear') return <NewYear />;
   return <div className="festive" aria-hidden="true">
     {flakes.map((f, i) => <i key={i} className="flake" style={{ left: `${f.left}%`, width: f.size, height: f.size, animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s`, ['--drift' as string]: `${f.drift}px` }} />)}
@@ -73,7 +86,8 @@ export default function Festive() {
 
 /** A row of small colour lights for the top of a screen. */
 export function Lights() {
-  if (!isFestive()) return null;
+  const on = useEffectsOn();
+  if (!isFestive() || !on) return null;
   return <div className="lights" aria-hidden="true">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ animationDelay: `${(i % 5) * 0.35}s` }} />)}</div>;
 }
 
