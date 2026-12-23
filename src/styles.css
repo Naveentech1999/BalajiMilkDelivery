@@ -204,3 +204,8 @@ main>*{animation:rise .35s ease both}
 @keyframes burstOn{0%,100%{opacity:0}4%{opacity:1}60%{opacity:1}90%{opacity:0}}
 @keyframes spark{0%{transform:rotate(var(--a)) translateX(0) scale(1)}60%{transform:rotate(var(--a)) translateX(62px) scale(1)}100%{transform:rotate(var(--a)) translateX(78px) translateY(18px) scale(.2)}}
 @media (prefers-reduced-motion:reduce){.confetti,.burst,.burst b{animation:none}.burst{display:none}}
+
+.taken-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 13px 13px}
+.taken-grid label{display:grid;gap:4px;min-width:0}.taken-grid span{font-size:11px;font-weight:700;color:var(--muted)}
+.taken-grid input{width:100%;min-width:0;height:44px;text-align:center;font:800 16px var(--head);color:var(--deep);background:var(--field);border:1.5px solid transparent;border-radius:12px;outline:0}
+.taken-grid input:focus{border-color:#8cbc3c;background:var(--card)}

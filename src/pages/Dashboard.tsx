@@ -3,8 +3,9 @@ import { BarChart3, Download, Share2, Undo2 } from 'lucide-react';
 import { useRegisters } from '../App';
 import BrandImage from '../components/BrandImage';
 import { Sheet } from '../components/ui';
-import { address, calc, COMMISSION_PER_LITRE, daySummary, dayTakenReturned, isBilled, SALE_BRANDS, startedBy } from '../lib/billing';
-import { salesPng, saveSalesPng, shareSalesPng, saveTakenPng, shareTakenPng, takenPng } from '../lib/exports';
+import { address, calc, COMMISSION_PER_LITRE, daySummary, isBilled, SALE_BRANDS, startedBy } from '../lib/billing';
+import { salesPng, saveSalesPng, shareSalesPng } from '../lib/exports';
+import TakenSheet from '../components/TakenSheet';
 import { dateKey, money, monthLabel } from '../lib/format';
 import rider from '../assets/rider.png';
 import type { DateProps, PageProps } from './common';
@@ -46,17 +47,6 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
   // The main brands always show; any other brand appears only when it was delivered.
   const brands = [...new Set([...SALE_BRANDS, ...Object.keys(summary.brands).filter(name => summary.brands[name].litres > 0)])];
   const commission = summary.litres * COMMISSION_PER_LITRE;
-  const tr = dayTakenReturned(isToday ? active : customers, pickedRows, pickedDay);
-  const trBrands = Object.entries(tr.brands).filter(([, b]) => b.takenL > 0).map(([name, b]) => ({ name, taken: litresText(b.takenL), returned: litresText(b.returnedL), sold: litresText(b.takenL - b.returnedL), amount: money(b.takenAmt - b.returnedAmt) }));
-  const dateLong = new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-  async function takenImage(share: boolean) {
-    try {
-      const t = tr.total;
-      const blob = await takenPng({ dateLabel: dateLong, brands: trBrands, totals: { taken: litresText(t.takenL), returned: litresText(t.returnedL), sold: litresText(t.takenL - t.returnedL), takenAmt: money(t.takenAmt), returnedAmt: money(t.returnedAmt), soldAmt: money(t.takenAmt - t.returnedAmt) } });
-      if (share && await shareTakenPng(blob, date)) return;
-      await saveTakenPng(blob, date);
-    } catch (e) { actions.notify((e as Error).message); }
-  }
   async function makeImage(share: boolean) {
     try {
       const blob = await salesPng({
@@ -113,24 +103,7 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
       <p className="day-total"><span>All customers</span><strong>{money(billToDate)}</strong></p>
     </Sheet>}
 
-    {taken && <Sheet title={isToday ? 'Milk taken & returned' : `${shortDate(date)} taken & returned`} onClose={() => setTaken(false)}>
-      <input type="date" className="sale-date" aria-label="Date" value={date} onChange={e => { if (e.target.value) setDate(e.target.value); }} />
-      {trBrands.length === 0 && <p className="hint">No milk taken on this date yet.</p>}
-      {trBrands.map(b => <section className="sale-card" key={b.name} aria-label={b.name}>
-        <header><BrandImage brand={b.name} /><h3>{b.name}</h3><div><strong>{b.sold}</strong><small>sold · {b.amount}</small></div></header>
-        <ul><li><b>Taken</b><span /><strong>{b.taken}</strong></li><li><b>Returned</b><span /><strong>{b.returned}</strong></li></ul>
-      </section>)}
-      <dl className="sale-totals">
-        <dt>Total taken</dt><dd>{litresText(tr.total.takenL)} · {money(tr.total.takenAmt)}</dd>
-        <dt className="minus">Total returned</dt><dd className="minus">− {litresText(tr.total.returnedL)} · {money(tr.total.returnedAmt)}</dd>
-        <dt>Sold</dt><dd>{litresText(tr.total.takenL - tr.total.returnedL)}</dd>
-        <dt className="net">Amount after returns</dt><dd className="net">{money(tr.total.takenAmt - tr.total.returnedAmt)}</dd>
-      </dl>
-      <div className="row">
-        <button className="btn ghost small grow" onClick={() => void takenImage(false)}><Download size={15} /> Save image (PNG)</button>
-        <button className="btn gradient small grow" onClick={() => void takenImage(true)}><Share2 size={15} /> Share image</button>
-      </div>
-    </Sheet>}
+    {taken && <TakenSheet date={date} customers={customers} onClose={() => setTaken(false)} notify={actions.notify} />}
     {sales && <Sheet title={isToday ? 'Today milk sales' : `${shortDate(date)} milk sales`} onClose={() => setSales(false)}>
       <input type="date" className="sale-date" aria-label="Sales date" value={date} onChange={e => { if (e.target.value) setDate(e.target.value); }} />
       {!pickedRegisters && <p className="hint">Loading…</p>}
