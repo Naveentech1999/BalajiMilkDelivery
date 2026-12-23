@@ -44,7 +44,7 @@ export default function TakenSheet({ date, customers, onClose, notify }: { date:
   });
 
   const rows = all.map(l => {
-    const e = data[l.id] || blank[l.id], taken = num(e.taken), extra = num(e.extra), returned = num(e.returned), net = Math.max(0, taken + extra - returned), litres = net * packetLitres(l.brand);
+    const e = data[l.id] || blank[l.id], taken = num(e.taken), extra = num(e.extra), returned = num(e.returned), net = Math.max(0, taken + extra - returned), litres = net;
     return { ...l, e, taken, extra, returned, net, litres, amount: litres * num(e.rate), used: taken + extra + returned > 0 };
   });
   const brands = SALE_BRANDS.map(name => {
@@ -71,13 +71,13 @@ export default function TakenSheet({ date, customers, onClose, notify }: { date:
   }
 
   return <Sheet title="Milk taken & returned" onClose={onClose}>
-    <p className="hint">{dateLong}. Enter packets for each milk type. Rate is per litre and can be edited. Saved on this phone.</p>
+    <p className="hint">{dateLong}. Enter litres for each milk type. Rate is per litre and can be edited. Saved on this phone.</p>
     {brands.map(b => <section className="sale-card" key={b.name} aria-label={b.name}>
-      <header><BrandImage brand={b.name} /><h3>{b.name}</h3><div><strong>{money(b.amount)}</strong><small>{b.net} packets · {litresText(b.litres)}</small></div></header>
+      <header><BrandImage brand={b.name} /><h3>{b.name}</h3><div><strong>{money(b.amount)}</strong><small>{litresText(b.litres)}</small></div></header>
       {b.types.map(r => <div className="taken-type" key={r.id}>
-        <b>{r.type}<small>{r.net} pkt · {litresText(r.litres)} · {money(r.amount)}</small></b>
+        <b>{r.type}<small>{litresText(r.litres)} · {money(r.amount)}</small></b>
         <div className="taken-grid">
-          {([['taken', 'Taken'], ['extra', 'Extra'], ['returned', 'Return'], ['rate', 'Rate ₹/L']] as const).map(([f, label]) =>
+          {([['taken', 'Taken L'], ['extra', 'Extra L'], ['returned', 'Return L'], ['rate', 'Rate ₹/L']] as const).map(([f, label]) =>
             <label key={f}><span>{label}</span><input inputMode="decimal" aria-label={`${b.name} ${r.type} ${label}`} value={r.e[f]} placeholder="0" onChange={e => set(r.id, f, e.target.value)} /></label>)}
         </div>
       </div>)}

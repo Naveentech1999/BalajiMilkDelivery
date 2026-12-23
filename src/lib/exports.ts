@@ -242,14 +242,14 @@ export async function takenPng(d: TakenImageData): Promise<Blob> {
       card(x, y, box, rowH[ri]);
       text(b.name, x + 11, y + 18, 14, 800, '#355e1d');
       text(b.amount.replace('.00', ''), x + 11, y + 42, 19, 800, '#1d2b16');
-      text(`${b.net} pkt · ${b.litres}`, x + 11, y + 62, 11, 600, '#6b7a5f');
+      text(b.litres, x + 11, y + 62, 11, 600, '#6b7a5f');
       b.types.forEach((t, k) => {
         const ty = y + topH + k * typeH;
         g.strokeStyle = '#eef2e6'; g.beginPath(); g.moveTo(x + 11, ty - 4); g.lineTo(x + box - 11, ty - 4); g.stroke();
         text(t.type, x + 11, ty + 8, 11, 800, '#355e1d'); text(t.amount.replace('.00', ''), x + box - 11, ty + 8, 11, 800, '#1d2b16', 'right');
-        text(`${t.taken} +${t.extra} `, x + 11, ty + 24, 10, 600, '#4a5a3f');
+        text(`${t.taken} +${t.extra}`, x + 11, ty + 24, 10, 600, '#4a5a3f');
         text(`−${t.returned}`, x + box - 11, ty + 24, 10, 700, '#b83a32', 'right');
-        text(`${t.litres} × ₹${t.rate}`, x + 11, ty + 37, 9, 600, '#6b7a5f');
+        text(`${t.litres} × ₹${t.rate}/L`, x + 11, ty + 37, 9, 600, '#6b7a5f');
       });
     });
     top += rowH[ri] + gap;
