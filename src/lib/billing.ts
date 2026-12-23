@@ -110,3 +110,22 @@ export function daySummary(customers: Customer[], registers: MonthlyRegister[], 
   }
   return { brands, litres, amount, items, itemsAmount };
 }
+
+/** Milk taken (daily quantity plus extra), milk returned and what was finally sold, per brand, for one day. */
+export function dayTakenReturned(customers: Customer[], registers: MonthlyRegister[], day: string) {
+  const brands: Record<string, { takenL: number; returnedL: number; takenAmt: number; returnedAmt: number }> = {};
+  const total = { takenL: 0, returnedL: 0, takenAmt: 0, returnedAmt: 0 };
+  for (const c of customers) {
+    const register = registers.find(r => r.customerId === c.id);
+    const entry = register && startedBy(c, `${register.month}-${day.padStart(2, '0')}`) ? register.days?.[day] : undefined;
+    getProducts(c).forEach((p, i) => {
+      const brand = p.brand || 'Other';
+      const b = (brands[brand] ??= { takenL: 0, returnedL: 0, takenAmt: 0, returnedAmt: 0 });
+      if (entry?.status !== 'delivered') return;
+      const q = dayQty(entry, p, i), per = p.unit === 'packet' ? packetLitres(brand) : 1;
+      const taken = p.dailyQuantity + q.extra, ret = Math.min(q.returned, taken);
+      for (const t of [b, total]) { t.takenL += taken * per; t.returnedL += ret * per; t.takenAmt += taken * p.unitPrice; t.returnedAmt += ret * p.unitPrice; }
+    });
+  }
+  return { brands, total };
+}

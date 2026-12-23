@@ -202,3 +202,59 @@ export async function shareSalesPng(blob: Blob, day: string) {
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Milk sales' }); } catch (e) { if ((e as Error).name !== 'AbortError') throw e; } return true; }
   return false;
 }
+
+export interface TakenImageData {
+  dateLabel: string;
+  brands: { name: string; taken: string; returned: string; sold: string; amount: string }[];
+  totals: { taken: string; returned: string; sold: string; takenAmt: string; returnedAmt: string; soldAmt: string };
+}
+
+/** Milk taken and returned, one square box per brand, the calculation at the end. */
+export async function takenPng(d: TakenImageData): Promise<Blob> {
+  const W = 520, S = 3, pad = 16, gap = 10, cols = 3, box = (W - pad * 2 - gap * (cols - 1)) / cols, font = '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  try { await document.fonts?.load('800 20px "Plus Jakarta Sans"'); } catch { /* fall back to system font */ }
+  const tileRows = Math.ceil(d.brands.length / cols), headH = 78, calcH = 3 * 34 + 14, netH = 50;
+  const h = headH + pad + tileRows * (box + gap) + calcH + gap + netH + pad;
+  const canvas = document.createElement('canvas');
+  canvas.width = W * S; canvas.height = h * S;
+  const g = canvas.getContext('2d');
+  if (!g) throw new Error('This browser cannot make the image.');
+  g.scale(S, S);
+  const rr = (x: number, y: number, w: number, hh: number, r: number) => { g.beginPath(); g.roundRect(x, y, w, hh, r); };
+  const text = (t: string, x: number, y: number, size: number, weight: number, color: string, align: CanvasTextAlign = 'left') => {
+    g.font = `${weight} ${size}px ${font}`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(t, x, y);
+  };
+  const card = (x: number, y: number, w: number, hh: number) => { g.fillStyle = '#ffffff'; rr(x, y, w, hh, 14); g.fill(); g.strokeStyle = '#dfe8d0'; g.lineWidth = 1; rr(x, y, w, hh, 14); g.stroke(); };
+  g.fillStyle = '#f1f4ea'; g.fillRect(0, 0, W, h);
+  const hg = g.createLinearGradient(0, 0, W, headH); hg.addColorStop(0, '#2c4f17'); hg.addColorStop(1, '#6fa532');
+  g.fillStyle = hg; g.fillRect(0, 0, W, headH);
+  text('Balaji Milk Delivery', pad, 28, 21, 800, '#ffffff');
+  text(`Milk taken & returned · ${d.dateLabel}`, pad, 54, 12, 600, '#e4efcf');
+  text(d.totals.sold, W - pad, 41, 22, 800, '#ffffff', 'right');
+  d.brands.forEach((b, i) => {
+    const x = pad + (i % cols) * (box + gap), y = headH + pad + Math.floor(i / cols) * (box + gap);
+    card(x, y, box, box);
+    text(b.name, x + 11, y + 18, 14, 800, '#355e1d');
+    text(b.sold, x + 11, y + 42, 19, 800, '#1d2b16');
+    text('sold', x + 11, y + 62, 11, 600, '#6b7a5f');
+    g.strokeStyle = '#eef2e6'; g.beginPath(); g.moveTo(x + 11, y + 75); g.lineTo(x + box - 11, y + 75); g.stroke();
+    text('Taken', x + 11, y + 95, 11, 700, '#1d2b16'); text(b.taken, x + box - 11, y + 95, 11, 700, '#1d2b16', 'right');
+    text('Returned', x + 11, y + 117, 11, 700, '#b83a32'); text(b.returned, x + box - 11, y + 117, 11, 700, '#b83a32', 'right');
+    text(b.amount, x + box - 11, y + 138, 11, 600, '#6b7a5f', 'right');
+  });
+  let y = headH + pad + tileRows * (box + gap);
+  card(pad, y, W - pad * 2, calcH);
+  const rows: [string, string, string][] = [['Total taken', `${d.totals.taken} · ${d.totals.takenAmt}`, '#1d2b16'], ['Total returned', `− ${d.totals.returned} · ${d.totals.returnedAmt}`, '#b83a32'], ['Sold', `${d.totals.sold}`, '#1d2b16']];
+  rows.forEach(([a, b, c], i) => { text(a, pad + 16, y + 24 + i * 34, 14, 600, c); text(b, W - pad - 16, y + 24 + i * 34, 15, 800, c, 'right'); });
+  y += calcH + gap;
+  const ng = g.createLinearGradient(pad, y, W - pad, y); ng.addColorStop(0, '#355e1d'); ng.addColorStop(1, '#6fa532');
+  g.fillStyle = ng; rr(pad, y, W - pad * 2, netH, 14); g.fill();
+  text('Amount after returns', pad + 16, y + 25, 15, 700, '#ffffff'); text(d.totals.soldAmt, W - pad - 16, y + 25, 21, 800, '#ffffff', 'right');
+  return await new Promise<Blob>((ok, no) => canvas.toBlob(b => b ? ok(b) : no(new Error('Could not make the image.')), 'image/png'));
+}
+export async function saveTakenPng(blob: Blob, day: string) { checkDownloads(); save(blob, `Balaji-Milk-Taken-Returned-${day}.png`); }
+export async function shareTakenPng(blob: Blob, day: string) {
+  const file = new File([blob], `Balaji-Milk-Taken-Returned-${day}.png`, { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Milk taken and returned' }); } catch (e) { if ((e as Error).name !== 'AbortError') throw e; } return true; }
+  return false;
+}
