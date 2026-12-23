@@ -126,7 +126,7 @@ main>*{animation:rise .35s ease both}
 .day-list{list-style:none;margin:0;padding:0}.day-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.day-list li>div{min-width:0;overflow-wrap:anywhere}.day-list small{display:block;font-size:12px;color:var(--muted)}.day-list strong{font-variant-numeric:tabular-nums}
 .day-total{position:sticky;bottom:0;display:flex;justify-content:space-between;margin:8px 0 0;padding:14px 13px;border-radius:14px;background:var(--soft);color:var(--gtext);font:800 16px var(--head);box-shadow:0 20px 0 #fff}
 /* ---- skeleton loading ---- */
-.skeleton{display:block;border-radius:14px;background:linear-gradient(100deg,#e6ecdb 30%,#f6f9ee 50%,#e6ecdb 70%) 0 0/300% 100%;animation:shimmer 1.3s linear infinite}
+.skeleton{display:block;border-radius:14px;background:linear-gradient(100deg,var(--sk1,#e6ecdb) 30%,var(--sk2,#f6f9ee) 50%,var(--sk1,#e6ecdb) 70%) 0 0/300% 100%;animation:shimmer 1.3s linear infinite}
 .brand-photo.skeleton img{opacity:0}
 .skeleton.line{width:44px;height:14px;margin-top:4px;border-radius:6px}.skeleton.line.wide{width:90px;height:20px}
 .skeleton-page{display:flex;flex-direction:column;gap:14px;max-width:760px;margin:auto;padding:16px}.skeleton.top{height:56px}.skeleton.hero{height:170px;border-radius:22px}.skeleton.tile{height:76px;border-radius:20px}.skeleton.bar{height:52px;border-radius:18px}
@@ -214,3 +214,6 @@ main>*{animation:rise .35s ease both}
 
 /* splash keeps its light look in dark mode so the bike video stays visible */
 .splash{--tint:#f1f7d8;--gtext:#355e1d;--green:#355e1d;--deep:#1d2b16;--muted:#6b7862;--lime:#b4df58;background:#f1f7d8;color:#1d2b16}
+
+:root[data-theme=dark]{--sk1:#1f2a1a;--sk2:#2d3b26}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sk1:#1f2a1a;--sk2:#2d3b26}}
