@@ -139,3 +139,81 @@ export async function customerListDocx(customers: Customer[]) {
   }] });
   save(await Packer.toBlob(document_), 'Balaji-Milk-Delivery-Customer-List.docx');
 }
+
+export interface SalesImageData {
+  dateLabel: string; litres: string;
+  brands: { name: string; litres: string; amount: string; types: { name: string; litres: string; amount: string }[] }[];
+  items: { name: string; qty: string; amount: string }[]; itemsAmount: string;
+  totalAmount: string; commissionLabel: string; commission: string; net: string;
+}
+
+/** Draws the milk sales calculation as a PNG picture. */
+export async function salesPng(d: SalesImageData): Promise<Blob> {
+  const W = 720, S = 2, pad = 28, font = '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  try { await document.fonts?.load(`800 20px "Plus Jakarta Sans"`); } catch { /* fall back to system font */ }
+  let h = 118 + pad;
+  for (const b of d.brands) h += 56 + b.types.length * 34 + 18;
+  if (d.items.length) h += 56 + d.items.length * 34 + 18;
+  h += 4 * 46 + 70;
+  const canvas = document.createElement('canvas');
+  canvas.width = W * S; canvas.height = h * S;
+  const g = canvas.getContext('2d');
+  if (!g) throw new Error('This browser cannot make the image.');
+  g.scale(S, S);
+  const rr = (x: number, y: number, w: number, hh: number, r: number) => { g.beginPath(); g.roundRect(x, y, w, hh, r); };
+  const text = (t: string, x: number, y: number, size: number, weight: number, color: string, align: CanvasTextAlign = 'left') => {
+    g.font = `${weight} ${size}px ${font}`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(t, x, y);
+  };
+  g.fillStyle = '#f1f4ea'; g.fillRect(0, 0, W, h);
+  const hg = g.createLinearGradient(0, 0, W, 118); hg.addColorStop(0, '#2c4f17'); hg.addColorStop(1, '#6fa532');
+  g.fillStyle = hg; g.fillRect(0, 0, W, 118);
+  text('Balaji Milk Delivery', pad, 40, 28, 800, '#ffffff');
+  text(`Milk sales · ${d.dateLabel}`, pad, 78, 18, 600, '#e4efcf');
+  text(d.litres, W - pad, 60, 26, 800, '#ffffff', 'right');
+  let y = 118 + pad;
+  for (const b of d.brands) {
+    const ch = 56 + b.types.length * 34 + 6;
+    g.fillStyle = '#ffffff'; rr(pad, y, W - pad * 2, ch, 18); g.fill();
+    g.strokeStyle = '#dfe8d0'; g.lineWidth = 1; rr(pad, y, W - pad * 2, ch, 18); g.stroke();
+    text(b.name, pad + 20, y + 28, 20, 800, '#355e1d');
+    text(b.amount, W - pad - 20, y + 20, 20, 800, '#1d2b16', 'right');
+    text(b.litres, W - pad - 20, y + 42, 14, 600, '#6b7a5f', 'right');
+    b.types.forEach((t, i) => {
+      const ty = y + 66 + i * 34;
+      g.strokeStyle = '#eef2e6'; g.beginPath(); g.moveTo(pad + 20, ty - 17); g.lineTo(W - pad - 20, ty - 17); g.stroke();
+      text(t.name, pad + 20, ty, 16, 700, '#1d2b16');
+      text(t.litres, W - pad - 150, ty, 15, 600, '#6b7a5f', 'right');
+      text(t.amount, W - pad - 20, ty, 16, 700, '#1d2b16', 'right');
+    });
+    y += ch + 18;
+  }
+  if (d.items.length) {
+    const ch = 56 + d.items.length * 34 + 6;
+    g.fillStyle = '#ffffff'; rr(pad, y, W - pad * 2, ch, 18); g.fill();
+    g.strokeStyle = '#dfe8d0'; rr(pad, y, W - pad * 2, ch, 18); g.stroke();
+    text('Other items', pad + 20, y + 28, 20, 800, '#355e1d');
+    text(d.itemsAmount, W - pad - 20, y + 20, 20, 800, '#1d2b16', 'right');
+    text('not in milk totals', W - pad - 20, y + 42, 14, 600, '#6b7a5f', 'right');
+    d.items.forEach((t, i) => {
+      const ty = y + 66 + i * 34;
+      text(t.name, pad + 20, ty, 16, 700, '#1d2b16'); text(`× ${t.qty}`, W - pad - 150, ty, 15, 600, '#6b7a5f', 'right'); text(t.amount, W - pad - 20, ty, 16, 700, '#1d2b16', 'right');
+    });
+    y += ch + 18;
+  }
+  const rows: [string, string, string][] = [['Total litres', d.litres, '#1d2b16'], ['Total amount', d.totalAmount, '#1d2b16'], [d.commissionLabel, `− ${d.commission}`, '#b83a32']];
+  g.fillStyle = '#ffffff'; rr(pad, y, W - pad * 2, 3 * 46 + 8, 18); g.fill();
+  g.strokeStyle = '#dfe8d0'; rr(pad, y, W - pad * 2, 3 * 46 + 8, 18); g.stroke();
+  rows.forEach(([a, b, c], i) => { text(a, pad + 20, y + 31 + i * 46, 16, 600, c); text(b, W - pad - 20, y + 31 + i * 46, 18, 800, c, 'right'); });
+  y += 3 * 46 + 8 + 14;
+  const ng = g.createLinearGradient(pad, y, W - pad, y); ng.addColorStop(0, '#355e1d'); ng.addColorStop(1, '#6fa532');
+  g.fillStyle = ng; rr(pad, y, W - pad * 2, 60, 18); g.fill();
+  text('Amount after commission', pad + 20, y + 30, 17, 700, '#ffffff'); text(d.net, W - pad - 20, y + 30, 24, 800, '#ffffff', 'right');
+  return await new Promise<Blob>((ok, no) => canvas.toBlob(b => b ? ok(b) : no(new Error('Could not make the image.')), 'image/png'));
+}
+
+export async function saveSalesPng(blob: Blob, day: string) { checkDownloads(); save(blob, `Balaji-Milk-Sales-${day}.png`); }
+export async function shareSalesPng(blob: Blob, day: string) {
+  const file = new File([blob], `Balaji-Milk-Sales-${day}.png`, { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Milk sales' }); } catch (e) { if ((e as Error).name !== 'AbortError') throw e; } return true; }
+  return false;
+}

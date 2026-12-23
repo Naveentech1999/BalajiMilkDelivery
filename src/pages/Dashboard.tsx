@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { BarChart3 } from 'lucide-react';
+import { BarChart3, Download, Share2 } from 'lucide-react';
 import { useRegisters } from '../App';
 import BrandImage from '../components/BrandImage';
 import { Sheet } from '../components/ui';
 import { address, calc, COMMISSION_PER_LITRE, daySummary, isBilled, SALE_BRANDS, startedBy } from '../lib/billing';
+import { salesPng, saveSalesPng, shareSalesPng } from '../lib/exports';
 import { dateKey, money, monthLabel } from '../lib/format';
 import rider from '../assets/rider.png';
 import type { DateProps, PageProps } from './common';
@@ -45,6 +46,19 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
   // The main brands always show; any other brand appears only when it was delivered.
   const brands = [...new Set([...SALE_BRANDS, ...Object.keys(summary.brands).filter(name => summary.brands[name].litres > 0)])];
   const commission = summary.litres * COMMISSION_PER_LITRE;
+  async function makeImage(share: boolean) {
+    try {
+      const blob = await salesPng({
+        dateLabel: new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), litres: litresText(summary.litres),
+        brands: brands.filter(n => (summary.brands[n]?.litres || 0) > 0).map(n => ({ name: n, litres: litresText(summary.brands[n].litres), amount: money(summary.brands[n].amount),
+          types: Object.entries(summary.brands[n].types).filter(([, t]) => t.litres > 0).sort(([a], [b]) => a.localeCompare(b)).map(([name, t]) => ({ name, litres: litresText(t.litres), amount: money(t.amount) })) })),
+        items: Object.entries(summary.items).map(([name, it]) => ({ name, qty: String(it.qty), amount: money(it.amount) })), itemsAmount: money(summary.itemsAmount),
+        totalAmount: money(summary.amount), commissionLabel: `Commission (${litresText(summary.litres)} × ₹${COMMISSION_PER_LITRE})`, commission: money(commission), net: money(summary.amount - commission),
+      });
+      if (share && await shareSalesPng(blob, date)) return;
+      await saveSalesPng(blob, date);
+    } catch (e) { actions.notify((e as Error).message); }
+  }
 
   return <>
     <section className="banner">
@@ -107,6 +121,10 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
         <dt className="minus">Commission ({litresText(summary.litres)} × ₹{COMMISSION_PER_LITRE})</dt><dd className="minus">− {money(commission)}</dd>
         <dt className="net">Amount after commission</dt><dd className="net">{money(summary.amount - commission)}</dd>
       </dl>
+      {pickedRegisters && <div className="row">
+        <button className="btn ghost small grow" onClick={() => void makeImage(false)}><Download size={15} /> Save image (PNG)</button>
+        <button className="btn gradient small grow" onClick={() => void makeImage(true)}><Share2 size={15} /> Share image</button>
+      </div>}
       {pickedRegisters && pickedUnmarked > 0 && <p className="hint">{pickedUnmarked} customer{pickedUnmarked === 1 ? ' is' : 's are'} not marked yet, so not counted.</p>}
     </Sheet>}
   </>;
