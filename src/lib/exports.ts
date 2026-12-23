@@ -147,14 +147,15 @@ export interface SalesImageData {
   totalAmount: string; commissionLabel: string; commission: string; net: string;
 }
 
-/** Draws the milk sales calculation as a PNG picture. */
+/** Draws the milk sales calculation as a small PNG picture: one square box per brand, the calculation at the end. */
 export async function salesPng(d: SalesImageData): Promise<Blob> {
-  const W = 720, S = 2, pad = 28, font = '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
-  try { await document.fonts?.load(`800 20px "Plus Jakarta Sans"`); } catch { /* fall back to system font */ }
-  let h = 118 + pad;
-  for (const b of d.brands) h += 56 + b.types.length * 34 + 18;
-  if (d.items.length) h += 56 + d.items.length * 34 + 18;
-  h += 4 * 46 + 70;
+  const W = 520, S = 3, pad = 16, gap = 10, cols = 3, box = (W - pad * 2 - gap * (cols - 1)) / cols, font = '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  try { await document.fonts?.load('800 20px "Plus Jakarta Sans"'); } catch { /* fall back to system font */ }
+  type Tile = { title: string; amount: string; sub: string; rows: { a: string; b: string; c: string }[] };
+  const tiles: Tile[] = d.brands.map(b => ({ title: b.name, amount: b.amount, sub: b.litres, rows: b.types.map(t => ({ a: t.name, b: t.litres, c: t.amount })) }));
+  if (d.items.length) tiles.push({ title: 'Other items', amount: d.itemsAmount, sub: 'not in milk totals', rows: d.items.map(i => ({ a: i.name, b: `× ${i.qty}`, c: i.amount })) });
+  const tileRows = Math.ceil(tiles.length / cols), headH = 78, calcH = 3 * 34 + 14, netH = 50;
+  const h = headH + pad + tileRows * (box + gap) + calcH + gap + netH + pad;
   const canvas = document.createElement('canvas');
   canvas.width = W * S; canvas.height = h * S;
   const g = canvas.getContext('2d');
@@ -164,50 +165,34 @@ export async function salesPng(d: SalesImageData): Promise<Blob> {
   const text = (t: string, x: number, y: number, size: number, weight: number, color: string, align: CanvasTextAlign = 'left') => {
     g.font = `${weight} ${size}px ${font}`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'middle'; g.fillText(t, x, y);
   };
+  const card = (x: number, y: number, w: number, hh: number) => { g.fillStyle = '#ffffff'; rr(x, y, w, hh, 14); g.fill(); g.strokeStyle = '#dfe8d0'; g.lineWidth = 1; rr(x, y, w, hh, 14); g.stroke(); };
   g.fillStyle = '#f1f4ea'; g.fillRect(0, 0, W, h);
-  const hg = g.createLinearGradient(0, 0, W, 118); hg.addColorStop(0, '#2c4f17'); hg.addColorStop(1, '#6fa532');
-  g.fillStyle = hg; g.fillRect(0, 0, W, 118);
-  text('Balaji Milk Delivery', pad, 40, 28, 800, '#ffffff');
-  text(`Milk sales · ${d.dateLabel}`, pad, 78, 18, 600, '#e4efcf');
-  text(d.litres, W - pad, 60, 26, 800, '#ffffff', 'right');
-  let y = 118 + pad;
-  for (const b of d.brands) {
-    const ch = 56 + b.types.length * 34 + 6;
-    g.fillStyle = '#ffffff'; rr(pad, y, W - pad * 2, ch, 18); g.fill();
-    g.strokeStyle = '#dfe8d0'; g.lineWidth = 1; rr(pad, y, W - pad * 2, ch, 18); g.stroke();
-    text(b.name, pad + 20, y + 28, 20, 800, '#355e1d');
-    text(b.amount, W - pad - 20, y + 20, 20, 800, '#1d2b16', 'right');
-    text(b.litres, W - pad - 20, y + 42, 14, 600, '#6b7a5f', 'right');
-    b.types.forEach((t, i) => {
-      const ty = y + 66 + i * 34;
-      g.strokeStyle = '#eef2e6'; g.beginPath(); g.moveTo(pad + 20, ty - 17); g.lineTo(W - pad - 20, ty - 17); g.stroke();
-      text(t.name, pad + 20, ty, 16, 700, '#1d2b16');
-      text(t.litres, W - pad - 150, ty, 15, 600, '#6b7a5f', 'right');
-      text(t.amount, W - pad - 20, ty, 16, 700, '#1d2b16', 'right');
+  const hg = g.createLinearGradient(0, 0, W, headH); hg.addColorStop(0, '#2c4f17'); hg.addColorStop(1, '#6fa532');
+  g.fillStyle = hg; g.fillRect(0, 0, W, headH);
+  text('Balaji Milk Delivery', pad, 28, 21, 800, '#ffffff');
+  text(d.dateLabel, pad, 54, 13, 600, '#e4efcf');
+  text(d.litres, W - pad, 41, 22, 800, '#ffffff', 'right');
+  tiles.forEach((t, i) => {
+    const x = pad + (i % cols) * (box + gap), y = headH + pad + Math.floor(i / cols) * (box + gap);
+    card(x, y, box, box);
+    text(t.title, x + 11, y + 18, 14, 800, '#355e1d');
+    text(t.amount.replace('.00', ''), x + 11, y + 42, 19, 800, '#1d2b16');
+    text(t.sub, x + 11, y + 62, 11, 600, '#6b7a5f');
+    const step = Math.min(21, (box - 92) / Math.max(1, t.rows.length)), size = step < 17 ? 10 : 11;
+    g.strokeStyle = '#eef2e6'; g.beginPath(); g.moveTo(x + 11, y + 75); g.lineTo(x + box - 11, y + 75); g.stroke();
+    t.rows.forEach((r, k) => {
+      const ry = y + 90 + k * step;
+      text(r.a, x + 11, ry, size, 700, '#1d2b16'); text(r.b, x + box - 56, ry, size - 1, 600, '#6b7a5f', 'right'); text(r.c.replace('.00', ''), x + box - 11, ry, size, 700, '#1d2b16', 'right');
     });
-    y += ch + 18;
-  }
-  if (d.items.length) {
-    const ch = 56 + d.items.length * 34 + 6;
-    g.fillStyle = '#ffffff'; rr(pad, y, W - pad * 2, ch, 18); g.fill();
-    g.strokeStyle = '#dfe8d0'; rr(pad, y, W - pad * 2, ch, 18); g.stroke();
-    text('Other items', pad + 20, y + 28, 20, 800, '#355e1d');
-    text(d.itemsAmount, W - pad - 20, y + 20, 20, 800, '#1d2b16', 'right');
-    text('not in milk totals', W - pad - 20, y + 42, 14, 600, '#6b7a5f', 'right');
-    d.items.forEach((t, i) => {
-      const ty = y + 66 + i * 34;
-      text(t.name, pad + 20, ty, 16, 700, '#1d2b16'); text(`× ${t.qty}`, W - pad - 150, ty, 15, 600, '#6b7a5f', 'right'); text(t.amount, W - pad - 20, ty, 16, 700, '#1d2b16', 'right');
-    });
-    y += ch + 18;
-  }
+  });
+  let y = headH + pad + tileRows * (box + gap);
+  card(pad, y, W - pad * 2, calcH);
   const rows: [string, string, string][] = [['Total litres', d.litres, '#1d2b16'], ['Total amount', d.totalAmount, '#1d2b16'], [d.commissionLabel, `− ${d.commission}`, '#b83a32']];
-  g.fillStyle = '#ffffff'; rr(pad, y, W - pad * 2, 3 * 46 + 8, 18); g.fill();
-  g.strokeStyle = '#dfe8d0'; rr(pad, y, W - pad * 2, 3 * 46 + 8, 18); g.stroke();
-  rows.forEach(([a, b, c], i) => { text(a, pad + 20, y + 31 + i * 46, 16, 600, c); text(b, W - pad - 20, y + 31 + i * 46, 18, 800, c, 'right'); });
-  y += 3 * 46 + 8 + 14;
+  rows.forEach(([a, b, c], i) => { text(a, pad + 16, y + 24 + i * 34, 14, 600, c); text(b, W - pad - 16, y + 24 + i * 34, 16, 800, c, 'right'); });
+  y += calcH + gap;
   const ng = g.createLinearGradient(pad, y, W - pad, y); ng.addColorStop(0, '#355e1d'); ng.addColorStop(1, '#6fa532');
-  g.fillStyle = ng; rr(pad, y, W - pad * 2, 60, 18); g.fill();
-  text('Amount after commission', pad + 20, y + 30, 17, 700, '#ffffff'); text(d.net, W - pad - 20, y + 30, 24, 800, '#ffffff', 'right');
+  g.fillStyle = ng; rr(pad, y, W - pad * 2, netH, 14); g.fill();
+  text('Amount after commission', pad + 16, y + 25, 15, 700, '#ffffff'); text(d.net, W - pad - 16, y + 25, 21, 800, '#ffffff', 'right');
   return await new Promise<Blob>((ok, no) => canvas.toBlob(b => b ? ok(b) : no(new Error('Could not make the image.')), 'image/png'));
 }
 
