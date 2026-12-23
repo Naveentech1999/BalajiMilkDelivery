@@ -114,3 +114,28 @@ export async function registerDocx(customers: Customer[], registers: MonthlyRegi
   }] });
   save(await Packer.toBlob(document_), `Balaji-Milk-Delivery-Register-${month}.docx`);
 }
+
+export async function customerListDocx(customers: Customer[]) {
+  checkDownloads();
+  const { Document, Packer, Paragraph, Table, TableRow, TableCell, TextRun, AlignmentType, WidthType, PageOrientation } = await import('docx');
+  const widths = [650, 2700, 2000, 4000, 4000];
+  const header = ['S.No', 'Customer name', 'Apartment - Flat', 'Home name / Address / Location', 'Milk type / Quantity'];
+  const rows = customers.map((c, n) => [String(n + 1), c.name + (c.active === false ? ' (Paused)' : ''),
+    [c.apartment, c.floor].map(x => (x || '').trim()).filter(Boolean).join('-'), (c.address || '').trim(),
+    getProducts(c).map(p => `${p.brand} ${p.milkType} - ${p.dailyQuantity} ${unitLabel(p.unit, p.dailyQuantity)}`).join('; ')]);
+  const row = (cells: string[], head = false) => new TableRow({
+    tableHeader: head, cantSplit: true,
+    children: cells.map((t, i) => new TableCell({
+      width: { size: widths[i], type: WidthType.DXA }, shading: head ? { fill: '355E1D' } : undefined,
+      margins: { top: 60, bottom: 60, left: 80, right: 80 },
+      children: [new Paragraph({ alignment: i === 0 ? AlignmentType.CENTER : AlignmentType.LEFT, children: [new TextRun({ text: t, bold: head, color: head ? 'FFFFFF' : '1D2B16', size: 20 })] })],
+    })),
+  });
+  const title = (t: string, size: number) => new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 140 }, children: [new TextRun({ text: t, bold: true, size, color: '355E1D' })] });
+  const document_ = new Document({ sections: [{
+    properties: { page: { size: { width: 11906, height: 16838, orientation: PageOrientation.LANDSCAPE }, margin: { top: 500, right: 550, bottom: 500, left: 550 } } },
+    children: [title(SHOP, 30), title(`Customer List - ${customers.length} customers`, 23),
+      new Table({ width: { size: widths.reduce((a, b) => a + b), type: WidthType.DXA }, columnWidths: widths, rows: [row(header, true), ...rows.map(r => row(r))] })],
+  }] });
+  save(await Packer.toBlob(document_), 'Balaji-Milk-Delivery-Customer-List.docx');
+}

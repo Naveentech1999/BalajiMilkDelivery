@@ -3,7 +3,7 @@ import { Download, Monitor, Moon, Sun } from 'lucide-react';
 import { getTheme, setTheme, type Theme } from '../lib/theme';
 import { Empty, Field } from '../components/ui';
 import type { DeliveryMode } from '../lib/billing';
-import { customersCsv } from '../lib/exports';
+import { customerListDocx, customersCsv } from '../lib/exports';
 import { dateKey, money, monthKey } from '../lib/format';
 import { store } from '../lib/store';
 import type { Customer, Payment } from '../lib/types';
@@ -60,6 +60,8 @@ export function Ledger({ customers, payments }: PageProps) {
 export function Reports({ customers, payments, actions }: PageProps) {
   return <>
     <h1>Reports</h1>
+    <button className="btn wide gradient" onClick={() => { customerListDocx(customers).catch(e => actions.notify((e as Error).message)); }}><Download size={17} /> Customer list (Word)</button>
+    <p className="hint">Name, apartment and flat, home name and location, milk type and quantity.</p>
     <button className="btn wide" onClick={() => { try { customersCsv(customers); } catch (e) { actions.notify((e as Error).message); } }}><Download size={17} /> Download customer CSV</button>
     <p className="hint">The monthly Word register is in the menu (top right).</p>
     <h2>All payments</h2>
