@@ -211,3 +211,6 @@ main>*{animation:rise .35s ease both}
 .taken-grid input:focus{border-color:#8cbc3c;background:var(--card)}
 
 .taken-type{border-top:1px solid var(--tint)}.taken-type>b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 13px 0;font-size:14px;color:var(--deep)}.taken-type>b small{font-size:11px;font-weight:700;color:var(--muted)}.taken-type .taken-grid{padding-top:8px}
+
+/* splash keeps its light look in dark mode so the bike video stays visible */
+.splash{--tint:#f1f7d8;--gtext:#355e1d;--green:#355e1d;--deep:#1d2b16;--muted:#6b7862;--lime:#b4df58;background:#f1f7d8;color:#1d2b16}
