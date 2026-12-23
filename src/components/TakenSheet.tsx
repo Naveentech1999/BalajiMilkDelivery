@@ -12,29 +12,47 @@ const num = (s: string) => { const n = Number(s); return Number.isFinite(n) && n
 const litresText = (n: number) => `${Number(n.toFixed(2))} L`;
 const key = (date: string) => `taken-${date}`;
 
-/** A usual price per packet for a brand, taken from the customers who buy it. */
-function usualRate(brand: string, customers: Customer[]) {
-  for (const c of customers) for (const p of getProducts(c)) if (p.brand === brand && p.unitPrice > 0) return String(Number((p.unit === 'packet' ? p.unitPrice : p.unitPrice * packetLitres(brand)).toFixed(2)));
-  return '';
+const titleCase = (t: string) => { const s = (t || '').trim() || 'Milk'; return s.length <= 3 ? s.toUpperCase() : s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); };
+
+/** Every milk type a brand has, with a usual price per litre taken from the customers who buy it. */
+function lines(customers: Customer[]) {
+  const out: { id: string; brand: string; type: string; rate: string }[] = [];
+  for (const brand of SALE_BRANDS) {
+    const seen = new Map<string, string>();
+    for (const c of customers) for (const p of getProducts(c)) {
+      if (p.brand !== brand) continue;
+      const t = titleCase(p.milkType), perLitre = p.unit === 'packet' ? p.unitPrice / packetLitres(brand) : p.unitPrice;
+      if (!seen.has(t) || (!seen.get(t) && perLitre > 0)) seen.set(t, perLitre > 0 ? String(Number(perLitre.toFixed(2))) : '');
+    }
+    if (!seen.size) seen.set('Milk', '');
+    for (const [type, rate] of seen) out.push({ id: `${brand}|${type}`, brand, type, rate });
+  }
+  return out;
 }
 
 export default function TakenSheet({ date, customers, onClose, notify }: { date: string; customers: Customer[]; onClose: () => void; notify: (m: string) => void }) {
-  const blank = useMemo(() => Object.fromEntries(SALE_BRANDS.map(b => [b, { taken: '', extra: '', returned: '', rate: usualRate(b, customers) }])) as Record<string, Entry>, [customers]);
+  const all = useMemo(() => lines(customers), [customers]);
+  const blank = useMemo(() => Object.fromEntries(all.map(l => [l.id, { taken: '', extra: '', returned: '', rate: l.rate }])) as Record<string, Entry>, [all]);
   const [data, setData] = useState<Record<string, Entry>>(blank);
   useEffect(() => {
     try { const saved = JSON.parse(localStorage.getItem(key(date)) || 'null'); setData(saved ? { ...blank, ...saved } : blank); } catch { setData(blank); }
   }, [date, blank]);
-  const set = (brand: string, field: keyof Entry, value: string) => setData(d => {
-    const next = { ...d, [brand]: { ...d[brand], [field]: value.replace(/[^\d.]/g, '') } };
+  const set = (id: string, field: keyof Entry, value: string) => setData(d => {
+    const next = { ...d, [id]: { ...(d[id] || blank[id]), [field]: value.replace(/[^\d.]/g, '') } };
     try { localStorage.setItem(key(date), JSON.stringify(next)); } catch { /* ignore */ }
     return next;
   });
 
-  const rows = SALE_BRANDS.map(name => {
-    const e = data[name] || blank[name], taken = num(e.taken), extra = num(e.extra), returned = num(e.returned), net = Math.max(0, taken + extra - returned);
-    return { name, e, taken, extra, returned, net, litres: net * packetLitres(name), amount: net * num(e.rate), used: taken + extra + returned > 0 };
+  const rows = all.map(l => {
+    const e = data[l.id] || blank[l.id], taken = num(e.taken), extra = num(e.extra), returned = num(e.returned), net = Math.max(0, taken + extra - returned), litres = net * packetLitres(l.brand);
+    return { ...l, e, taken, extra, returned, net, litres, amount: litres * num(e.rate), used: taken + extra + returned > 0 };
   });
-  const used = rows.filter(r => r.used);
+  const brands = SALE_BRANDS.map(name => {
+    const types = rows.filter(r => r.brand === name);
+    const net = types.reduce((a, r) => a + r.net, 0), litres = types.reduce((a, r) => a + r.litres, 0), amount = types.reduce((a, r) => a + r.amount, 0);
+    return { name, types, net, litres, amount, used: types.some(r => r.used) };
+  });
+  const used = brands.filter(b => b.used);
   const litres = used.reduce((a, r) => a + r.litres, 0), amount = used.reduce((a, r) => a + r.amount, 0), commission = litres * COMMISSION_PER_LITRE;
   const dateLong = new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -43,7 +61,8 @@ export default function TakenSheet({ date, customers, onClose, notify }: { date:
       if (!used.length) throw new Error('Enter some milk first.');
       const blob = await takenPng({
         dateLabel: dateLong,
-        brands: used.map(r => ({ name: r.name, taken: String(r.taken), extra: String(r.extra), returned: String(r.returned), net: String(r.net), litres: litresText(r.litres), amount: money(r.amount) })),
+        brands: used.map(b => ({ name: b.name, net: String(b.net), litres: litresText(b.litres), amount: money(b.amount),
+          types: b.types.filter(r => r.used).map(r => ({ type: r.type, taken: String(r.taken), extra: String(r.extra), returned: String(r.returned), net: String(r.net), litres: litresText(r.litres), rate: String(num(r.e.rate)), amount: money(r.amount) })) })),
         totals: { litres: litresText(litres), amount: money(amount), commissionLabel: `Commission (${litresText(litres)} × ₹${COMMISSION_PER_LITRE})`, commission: money(commission), net: money(amount - commission) },
       });
       if (share && await shareTakenPng(blob, date)) return;
@@ -52,13 +71,16 @@ export default function TakenSheet({ date, customers, onClose, notify }: { date:
   }
 
   return <Sheet title="Milk taken & returned" onClose={onClose}>
-    <p className="hint">{dateLong}. Enter packets for each brand. Saved on this phone.</p>
-    {rows.map(r => <section className="sale-card" key={r.name} aria-label={r.name}>
-      <header><BrandImage brand={r.name} /><h3>{r.name}</h3><div><strong>{money(r.amount)}</strong><small>{r.net} packets · {litresText(r.litres)}</small></div></header>
-      <div className="taken-grid">
-        {([['taken', 'Taken'], ['extra', 'Extra'], ['returned', 'Return'], ['rate', 'Rate ₹']] as const).map(([f, label]) =>
-          <label key={f}><span>{label}</span><input inputMode="decimal" aria-label={`${r.name} ${label}`} value={r.e[f]} placeholder="0" onChange={e => set(r.name, f, e.target.value)} /></label>)}
-      </div>
+    <p className="hint">{dateLong}. Enter packets for each milk type. Rate is per litre and can be edited. Saved on this phone.</p>
+    {brands.map(b => <section className="sale-card" key={b.name} aria-label={b.name}>
+      <header><BrandImage brand={b.name} /><h3>{b.name}</h3><div><strong>{money(b.amount)}</strong><small>{b.net} packets · {litresText(b.litres)}</small></div></header>
+      {b.types.map(r => <div className="taken-type" key={r.id}>
+        <b>{r.type}<small>{r.net} pkt · {litresText(r.litres)} · {money(r.amount)}</small></b>
+        <div className="taken-grid">
+          {([['taken', 'Taken'], ['extra', 'Extra'], ['returned', 'Return'], ['rate', 'Rate ₹/L']] as const).map(([f, label]) =>
+            <label key={f}><span>{label}</span><input inputMode="decimal" aria-label={`${b.name} ${r.type} ${label}`} value={r.e[f]} placeholder="0" onChange={e => set(r.id, f, e.target.value)} /></label>)}
+        </div>
+      </div>)}
     </section>)}
     <dl className="sale-totals">
       <dt>Total litres</dt><dd>{litresText(litres)}</dd>

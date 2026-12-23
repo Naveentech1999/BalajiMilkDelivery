@@ -205,7 +205,7 @@ export async function shareSalesPng(blob: Blob, day: string) {
 
 export interface TakenImageData {
   dateLabel: string;
-  brands: { name: string; taken: string; extra: string; returned: string; net: string; litres: string; amount: string }[];
+  brands: { name: string; net: string; litres: string; amount: string; types: { type: string; taken: string; extra: string; returned: string; net: string; litres: string; rate: string; amount: string }[] }[];
   totals: { litres: string; amount: string; commissionLabel: string; commission: string; net: string };
 }
 
@@ -213,8 +213,12 @@ export interface TakenImageData {
 export async function takenPng(d: TakenImageData): Promise<Blob> {
   const W = 520, S = 3, pad = 16, gap = 10, cols = 3, box = (W - pad * 2 - gap * (cols - 1)) / cols, font = '"Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   try { await document.fonts?.load('800 20px "Plus Jakarta Sans"'); } catch { /* fall back to system font */ }
-  const tileRows = Math.ceil(d.brands.length / cols), headH = 78, calcH = 3 * 34 + 14, netH = 50;
-  const h = headH + pad + tileRows * (box + gap) + calcH + gap + netH + pad;
+  const headH = 78, calcH = 3 * 34 + 14, netH = 50, topH = 74, typeH = 44;
+  const boxH = (b: TakenImageData['brands'][number]) => topH + b.types.length * typeH + 8;
+  const rowsOf: TakenImageData['brands'][] = []; d.brands.forEach((b, i) => { if (i % cols === 0) rowsOf.push([]); rowsOf[rowsOf.length - 1].push(b); });
+  const rowH = rowsOf.map(r => Math.max(...r.map(boxH)));
+  const tilesH = rowH.reduce((a, x) => a + x + gap, 0);
+  const h = headH + pad + tilesH + calcH + gap + netH + pad;
   const canvas = document.createElement('canvas');
   canvas.width = W * S; canvas.height = h * S;
   const g = canvas.getContext('2d');
@@ -231,18 +235,26 @@ export async function takenPng(d: TakenImageData): Promise<Blob> {
   text('Balaji Milk Delivery', pad, 28, 21, 800, '#ffffff');
   text(d.dateLabel, pad, 54, 13, 600, '#e4efcf');
   text(d.totals.litres, W - pad, 41, 22, 800, '#ffffff', 'right');
-  d.brands.forEach((b, i) => {
-    const x = pad + (i % cols) * (box + gap), y = headH + pad + Math.floor(i / cols) * (box + gap);
-    card(x, y, box, box);
-    text(b.name, x + 11, y + 18, 14, 800, '#355e1d');
-    text(b.amount.replace('.00', ''), x + 11, y + 42, 19, 800, '#1d2b16');
-    text(`${b.net} pkt · ${b.litres}`, x + 11, y + 62, 11, 600, '#6b7a5f');
-    g.strokeStyle = '#eef2e6'; g.beginPath(); g.moveTo(x + 11, y + 75); g.lineTo(x + box - 11, y + 75); g.stroke();
-    ([['Taken', b.taken, '#1d2b16'], ['Extra', `+ ${b.extra}`, '#1d2b16'], ['Return', `− ${b.returned}`, '#b83a32']] as const).forEach(([a, v, c], k) => {
-      text(a, x + 11, y + 92 + k * 21, 11, 700, c); text(v, x + box - 11, y + 92 + k * 21, 11, 700, c, 'right');
+  let top = headH + pad;
+  rowsOf.forEach((r, ri) => {
+    r.forEach((b, i) => {
+      const x = pad + i * (box + gap), y = top;
+      card(x, y, box, rowH[ri]);
+      text(b.name, x + 11, y + 18, 14, 800, '#355e1d');
+      text(b.amount.replace('.00', ''), x + 11, y + 42, 19, 800, '#1d2b16');
+      text(`${b.net} pkt · ${b.litres}`, x + 11, y + 62, 11, 600, '#6b7a5f');
+      b.types.forEach((t, k) => {
+        const ty = y + topH + k * typeH;
+        g.strokeStyle = '#eef2e6'; g.beginPath(); g.moveTo(x + 11, ty - 4); g.lineTo(x + box - 11, ty - 4); g.stroke();
+        text(t.type, x + 11, ty + 8, 11, 800, '#355e1d'); text(t.amount.replace('.00', ''), x + box - 11, ty + 8, 11, 800, '#1d2b16', 'right');
+        text(`${t.taken} +${t.extra} `, x + 11, ty + 24, 10, 600, '#4a5a3f');
+        text(`−${t.returned}`, x + box - 11, ty + 24, 10, 700, '#b83a32', 'right');
+        text(`${t.litres} × ₹${t.rate}`, x + 11, ty + 37, 9, 600, '#6b7a5f');
+      });
     });
+    top += rowH[ri] + gap;
   });
-  let y = headH + pad + tileRows * (box + gap);
+  let y = top;
   card(pad, y, W - pad * 2, calcH);
   const rows: [string, string, string][] = [['Total litres', d.totals.litres, '#1d2b16'], ['Total amount', d.totals.amount, '#1d2b16'], [d.totals.commissionLabel, `− ${d.totals.commission}`, '#b83a32']];
   rows.forEach(([a, b, c], i) => { text(a, pad + 16, y + 24 + i * 34, 14, 600, c); text(b, W - pad - 16, y + 24 + i * 34, 16, 800, c, 'right'); });
