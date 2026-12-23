@@ -1,4 +1,4 @@
-import { Lights } from './Festive';
+import { Lights, greeting } from './Festive';
 import { isDark, setTheme } from '../lib/theme';
 import { useEffect, useState, type ReactNode } from 'react';
 import { BarChart3, Bell, BookOpen, CalendarCheck, FileText, Home, LogOut, Moon, Sun, ReceiptIndianRupee, Settings, Users, Wallet } from 'lucide-react';
@@ -32,7 +32,7 @@ export default function Layout({ page, setPage, email, demo, sync, onExport, onL
     <header className="topbar">
       <Lights />
       <button className="profile" aria-label="Menu and account" onClick={() => setMore(true)}>{email.includes('@') ? email[0].toUpperCase() : 'NB'}</button>
-      <div><small>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</small><strong>Balaji Milk Delivery</strong><span className="sr" role="status">{status}</span></div>
+      <div><small>{greeting() ? `${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · ${greeting()}` : new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</small><strong>Balaji Milk Delivery</strong><span className="sr" role="status">{status}</span></div>
       <button className="bell" aria-label="Switch light or dark mode" onClick={() => setTheme(isDark() ? 'light' : 'dark')}>{dark ? <Sun size={19} /> : <Moon size={19} />}</button>
       <button className="bell" aria-label="Open today's register" onClick={() => go('register')}><Bell size={19} /></button>
     </header>

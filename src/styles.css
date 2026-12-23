@@ -196,3 +196,11 @@ main>*{animation:rise .35s ease both}
 .theme-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .theme-opts button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--deep);font:inherit;font-weight:700;cursor:pointer}
 .theme-opts button[aria-pressed=true]{border-color:#8cbc3c;background:var(--soft);color:var(--gtext)}
+
+.confetti{position:absolute;top:-16px;border-radius:2px;opacity:.9;animation:confall linear infinite}
+@keyframes confall{0%{transform:translate3d(0,-10px,0) rotate(0)}100%{transform:translate3d(var(--drift),108vh,0) rotate(720deg)}}
+.burst{position:absolute;width:0;height:0;animation:burstOn 5s ease-out infinite}
+.burst b{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;transform:rotate(var(--a)) translateX(0);animation:spark 5s ease-out infinite;animation-delay:inherit}
+@keyframes burstOn{0%,100%{opacity:0}4%{opacity:1}60%{opacity:1}90%{opacity:0}}
+@keyframes spark{0%{transform:rotate(var(--a)) translateX(0) scale(1)}60%{transform:rotate(var(--a)) translateX(62px) scale(1)}100%{transform:rotate(var(--a)) translateX(78px) translateY(18px) scale(.2)}}
+@media (prefers-reduced-motion:reduce){.confetti,.burst,.burst b{animation:none}.burst{display:none}}
