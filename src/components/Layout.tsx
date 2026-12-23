@@ -1,6 +1,7 @@
 import { Lights } from './Festive';
-import { useState, type ReactNode } from 'react';
-import { BarChart3, Bell, BookOpen, CalendarCheck, FileText, Home, LogOut, ReceiptIndianRupee, Settings, Users, Wallet } from 'lucide-react';
+import { isDark, setTheme } from '../lib/theme';
+import { useEffect, useState, type ReactNode } from 'react';
+import { BarChart3, Bell, BookOpen, CalendarCheck, FileText, Home, LogOut, Moon, Sun, ReceiptIndianRupee, Settings, Users, Wallet } from 'lucide-react';
 import { Sheet } from './ui';
 import Wordmark from './Wordmark';
 
@@ -16,6 +17,8 @@ export default function Layout({ page, setPage, email, demo, sync, onExport, onL
   page: Page; setPage: (p: Page) => void; email: string; demo: boolean; sync: 'synced' | 'saving' | 'error'; onExport: () => void; onLogout: () => void; children: ReactNode;
 }) {
   const [more, setMore] = useState(false);
+  const [dark, setDark] = useState(isDark());
+  useEffect(() => { const f = () => setDark(isDark()); window.addEventListener('themechange', f); return () => window.removeEventListener('themechange', f); }, []);
   const go = (p: Page) => { setPage(p); setMore(false); };
   const link = (p: Page) => { const [label, Icon] = PAGES[p]; return <button key={p} className={page === p ? 'active' : ''} aria-current={page === p ? 'page' : undefined} onClick={() => go(p)}><Icon size={21} /><span>{label}</span></button>; };
   const status = sync === 'saving' ? 'Syncing…' : sync === 'error' ? 'Sync failed' : demo ? 'Demo · sample data' : 'Saved to cloud';
@@ -30,6 +33,7 @@ export default function Layout({ page, setPage, email, demo, sync, onExport, onL
       <Lights />
       <button className="profile" aria-label="Menu and account" onClick={() => setMore(true)}>{email.includes('@') ? email[0].toUpperCase() : 'NB'}</button>
       <div><small>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</small><strong>Balaji Milk Delivery</strong><span className="sr" role="status">{status}</span></div>
+      <button className="bell" aria-label="Switch light or dark mode" onClick={() => setTheme(isDark() ? 'light' : 'dark')}>{dark ? <Sun size={19} /> : <Moon size={19} />}</button>
       <button className="bell" aria-label="Open today's register" onClick={() => go('register')}><Bell size={19} /></button>
     </header>
     <main key={page}>{children}</main>

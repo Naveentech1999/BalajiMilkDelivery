@@ -14,18 +14,35 @@ export default function Festive() {
   return <div className="festive" aria-hidden="true">
     {flakes.map((f, i) => <i key={i} className="flake" style={{ left: `${f.left}%`, width: f.size, height: f.size, animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s`, ['--drift' as string]: `${f.drift}px` }} />)}
     <div className="santa">
-      <svg viewBox="0 0 220 90" width="150" height="62">
-        <g fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="1.5"><path d="M4 40h26M0 52h18" /></g>
-        <g transform="translate(36 0)">
-          <path d="M66 24c8 0 18 2 22 10h34l-6 22H70c-8 0-12-6-12-14 0-10 4-18 8-18z" fill="#c8362c" />
-          <path d="M58 62c8 6 60 6 70 0" stroke="#e8b923" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <circle cx="86" cy="22" r="9" fill="#f7d9b8" /><path d="M77 20c2-12 18-12 20-2l-6 4z" fill="#d6372c" /><circle cx="95" cy="12" r="3" fill="#fff" />
-          <path d="M78 26c2 8 12 8 16 0z" fill="#fff" />
-          <rect x="76" y="30" width="22" height="18" rx="6" fill="#d6372c" />
-          <g fill="#7a4a2b"><ellipse cx="148" cy="46" rx="12" ry="7" /><circle cx="158" cy="38" r="5" /><path d="M158 33l-4-9m6 9l3-9" stroke="#7a4a2b" strokeWidth="2" fill="none" /></g>
-          <circle cx="162" cy="39" r="2" fill="#e8561f" />
-          <path d="M122 46h22" stroke="#e8b923" strokeWidth="1.5" />
+      <svg viewBox="0 0 270 100" width="230" height="85">
+        <g strokeLinejoin="round" strokeLinecap="round">
+          <path d="M10 46h22M2 58h20M14 70h14" stroke="#fff" strokeWidth="3" strokeOpacity=".8" fill="none" />
+          <path d="M26 82h76q12 0 12-12" stroke="#f2b632" strokeWidth="5" fill="none" />
+          <path d="M44 66v16M84 66v16" stroke="#f2b632" strokeWidth="4" />
+          <path d="M30 52h74q6 0 5 7-3 17-20 17H48q-16 0-18-24z" fill="#d62d20" stroke="#5a130d" strokeWidth="2.5" />
+          <path d="M104 52q12-3 14-16" stroke="#f2b632" strokeWidth="4" fill="none" />
+          <path d="M34 50q-6-26 18-28 22 2 14 28z" fill="#8a5a2b" stroke="#4a2c12" strokeWidth="2.5" />
+          <path d="M44 36l8 6 8-6" stroke="#f2b632" strokeWidth="3" fill="none" />
+          <rect x="22" y="40" width="14" height="12" rx="2" fill="#2f8fe0" stroke="#17497a" strokeWidth="2" />
+          <rect x="68" y="30" width="26" height="24" rx="8" fill="#d62d20" stroke="#5a130d" strokeWidth="2.5" />
+          <rect x="68" y="42" width="26" height="5" fill="#2b2b2b" />
+          <circle cx="82" cy="20" r="10" fill="#f6cfae" stroke="#7a4a2b" strokeWidth="2" />
+          <path d="M72 24q10 16 20 0z" fill="#fff" stroke="#c9c9c9" strokeWidth="1.5" />
+          <path d="M71 18q-1-16 14-14 10 2 8 12z" fill="#d62d20" stroke="#5a130d" strokeWidth="2.5" />
+          <rect x="70" y="14" width="24" height="5" rx="2.5" fill="#fff" stroke="#c9c9c9" strokeWidth="1.2" />
+          <circle cx="94" cy="5" r="4.5" fill="#fff" stroke="#c9c9c9" strokeWidth="1.2" />
+          <circle cx="79" cy="21" r="1.4" fill="#222" /><circle cx="86" cy="21" r="1.4" fill="#222" />
+          <path d="M92 38q22-6 52 4M92 40q30 4 86 6" stroke="#f2b632" strokeWidth="2" fill="none" />
         </g>
+        {[142, 200].map((x, i) => <g key={x} strokeLinejoin="round" strokeLinecap="round">
+          <path d={`M${x + 8} 56l-8 16M${x + 16} 58l-4 18M${x + 32} 58l6 16M${x + 40} 56l12 12`} stroke="#4a2c12" strokeWidth="4" fill="none" />
+          <ellipse cx={x + 26} cy="50" rx="24" ry="11" fill="#9a6532" stroke="#4a2c12" strokeWidth="2.5" />
+          <path d={`M${x + 44} 46l10-12`} stroke="#9a6532" strokeWidth="9" fill="none" />
+          <circle cx={x + 58} cy="30" r="8" fill="#9a6532" stroke="#4a2c12" strokeWidth="2.5" />
+          <path d={`M${x + 55} 24l-4-14m3 8l-8-2m17 4l4-14m-7 9l8-3`} stroke="#e6c27a" strokeWidth="2.5" fill="none" />
+          <circle cx={x + 62} cy="30" r="1.6" fill="#222" />
+          {i === 1 && <circle cx={x + 67} cy="32" r="3.8" fill="#ff2b2b" stroke="#a00" strokeWidth="1"><animate attributeName="opacity" values="1;.45;1" dur="1.2s" repeatCount="indefinite" /></circle>}
+        </g>)}
       </svg>
     </div>
   </div>;

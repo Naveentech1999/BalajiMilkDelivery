@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Download } from 'lucide-react';
+import { Download, Monitor, Moon, Sun } from 'lucide-react';
+import { getTheme, setTheme, type Theme } from '../lib/theme';
 import { Empty, Field } from '../components/ui';
 import type { DeliveryMode } from '../lib/billing';
 import { customersCsv } from '../lib/exports';
@@ -74,5 +75,20 @@ export function Settings({ mode, setMode }: { mode: DeliveryMode; setMode: (m: D
         <option value="monthly">Per subscribed unit per month</option><option value="daily">Per delivered unit per day</option></select></Field>
       <p className="hint">New customers start at ₹30 per unit. Change the rate on each customer. This setting is remembered on this device.</p>
     </div>
+    <div className="card pad"><Appearance /></div>
+  </>;
+}
+
+function Appearance() {
+  const [t, setT] = useState<Theme>(getTheme());
+  const pick = (v: Theme) => { setTheme(v); setT(v); };
+  return <>
+    <strong>Appearance</strong>
+    <div className="theme-opts" role="group" aria-label="Theme">
+      <button type="button" aria-pressed={t === 'system'} onClick={() => pick('system')}><Monitor size={17} /> Auto</button>
+      <button type="button" aria-pressed={t === 'light'} onClick={() => pick('light')}><Sun size={17} /> Light</button>
+      <button type="button" aria-pressed={t === 'dark'} onClick={() => pick('dark')}><Moon size={17} /> Dark</button>
+    </div>
+    <p className="hint">Auto follows your phone or computer setting.</p>
   </>;
 }
