@@ -181,17 +181,28 @@ main>*{animation:rise .35s ease both}
 .recaptcha-note{margin:0;font-size:11px;color:var(--muted);text-align:center}
 .recaptcha-note a{color:inherit;text-decoration:underline}
 .festive{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
-.flake{position:absolute;top:-12px;border-radius:50%;background:#fff;opacity:.92;border:1px solid #b9d6ee;box-shadow:0 0 5px #8fc0e8aa;animation:fall linear infinite}
+.flake{position:absolute;top:-14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 35%,#d3e8fa 70%,#a9cdee);opacity:.97;border:1px solid #6fa8d8;box-shadow:0 0 6px 1px #5b9fd8aa,0 0 0 1px #ffffffcc;animation:fall linear infinite}
+:root[data-theme=dark] .flake{border-color:#fff;background:#fff;box-shadow:0 0 6px #fff9}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .flake{border-color:#fff;background:#fff;box-shadow:0 0 6px #fff9}}
 @keyframes fall{0%{transform:translate3d(0,-10px,0)}50%{transform:translate3d(var(--drift),55vh,0)}100%{transform:translate3d(calc(var(--drift)*-1),108vh,0)}}
-.santa{position:absolute;top:58px;left:-190px;animation:fly 24s linear infinite;animation-delay:2s;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 4px 6px rgba(0,0,0,.35))}
-@keyframes fly{0%{transform:translate(0,0)}25%{transform:translate(32vw,-14px)}50%{transform:translate(64vw,10px)}75%{transform:translate(96vw,-10px)}100%{transform:translate(calc(100vw + 220px),4px)}}
+.santa{position:absolute;top:0;left:-290px;animation:fly 26s linear infinite;animation-delay:1s;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 3px 5px rgba(0,0,0,.45))}
+.santa-in{animation:roam 26s ease-in-out infinite;animation-delay:1s}
+@keyframes fly{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 330px))}}
+@keyframes roam{0%{transform:translateY(8vh)}16%{transform:translateY(34vh) rotate(4deg)}34%{transform:translateY(64vh) rotate(-3deg)}52%{transform:translateY(22vh) rotate(4deg)}70%{transform:translateY(54vh) rotate(-3deg)}86%{transform:translateY(80vh) rotate(3deg)}100%{transform:translateY(40vh)}}
+.deer{animation:bob .34s ease-in-out infinite alternate}
+.sleigh{animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(-2.5px)}to{transform:translateY(2.5px)}}
+.leg{animation:stride .68s ease-in-out infinite}
+.shin{animation:knee .68s ease-in-out infinite}
+@keyframes stride{0%,100%{transform:rotate(-38deg)}50%{transform:rotate(38deg)}}
+@keyframes knee{0%{transform:rotate(0)}30%{transform:rotate(0)}65%{transform:rotate(-55deg)}100%{transform:rotate(0)}}
 .lights{position:absolute;left:0;right:0;bottom:-9px;display:flex;justify-content:space-around;pointer-events:none;z-index:2}
 .lights i{width:7px;height:10px;border-radius:50% 50% 55% 55%;animation:twinkle 1.6s ease-in-out infinite;background:#ffd23f;box-shadow:0 0 8px 2px #ffd23fcc}
 .lights i:nth-child(4n+2){background:#ff4d4d;box-shadow:0 0 8px 2px #ff4d4dcc}
 .lights i:nth-child(4n+3){background:#4dd4ff;box-shadow:0 0 8px 2px #4dd4ffcc}
 .lights i:nth-child(4n){background:#8cf05a;box-shadow:0 0 8px 2px #8cf05acc}
 @keyframes twinkle{50%{opacity:.35;transform:scale(.85)}}
-@media (prefers-reduced-motion:reduce){.flake,.santa,.lights i{animation:none}.santa{display:none}}
+@media (prefers-reduced-motion:reduce){.flake,.santa,.santa-in,.deer,.leg,.shin,.sleigh,.lights i{animation:none}.santa{display:none}}
 
 .theme-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .theme-opts button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--deep);font:inherit;font-weight:700;cursor:pointer}
