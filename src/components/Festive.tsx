@@ -21,10 +21,7 @@ export function season(now = new Date()): 'xmas' | 'newyear' | null {
 }
 export const isFestive = (now = new Date()) => season(now) !== null;
 export function greeting(now = new Date()) {
-  const s = season(now);
-  if (s === 'xmas') return 'Merry Christmas';
-  if (s === 'newyear') return `Happy New Year ${now.getMonth() === 0 ? now.getFullYear() : now.getFullYear() + 1}`;
-  return '';
+  return season(now) ? words(now).title : '';
 }
 
 /** The old full-screen overlay was replaced by FestiveBanner on Home. */
