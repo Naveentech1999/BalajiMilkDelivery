@@ -99,7 +99,7 @@ function SantaRun() {
 }
 
 /** Festival card for the top of Home: snow, Santa and reindeer roam inside it only. */
-export function FestiveBanner({ embedded = false }: { embedded?: boolean }) {
+export function FestiveBanner() {
   const on = useEffectsOn();
   const now = new Date(), sea = season(now);
   const flakes = useMemo(() => Array.from({ length: 22 }, (_, i) => ({ left: (i * 41 + 9) % 100, size: 2 + (i * 7) % 4, dur: 5 + (i * 3) % 6, delay: -((i * 7) % 9), drift: ((i * 11) % 30) - 15 })), []);
@@ -107,7 +107,7 @@ export function FestiveBanner({ embedded = false }: { embedded?: boolean }) {
   if (!sea || !on) return null;
   const w = words(now);
   const date = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
-  return <section className={`fbanner ${sea}${embedded ? ' embedded' : ''}`} aria-label={w.title}>
+  return <section className={`fbanner ${sea}`} aria-label={w.title}>
     <div className="fx-layer" aria-hidden="true">
       {sea === 'xmas' ? flakes.map((f, i) => <i key={i} className="bflake" style={{ left: `${f.left}%`, width: f.size, height: f.size, animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s`, ['--drift' as string]: `${f.drift}px` }} />)
         : <>{confetti.map((f, i) => <i key={i} className="bconf" style={{ left: `${f.left}%`, width: f.w, height: f.w * 1.6, background: f.c, animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s`, ['--drift' as string]: `${f.drift}px` }} />)}

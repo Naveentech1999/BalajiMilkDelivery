@@ -231,8 +231,8 @@ main>*{animation:rise .35s ease both}
 .fx-btn:not(.on){opacity:.55}.fx-btn:not(.on) svg{opacity:.6}
 
 /* Festival card on Home (snow and Santa stay inside it) */
-.fbanner{position:relative;overflow:hidden;border-radius:22px;padding:20px 18px 18px;color:#fff;background:linear-gradient(120deg,#0e2556 0%,#15426e 58%,#2a6a7c 100%);box-shadow:0 8px 20px rgba(15,37,87,.28);margin-bottom:14px;min-height:150px}
-.fbanner.newyear{background:linear-gradient(120deg,#1a1147 0%,#3a1c71 55%,#a1317a 100%)}
+.fbanner{position:relative;overflow:hidden;border-radius:22px;padding:20px 18px 18px;color:#fff;background:linear-gradient(120deg,#244a12 0%,#3b6c20 55%,#6b9a2c 100%);box-shadow:0 8px 20px rgba(36,74,18,.3);margin-bottom:14px;min-height:150px}
+.fbanner.newyear{background:linear-gradient(120deg,#244a12 0%,#3b6c20 55%,#6b9a2c 100%)}
 .fbanner .ftext{position:relative;z-index:2;max-width:68%}
 .fbanner h2{margin:0;font:800 28px/1.1 Georgia,'Times New Roman',serif;color:#ffd98a;text-wrap:balance}
 .fbanner p{margin:8px 0 12px;font-size:14px;color:#fff}
@@ -247,22 +247,9 @@ main>*{animation:rise .35s ease both}
 .bsanta{position:absolute;left:0;bottom:0;animation:bfly 15s linear infinite;animation-delay:1s;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
 .bsanta-in{animation:broam 15s ease-in-out infinite;animation-delay:1s}
 @keyframes bfly{from{left:-190px}to{left:100%}}
-@keyframes broam{0%,100%{transform:translateY(-120px)}25%{transform:translateY(-150px) rotate(-4deg)}50%{transform:translateY(-132px) rotate(3deg)}75%{transform:translateY(-160px) rotate(-3deg)}}
+@keyframes broam{0%,100%{transform:translateY(-6px)}25%{transform:translateY(-70px) rotate(-4deg)}50%{transform:translateY(-20px) rotate(3deg)}75%{transform:translateY(-84px) rotate(-3deg)}}
 @media (max-width:420px){.fbanner h2{font-size:24px}.fbanner .ftext{max-width:64%}}
 @media (prefers-reduced-motion:reduce){.bflake,.bconf,.bsanta,.bsanta-in,.burst *{animation:none}.bsanta{display:none}}
 :root[data-theme=dark] .topbar{background:linear-gradient(135deg,#1b2736,#24465a)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .topbar{background:linear-gradient(135deg,#1b2736,#24465a)}}
 
-
-/* Festival header: the whole top bar becomes the Christmas Eve card (phones); on wide screens it sits at the top of Home */
-.home-fest{display:none}
-@media(min-width:900px){.home-fest{display:block}}
-.topbar.fest{flex-wrap:wrap;position:relative;background:linear-gradient(120deg,#0e2556 0%,#15426e 58%,#2a6a7c 100%)!important;padding-bottom:20px}
-.topbar.fest>div small{display:none}
-.fbanner.embedded{flex:0 0 100%;order:5;background:none;box-shadow:none;border-radius:0;margin:2px 0 0;padding:6px 0 0;min-height:128px;overflow:visible}
-.fbanner.embedded .fx-layer{inset:-70px -16px -20px}
-.fbanner.embedded .ftree{right:0;bottom:-4px}
-.fbanner.embedded .fyear{right:2px}
-
-.fbanner:not(.embedded) .bsanta-in{animation-name:broam2}
-@keyframes broam2{0%,100%{transform:translateY(-6px)}25%{transform:translateY(-60px) rotate(-4deg)}50%{transform:translateY(-20px) rotate(3deg)}75%{transform:translateY(-70px) rotate(-3deg)}}
