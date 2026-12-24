@@ -1,6 +1,6 @@
 :root{--blue:#0d6efd;--banner:linear-gradient(120deg,#cfe78f,#f1f7d8 55%,#dcee9f);--card:#fff;--field:#eef2e6;--tint:#f1f7d8;--gtext:#355e1d;--toastbg:#1d2b16;--green:#355e1d;--deep:#1d2b16;--lime:#b4df58;--soft:#e4efcf;--bg:#f1f4ea;--line:#e2e8d8;--muted:#6b7862;--red:#b83a32;--head:'Plus Jakarta Sans',system-ui,sans-serif;--grad:linear-gradient(115deg,#354a18 0%,#5c8526 55%,#9ccc45 100%)}
-:root[data-theme=dark]{--bg:#0f160d;--card:#1a2517;--field:#233020;--tint:#223020;--line:#2c3b27;--muted:#9cb08f;--deep:#e6efdc;--soft:#27391f;--gtext:#a9da6b;--blue:#7db2ff;--toastbg:#2d3f27;--green:#4a8226;--red:#ef7b72;color-scheme:dark}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f160d;--card:#1a2517;--field:#233020;--tint:#223020;--line:#2c3b27;--muted:#9cb08f;--deep:#e6efdc;--soft:#27391f;--gtext:#a9da6b;--blue:#7db2ff;--toastbg:#2d3f27;--green:#4a8226;--red:#ef7b72;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1116;--card:#171b22;--field:#1e232c;--tint:#202631;--line:#2a313d;--muted:#9aa4b4;--deep:#e9edf3;--soft:#1e2c3f;--gtext:#9bd46a;--blue:#7db2ff;--toastbg:#2a3342;--green:#3f7a24;--red:#ef7b72;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1116;--card:#171b22;--field:#1e232c;--tint:#202631;--line:#2a313d;--muted:#9aa4b4;--deep:#e9edf3;--soft:#1e2c3f;--gtext:#9bd46a;--blue:#7db2ff;--toastbg:#2a3342;--green:#3f7a24;--red:#ef7b72;color-scheme:dark}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--deep);font:14px/1.45 'Plus Jakarta Sans',system-ui,sans-serif}
 h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:-.01em}h1{font-size:25px}h2{font-size:17px;margin-top:8px}h3{font-size:15px}p{margin:0}
@@ -226,8 +226,8 @@ main>*{animation:rise .35s ease both}
 /* splash keeps its light look in dark mode so the bike video stays visible */
 .splash{--tint:#f1f7d8;--gtext:#355e1d;--green:#355e1d;--deep:#1d2b16;--muted:#6b7862;--lime:#b4df58;background:#f1f7d8;color:#1d2b16}
 
-:root[data-theme=dark]{--sk1:#1f2a1a;--sk2:#2d3b26}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sk1:#1f2a1a;--sk2:#2d3b26}}
+:root[data-theme=dark]{--sk1:#1b2029;--sk2:#2a313d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sk1:#1b2029;--sk2:#2a313d}}
 .fx-btn:not(.on){opacity:.55}.fx-btn:not(.on) svg{opacity:.6}
 
 /* Festival card on Home (snow and Santa stay inside it) */
@@ -255,3 +255,5 @@ main>*{animation:rise .35s ease both}
 :root[data-fest] .btn:not(.ghost):not(.danger):not(.text):not(.link):not(.social),:root[data-fest] .btn.gradient,:root[data-fest] .cta{background:var(--fest-btn);color:#fff}
 :root[data-fest] .btn.ghost{background:#dbe9f7;color:#143a73}
 :root[data-theme=dark][data-fest] .btn.ghost{background:#1c2f4a;color:#cfe3fb}
+:root[data-theme=dark] .topbar{background:linear-gradient(135deg,#1b2736,#24465a)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .topbar{background:linear-gradient(135deg,#1b2736,#24465a)}}
