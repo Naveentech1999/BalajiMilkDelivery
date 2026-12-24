@@ -231,8 +231,8 @@ main>*{animation:rise .35s ease both}
 .fx-btn:not(.on){opacity:.55}.fx-btn:not(.on) svg{opacity:.6}
 
 /* Festival card on Home (snow and Santa stay inside it) */
-.fbanner{position:relative;overflow:hidden;border-radius:22px;padding:20px 18px 18px;color:#fff;background:linear-gradient(120deg,#0e2556 0%,#15426e 58%,#2a6a7c 100%);box-shadow:0 8px 20px rgba(15,37,87,.28);margin-bottom:14px;min-height:150px}
-.fbanner.newyear{background:linear-gradient(120deg,#1a1147 0%,#3a1c71 55%,#a1317a 100%)}
+.fbanner{position:relative;overflow:hidden;border-radius:22px;padding:20px 18px 18px;color:#fff;background:linear-gradient(120deg,#244a12 0%,#3b6c20 55%,#6b9a2c 100%);box-shadow:0 8px 20px rgba(36,74,18,.3);margin-bottom:14px;min-height:150px}
+.fbanner.newyear{background:linear-gradient(120deg,#244a12 0%,#3b6c20 55%,#6b9a2c 100%)}
 .fbanner .ftext{position:relative;z-index:2;max-width:68%}
 .fbanner h2{margin:0;font:800 28px/1.1 Georgia,'Times New Roman',serif;color:#ffd98a;text-wrap:balance}
 .fbanner p{margin:8px 0 12px;font-size:14px;color:#fff}
@@ -250,14 +250,6 @@ main>*{animation:rise .35s ease both}
 @keyframes broam{0%,100%{transform:translateY(-6px)}25%{transform:translateY(-70px) rotate(-4deg)}50%{transform:translateY(-20px) rotate(3deg)}75%{transform:translateY(-84px) rotate(-3deg)}}
 @media (max-width:420px){.fbanner h2{font-size:24px}.fbanner .ftext{max-width:64%}}
 @media (prefers-reduced-motion:reduce){.bflake,.bconf,.bsanta,.bsanta-in,.burst *{animation:none}.bsanta{display:none}}
-/* blue festival buttons */
-:root[data-fest]{--fest-btn:linear-gradient(135deg,#143a73,#2a7aa8)}
-:root[data-fest] .btn:not(.ghost):not(.danger):not(.text):not(.link):not(.social),:root[data-fest] .btn.gradient,:root[data-fest] .cta{background:var(--fest-btn);color:#fff}
-:root[data-fest] .btn.ghost{background:#dbe9f7;color:#143a73}
-:root[data-theme=dark][data-fest] .btn.ghost{background:#1c2f4a;color:#cfe3fb}
 :root[data-theme=dark] .topbar{background:linear-gradient(135deg,#1b2736,#24465a)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .topbar{background:linear-gradient(135deg,#1b2736,#24465a)}}
 
-/* festival header: same navy-teal look as the Christmas card */
-:root[data-fest] .topbar{background:linear-gradient(120deg,#0e2556 0%,#15426e 58%,#2a6a7c 100%)}
-:root[data-fest] .topbar small{color:#ffd98a;opacity:1;font:700 13px Georgia,'Times New Roman',serif;letter-spacing:.2px}
