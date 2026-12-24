@@ -19,6 +19,7 @@ export default function Layout({ page, setPage, email, demo, sync, onExport, onL
   const [more, setMore] = useState(false);
   const [dark, setDark] = useState(isDark());
   const fx = useEffectsOn();
+  useEffect(() => { const on = isFestive() && fx; if (on) document.documentElement.setAttribute('data-fest', '1'); else document.documentElement.removeAttribute('data-fest'); }, [fx]);
   useEffect(() => { const f = () => setDark(isDark()); window.addEventListener('themechange', f); return () => window.removeEventListener('themechange', f); }, []);
   const go = (p: Page) => { setPage(p); setMore(false); };
   const link = (p: Page) => { const [label, Icon] = PAGES[p]; return <button key={p} className={page === p ? 'active' : ''} aria-current={page === p ? 'page' : undefined} onClick={() => go(p)}><Icon size={21} /><span>{label}</span></button>; };

@@ -5,6 +5,7 @@ import BrandImage from '../components/BrandImage';
 import { Sheet } from '../components/ui';
 import { address, calc, COMMISSION_PER_LITRE, daySummary, isBilled, SALE_BRANDS, startedBy } from '../lib/billing';
 import { salesPng, saveSalesPng, shareSalesPng } from '../lib/exports';
+import { FestiveBanner } from '../components/Festive';
 import TakenSheet from '../components/TakenSheet';
 import { dateKey, money, monthLabel } from '../lib/format';
 import rider from '../assets/rider.png';
@@ -62,6 +63,7 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
   }
 
   return <>
+    <FestiveBanner />
     <section className="banner">
       <span className="rider"><img src={rider} alt="Milk delivery rider on a scooter" /></span>
       <div><h1>Fresh milk<br /><em>every morning!</em></h1><p>{registers ? `${active.length - unmarked} of ${active.length} marked today` : 'Loading today…'}</p>
