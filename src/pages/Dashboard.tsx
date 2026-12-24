@@ -63,7 +63,7 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
   }
 
   return <>
-    <FestiveBanner />
+    <div className="home-fest"><FestiveBanner /></div>
     <section className="banner">
       <span className="rider"><img src={rider} alt="Milk delivery rider on a scooter" /></span>
       <div><h1>Fresh milk<br /><em>every morning!</em></h1><p>{registers ? `${active.length - unmarked} of ${active.length} marked today` : 'Loading today…'}</p>

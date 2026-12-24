@@ -1,4 +1,4 @@
-import { Lights, greeting, isFestive, setEffects, useEffectsOn } from './Festive';
+import { FestiveBanner, Lights, greeting, isFestive, setEffects, useEffectsOn } from './Festive';
 import { isDark, setTheme } from '../lib/theme';
 import { useEffect, useState, type ReactNode } from 'react';
 import { BarChart3, Bell, BookOpen, CalendarCheck, FileText, Home, LogOut, Moon, Snowflake, Sun, ReceiptIndianRupee, Settings, Users, Wallet } from 'lucide-react';
@@ -31,13 +31,14 @@ export default function Layout({ page, setPage, email, demo, sync, onExport, onL
   </>;
   return <div className="shell">
     <aside><div className="brand"><Wordmark /></div><nav>{ids.map(link)}</nav><div className="menu">{account}</div></aside>
-    <header className="topbar">
+    <header className={`topbar${isFestive() && fx ? ' fest' : ''}`}>
       <Lights />
       <button className="profile" aria-label="Menu and account" onClick={() => setMore(true)}>{email.includes('@') ? email[0].toUpperCase() : 'NB'}</button>
       <div><small>{greeting() ? `${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · ${greeting()}` : new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</small><strong>Balaji Milk Delivery</strong><span className="sr" role="status">{status}</span></div>
       {isFestive() && <button className={`bell fx-btn${fx ? ' on' : ''}`} aria-label={fx ? 'Turn off snow and Santa' : 'Show snow and Santa'} aria-pressed={fx} onClick={() => setEffects(!fx)}><Snowflake size={19} /></button>}
       <button className="bell" aria-label="Switch light or dark mode" onClick={() => setTheme(isDark() ? 'light' : 'dark')}>{dark ? <Sun size={19} /> : <Moon size={19} />}</button>
       <button className="bell" aria-label="Open today's register" onClick={() => go('register')}><Bell size={19} /></button>
+      {isFestive() && fx && <FestiveBanner embedded />}
     </header>
     <main key={page}>{children}</main>
     <nav className="tabs">{TABS.map(link)}</nav>
