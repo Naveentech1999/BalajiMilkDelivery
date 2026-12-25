@@ -34,7 +34,7 @@ export function Lights() {
 const COLORS = ['#ffd23f', '#ff4d6d', '#4dd4ff', '#8cf05a', '#c77dff', '#ff9f1c'];
 
 function Tree({ x, s = 1 }: { x: number; s?: number }) {
-  return <svg className="htree" style={{ left: `${x}%`, width: 40 * s, height: 56 * s }} viewBox="0 0 40 56" aria-hidden="true">
+  return <svg className="htree" style={{ left: `${x}%`, width: 40 * s, height: 56 * s, marginLeft: -20 * s }} viewBox="0 0 40 56" aria-hidden="true">
     <path d="M20 2l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffd23f" transform="translate(0 -1) scale(.8) translate(5 0)" />
     <path d="M20 10l13 16H7zM20 22l16 17H4zM20 34l18 17H2z" fill="#1f8a5b" stroke="#146a43" strokeWidth="1" strokeLinejoin="round" />
     <path d="M12 28q8 4 16 0M9 40q11 5 22 0" stroke="#fff" strokeWidth="1.6" fill="none" opacity=".85" />
@@ -98,10 +98,10 @@ export function FestiveHero() {
   return <section className={`hhero ${sea}`} aria-label={`${lines[1]} ${lines[2]}`}>
     <div className="hsky" aria-hidden="true">{flakes.map((f, i) => <i key={i} className="bflake" style={{ left: `${f.left}%`, width: f.size, height: f.size, animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s`, ['--drift' as string]: `${f.drift}px` }} />)}</div>
     <svg className="hhills" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30q60-26 130-8t140 4 130-14v48H0z" fill="#fff" /><path d="M0 42q80-18 160-4t240-8v30H0z" fill="#e7f2fb" /></svg>
-    {sea === 'xmas' && <><Tree x={27} s={0.9} /><Tree x={64} s={1} /><Tree x={7} s={0.7} /><Tree x={88} s={0.7} /></>}
+    {sea === 'xmas' && <Tree x={50} s={1.6} />}
     <Snowman />
     <Kid />
-    <i className="hball" aria-hidden="true"><b /></i>
+    <i className="hball" aria-hidden="true"><b /></i><i className="hball back" aria-hidden="true"><b /></i>
     <div className="htext"><small>{lines[0]}</small><strong>{lines[1]}</strong><strong>{lines[2]}</strong></div>
   </section>;
 }
