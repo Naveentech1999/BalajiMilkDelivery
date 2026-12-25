@@ -1,4 +1,4 @@
-import { Lights, greeting, isFestive, setEffects, useEffectsOn } from './Festive';
+import { Lights, isFestive, setEffects, useEffectsOn } from './Festive';
 import { isDark, setTheme } from '../lib/theme';
 import { useEffect, useState, type ReactNode } from 'react';
 import { BarChart3, Bell, BookOpen, CalendarCheck, FileText, Home, LogOut, Moon, Snowflake, Sun, ReceiptIndianRupee, Settings, Users, Wallet } from 'lucide-react';

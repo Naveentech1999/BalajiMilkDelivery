@@ -20,11 +20,8 @@ export function season(now = new Date()): 'xmas' | 'newyear' | null {
   return null;
 }
 export const isFestive = (now = new Date()) => season(now) !== null;
-export function greeting(now = new Date()) {
-  return season(now) ? words(now).title : '';
-}
 
-/** The old full-screen overlay was replaced by FestiveBanner on Home. */
+
 export default function Festive() { return null; }
 
 /** A row of small colour lights for the top of a screen. */
