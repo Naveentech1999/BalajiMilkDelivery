@@ -31,10 +31,10 @@ export default function Layout({ page, setPage, email, demo, sync, onExport, onL
   </>;
   return <div className="shell">
     <aside><div className="brand"><Wordmark /></div><nav>{ids.map(link)}</nav><div className="menu">{account}</div></aside>
-    <header className="topbar">
+    <header className={`topbar${isFestive() && fx ? ' fest' : ''}`}>
       <Lights />
       <button className="profile" aria-label="Menu and account" onClick={() => setMore(true)}>{email.includes('@') ? email[0].toUpperCase() : 'NB'}</button>
-      <div><small>{greeting() ? `${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · ${greeting()}` : new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</small><strong>Balaji Milk Delivery</strong><span className="sr" role="status">{status}</span></div>
+      <div><small>{new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' })}</small><strong>Balaji Milk Delivery</strong><span className="sr" role="status">{status}</span></div>
       {isFestive() && <button className={`bell fx-btn${fx ? ' on' : ''}`} aria-label={fx ? 'Turn off snow and Santa' : 'Show snow and Santa'} aria-pressed={fx} onClick={() => setEffects(!fx)}><Snowflake size={19} /></button>}
       <button className="bell" aria-label="Switch light or dark mode" onClick={() => setTheme(isDark() ? 'light' : 'dark')}>{dark ? <Sun size={19} /> : <Moon size={19} />}</button>
       <button className="bell" aria-label="Open today's register" onClick={() => go('register')}><Bell size={19} /></button>
