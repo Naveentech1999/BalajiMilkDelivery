@@ -75,7 +75,7 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
       <div><span>{name}</span><strong>{pickedRegisters ? litresText(summary.brands[name]?.litres || 0) : <i className="skeleton line" />}</strong></div>
     </div>)}</div>
     <button className="btn wide gradient" disabled={!pickedRegisters} onClick={() => setSales(true)}><BarChart3 size={18} /> {isToday ? 'Today milk sales' : `${shortDate(date)} milk sales`}</button>
-    <button className="btn wide" disabled={!pickedRegisters} onClick={() => setTaken(true)}><Undo2 size={18} /> Milk taken &amp; returned</button>
+    <button className="btn wide gradient" disabled={!pickedRegisters} onClick={() => setTaken(true)}><Undo2 size={18} /> Milk taken &amp; returned</button>
     <div className="money-cards">
       {([
         ['Daily payment', billToDate, `Till today · today ${money(byDate[0].amount)}`, () => setList('dates')],
