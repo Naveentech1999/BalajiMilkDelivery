@@ -63,7 +63,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:0;font-size:1
 /* ---- header, tabs ---- */
 .wordmark{font:800 1em var(--head);letter-spacing:-.04em;color:var(--deep)}.wordmark em{font-style:normal;color:#8cbc3c}
 .brand{font-size:22px;padding:0 10px}
-.topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:11px;max-width:760px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 16px;background:var(--grad);color:#fff;border-radius:0 0 26px 26px}
+.topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:11px;max-width:760px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 16px;background:linear-gradient(180deg,#355e1d 0%,#3f6d22 45%,#5c8526 100%);color:#fff;border-radius:0 0 26px 26px}
 .topbar>div{flex:1;min-width:0}.topbar small{display:block;font-size:11px;opacity:.85}.topbar strong{font-weight:800}
 .profile,.bell{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
 .profile{background:var(--card);color:var(--gtext);font-weight:800;border:2px solid #cfe69c}.bell{background:#ffffff33;color:#fff}
@@ -194,10 +194,26 @@ main>*{animation:rise .35s ease both}
 :root[data-theme=dark]{--sk1:#1b2029;--sk2:#2a313d}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sk1:#1b2029;--sk2:#2a313d}}
 
-:root[data-theme=dark] .topbar{background:linear-gradient(135deg,#1b2736,#24465a)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .topbar{background:linear-gradient(135deg,#1b2736,#24465a)}}
+:root[data-theme=dark] .topbar{background:linear-gradient(180deg,#171b22,#262d38)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .topbar{background:linear-gradient(180deg,#171b22,#262d38)}}
 
 
 .theme-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .theme-opts button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--deep);font:inherit;font-weight:700;cursor:pointer}
 .theme-opts button[aria-pressed=true]{border-color:#8cbc3c;background:var(--soft);color:var(--gtext)}
+
+/* Home banner follows the time of day, always in the green family */
+.banner{position:relative}.banner>.rider,.banner>.banner-text{z-index:1}.banner>.banner-text{position:relative}
+.banner-text small{display:block;font-size:12px;font-weight:800;color:#4c7a1f;margin-bottom:3px}
+.banner .orb{position:absolute;right:-22px;top:-22px;width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,#fff6b8 0 38%,#ffe27a66 62%,#ffe27a00 72%);animation:orb 5s ease-in-out infinite alternate}
+@keyframes orb{from{transform:scale(.92)}to{transform:scale(1.1)}}
+.banner.sky-afternoon{background:linear-gradient(120deg,#b9dd6c,#e9f5c4 55%,#c9e685)}
+.banner.sky-evening{background:linear-gradient(120deg,#bcd277,#f3ecbb 55%,#dcd980)}
+.banner.sky-evening .orb{background:radial-gradient(circle,#ffd68a 0 38%,#ffb65466 62%,#ffb65400 72%)}
+.banner.sky-night{background:linear-gradient(100deg,#dcecb4 0%,#cfe39d 36%,#47732a 56%,#2f5519 100%)}
+.banner.sky-night .orb{right:12px;top:10px;width:26px;height:26px;background:none;box-shadow:inset -7px -4px 0 0 #fdf6cf}
+.banner.sky-night h1,.banner.sky-night p,.banner.sky-night small{color:#f1f7d8}.banner.sky-night h1 em{color:#ffc68a}
+.day-bar{display:block;height:7px;border-radius:9px;background:#355e1d26;overflow:hidden;margin:0 auto 10px;max-width:150px}
+.day-bar b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#5c8526,#8cbc3c);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.sky-night .day-bar{background:#ffffff33}.sky-night .day-bar b{background:#b4df58}
+@media(prefers-reduced-motion:reduce){.banner .orb{animation:none}.day-bar b{transition:none}}

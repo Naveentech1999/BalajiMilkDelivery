@@ -7,7 +7,7 @@ import { address, calc, COMMISSION_PER_LITRE, daySummary, isBilled, SALE_BRANDS,
 import { salesPng, saveSalesPng, shareSalesPng } from '../lib/exports';
 import TakenSheet from '../components/TakenSheet';
 import { dateKey, money, monthLabel } from '../lib/format';
-import rider from '../assets/rider.png';
+import HomeBanner from '../components/HomeBanner';
 import type { DateProps, PageProps } from './common';
 
 const shortDate = (key: string) => new Date(`${key}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
@@ -62,11 +62,7 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
   }
 
   return <>
-    <section className="banner">
-      <span className="rider"><img src={rider} alt="Milk delivery rider on a scooter" /></span>
-      <div><h1>Fresh milk<br /><em>every morning!</em></h1><p>{registers ? `${active.length - unmarked} of ${active.length} marked today` : 'Loading today…'}</p>
-        <button className="cta" onClick={() => actions.go('register')}>DELIVER NOW</button></div>
-    </section>
+    <HomeBanner ready={!!registers} done={active.length - unmarked} total={active.length} onOpen={() => actions.go('register')} />
 
     <div className="row between"><h2>{isToday ? "Today's milk" : `Milk on ${shortDate(date)}`}</h2>
       {!isToday && <button className="btn small" onClick={() => setDate(today)}>Show today</button>}</div>
