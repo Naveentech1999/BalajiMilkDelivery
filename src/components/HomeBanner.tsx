@@ -1,20 +1,19 @@
 import { useEffect, useState } from 'react';
+import { partOf, type Part } from '../lib/daypart';
 import rider from '../assets/rider.png';
 
-type Part = 'morning' | 'afternoon' | 'evening' | 'night';
 const TEXT: Record<Part, [string, string, string]> = {
   morning: ['Good morning', 'Fresh milk', 'every morning!'],
   afternoon: ['Good afternoon', 'Pure milk,', 'happy homes!'],
   evening: ['Good evening', 'Get ready for', 'tomorrow!'],
   night: ['Good night', 'Rest well, milk', 'comes at dawn!'],
 };
-const partOf = (h: number): Part => h >= 4 && h < 12 ? 'morning' : h >= 12 && h < 16 ? 'afternoon' : h >= 16 && h < 20 ? 'evening' : 'night';
 
 /** Top card of Home: greeting, sky and message follow the time of day; the bar follows today's register. */
 export default function HomeBanner({ ready, done, total, onOpen }: { ready: boolean; done: number; total: number; onOpen: () => void }) {
-  const [part, setPart] = useState(() => partOf(new Date().getHours()));
+  const [part, setPart] = useState(() => partOf());
   useEffect(() => {
-    const check = () => setPart(partOf(new Date().getHours()));
+    const check = () => setPart(partOf());
     const t = setInterval(check, 60000);
     document.addEventListener('visibilitychange', check);
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', check); };

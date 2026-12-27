@@ -63,7 +63,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:0;font-size:1
 /* ---- header, tabs ---- */
 .wordmark{font:800 1em var(--head);letter-spacing:-.04em;color:var(--deep)}.wordmark em{font-style:normal;color:#8cbc3c}
 .brand{font-size:22px;padding:0 10px}
-.topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:11px;max-width:760px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 16px;background:linear-gradient(180deg,#355e1d 0%,#3f6d22 45%,#5c8526 100%);color:#fff;border-radius:0 0 26px 26px}
+.topbar{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:11px;max-width:760px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 16px;background:var(--head-bg,linear-gradient(180deg,#355e1d,#5c8526));color:#fff;border-radius:0 0 26px 26px}
 .topbar>div{flex:1;min-width:0}.topbar small{display:block;font-size:11px;opacity:.85}.topbar strong{font-weight:800}
 .profile,.bell{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
 .profile{background:var(--card);color:var(--gtext);font-weight:800;border:2px solid #cfe69c}.bell{background:#ffffff33;color:#fff}
@@ -220,7 +220,24 @@ main>*{animation:rise .35s ease both}
 
 .pay-end{display:flex;align-items:center;gap:6px;flex:none}.pay-del{display:grid;place-items:center;width:40px;height:40px;margin:-6px -8px -6px 0;border:0;background:none;color:var(--red);border-radius:10px}
 
-.undo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 15px;border-radius:14px;background:var(--soft);color:var(--gtext);font-weight:700;font-size:14px}
-.undo-bar button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border:0;border-radius:11px;background:var(--green);color:#fff;font-weight:800}
-.deleted-pay{padding:0}.deleted-pay summary{padding:15px;font-weight:700;cursor:pointer;color:var(--deep)}.deleted-pay li{align-items:center}.deleted-pay li .btn{flex:none}
-.deleted-pay>.btn.wide{width:calc(100% - 30px);margin:6px 15px 15px}
+.pay-tools{display:flex;align-items:center;gap:6px}.undo-list{padding:0}.undo-list li{align-items:center}.undo-list li .btn{flex:none}
+
+/* Header follows the time of day in shades of green (dark mode keeps charcoal) */
+.topbar{transition:background .4s}
+:root[data-part=morning]{--head-bg:linear-gradient(180deg,#3f7022,#5a8a2a)}
+:root[data-part=afternoon]{--head-bg:linear-gradient(180deg,#355e1d,#5c8526)}
+:root[data-part=evening]{--head-bg:linear-gradient(180deg,#2c5119,#4a7a24)}
+:root[data-part=night]{--head-bg:linear-gradient(180deg,#1d3a12,#355e1d)}
+/* Every page: cards come in one after another, buttons and tabs answer the touch */
+main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}main>:nth-child(4){animation-delay:.15s}main>:nth-child(n+5){animation-delay:.2s}
+.brand-boxes>*,.money-cards>*,main .list>li{animation:rise .4s ease both}
+.brand-boxes>:nth-child(2),.money-cards>:nth-child(2),main .list>li:nth-child(2){animation-delay:.06s}
+.brand-boxes>:nth-child(3),.money-cards>:nth-child(3),main .list>li:nth-child(3){animation-delay:.12s}
+.brand-boxes>:nth-child(4),.money-cards>:nth-child(4),main .list>li:nth-child(4){animation-delay:.18s}
+.brand-boxes>:nth-child(n+5),main .list>li:nth-child(n+5){animation-delay:.24s}
+.btn,.cta,.money-card,.bell,.profile{transition:transform .15s,filter .15s}
+.btn:active:not(:disabled),.cta:active,.money-card:active,.bell:active,.profile:active{transform:scale(.96);filter:brightness(.96)}
+.box.has{border-color:#8cbc3c}.box.has img{animation:float 3s ease-in-out infinite alternate}
+@keyframes float{from{transform:translateY(1.5px)}to{transform:translateY(-3px)}}
+.tabs button.active svg{animation:tabPop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tabPop{from{transform:scale(.7) translateY(5px)}}

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Download, Monitor, Moon, RotateCcw, Sun, Trash2 } from 'lucide-react';
 import { getTheme, setTheme, type Theme } from '../lib/theme';
+import CountUp from '../components/CountUp';
 import { Empty, Field, Sheet } from '../components/ui';
 import type { DeliveryMode } from '../lib/billing';
 import { customerListDocx, customersCsv } from '../lib/exports';
@@ -18,9 +19,8 @@ function PaymentList({ payments, customers, onDelete }: { payments: Payment[]; c
 
 export function Payments({ customers, payments, deletedPayments, actions }: PageProps) {
   const [busy, setBusy] = useState(false), [clear, setClear] = useState<Payment[]>();
-  const [last, setLast] = useState<string[]>([]);
+  const [undo, setUndo] = useState(false);
   const nameOf = (p: Payment) => customers.find(c => c.id === p.customerId)?.name || 'Unknown';
-  const undoable = last.filter(id => deletedPayments.some(p => p.id === id));
   const restore = (ids: string[]) => actions.run(() => store.trashPayments(ids, false), ids.length === 1 ? 'Payment restored' : `${ids.length} payments restored`);
   const one = clear?.length === 1 ? clear[0] : undefined;
   const thisMonth = payments.filter(p => p.date?.startsWith(monthKey()));
@@ -32,7 +32,7 @@ export function Payments({ customers, payments, deletedPayments, actions }: Page
   }
   return <>
     <h1>Payments</h1>
-    <div className="card total-strip"><span>Collected this month<strong>{money(thisMonth.reduce((s, p) => s + p.amount, 0))}</strong></span><span>Transactions<strong>{thisMonth.length}</strong></span></div>
+    <div className="card total-strip"><span>Collected this month<strong><CountUp value={thisMonth.reduce((s, p) => s + p.amount, 0)} format={money} /></strong></span><span>Transactions<strong><CountUp value={thisMonth.length} /></strong></span></div>
     <form className="card pad" onSubmit={submit}>
       <h3>Record payment</h3>
       <Field label="Customer"><select name="customerId" required><option value="">Select customer</option>{customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
@@ -45,22 +45,20 @@ export function Payments({ customers, payments, deletedPayments, actions }: Page
       <button className="btn wide" disabled={busy}>Save payment</button>
     </form>
     <div className="row between"><h2>History</h2>
-      {payments.length > 0 && <button type="button" className="btn text danger small" onClick={() => { actions.notify(''); setClear(payments); }}><Trash2 size={15} /> Clear all</button>}</div>
-    {undoable.length > 0 && <div className="undo-bar" role="status"><span>{undoable.length === 1 ? 'Payment deleted' : `${undoable.length} payments deleted`}</span>
-      <button type="button" onClick={() => { void restore(undoable); }}><RotateCcw size={16} /> Undo</button></div>}
+      <span className="pay-tools">{deletedPayments.length > 0 && <button type="button" className="btn ghost small" onClick={() => { actions.notify(''); setUndo(true); }}><RotateCcw size={15} /> Undo</button>}
+      {payments.length > 0 && <button type="button" className="btn text danger small" onClick={() => { actions.notify(''); setClear(payments); }}><Trash2 size={15} /> Clear all</button>}</span></div>
     <PaymentList payments={payments} customers={customers} onDelete={p => { actions.notify(''); setClear([p]); }} />
-    {deletedPayments.length > 0 && <details className="deleted-pay card">
-      <summary>Deleted payments ({deletedPayments.length})</summary>
-      <ul className="list">{[...deletedPayments].sort((a, b) => String(b.deletedAt).localeCompare(String(a.deletedAt))).map(p => <li key={p.id}>
+    {undo && deletedPayments.length > 0 && <Sheet title="Undo deleted payments" onClose={() => setUndo(false)}>
+      <ul className="list undo-list">{[...deletedPayments].sort((a, b) => String(b.deletedAt).localeCompare(String(a.deletedAt))).map(p => <li key={p.id}>
         <span><strong>{nameOf(p)}</strong><small>{p.date} · {p.method} · {money(p.amount)}</small></span>
-        <button type="button" className="btn ghost small" aria-label={`Restore payment of ${money(p.amount)} from ${nameOf(p)}`} onClick={() => { void restore([p.id!]); }}><RotateCcw size={15} /> Restore</button>
+        <button type="button" className="btn ghost small" aria-label={`Bring back payment of ${money(p.amount)} from ${nameOf(p)}`} onClick={() => { if (deletedPayments.length === 1) setUndo(false); void restore([p.id!]); }}><RotateCcw size={15} /> Undo</button>
       </li>)}</ul>
-      {deletedPayments.length > 1 && <button type="button" className="btn ghost wide" onClick={() => { void restore(deletedPayments.map(p => p.id!)); }}><RotateCcw size={16} /> Restore all {deletedPayments.length}</button>}
-    </details>}
+      {deletedPayments.length > 1 && <button type="button" className="btn wide" onClick={() => { setUndo(false); void restore(deletedPayments.map(p => p.id!)); }}><RotateCcw size={16} /> Undo all {deletedPayments.length}</button>}
+    </Sheet>}
     {clear && <Sheet title={one ? 'Delete this payment?' : 'Clear all payments?'} onClose={() => setClear(undefined)}>
-      <p>{one ? <><strong>{customers.find(c => c.id === one.customerId)?.name || 'Unknown'}</strong> · {money(one.amount)} · {one.date}</> : <>All <strong>{clear.length} payments</strong> ({money(clear.reduce((s, p) => s + p.amount, 0))}) from every month will be removed.</>} You can bring back anything from Deleted payments below. Customers, register and bills stay as they are.</p>
+      <p>{one ? <><strong>{customers.find(c => c.id === one.customerId)?.name || 'Unknown'}</strong> · {money(one.amount)} · {one.date}</> : <>All <strong>{clear.length} payments</strong> ({money(clear.reduce((s, p) => s + p.amount, 0))}) from every month will be removed.</>} If this is a mistake, tap Undo to bring it back. Customers, register and bills stay as they are.</p>
       <footer><button type="button" className="btn ghost" onClick={() => setClear(undefined)}>Keep</button>
-        <button type="button" className="btn danger" onClick={() => { const ids = clear.map(p => p.id!); setClear(undefined); void actions.run(() => store.trashPayments(ids, true)).then(ok => { if (ok) setLast(ids); }); }}>{one ? 'Delete' : 'Clear all'}</button></footer>
+        <button type="button" className="btn danger" onClick={() => { const ids = clear.map(p => p.id!); setClear(undefined); void actions.run(() => store.trashPayments(ids, true), ids.length === 1 ? 'Payment deleted. Tap Undo to bring it back' : 'Payments cleared. Tap Undo to bring them back'); }}>{one ? 'Delete' : 'Clear all'}</button></footer>
     </Sheet>}
   </>;
 }
@@ -72,7 +70,7 @@ export function Ledger({ customers, payments }: PageProps) {
     <h1>Customer ledger</h1>
     <select aria-label="Customer" value={id} onChange={e => setId(e.target.value)}><option value="">Select customer</option>{customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
     {c ? <>
-      <div className="card total-strip"><span>Paid<strong>{money(own.reduce((s, p) => s + p.amount, 0))}</strong></span></div>
+      <div className="card total-strip"><span>Paid<strong><CountUp value={own.reduce((s, p) => s + p.amount, 0)} format={money} /></strong></span></div>
       <PaymentList payments={own} customers={customers} />
     </> : <Empty>Choose a customer to see payments.</Empty>}
   </>;

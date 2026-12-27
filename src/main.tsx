@@ -6,6 +6,9 @@ import './styles.css';
 import { autoUpdate } from './lib/autoUpdate';
 import { applyTheme } from './lib/theme';
 applyTheme();
+// Colours follow the time of day, also when the app wakes up later.
+setInterval(applyTheme, 60000);
+document.addEventListener('visibilitychange', applyTheme);
 if (import.meta.env.PROD) autoUpdate();
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);
 if ('serviceWorker' in navigator && import.meta.env.PROD && !import.meta.env.VITE_DEMO) {

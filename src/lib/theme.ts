@@ -1,3 +1,5 @@
+import { HEADER_TOP, partOf } from './daypart';
+
 export type Theme = 'system' | 'light' | 'dark';
 export function getTheme(): Theme {
   try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') return t; } catch { /* ignore */ }
@@ -14,5 +16,7 @@ export function setTheme(t: Theme) {
 export function applyTheme() {
   const t = getTheme(), root = document.documentElement;
   if (t === 'system') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', t);
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', isDark(t) ? '#171b22' : '#355e1d');
+  const part = partOf();
+  root.setAttribute('data-part', part);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', isDark(t) ? '#171b22' : HEADER_TOP[part]);
 }

@@ -7,6 +7,7 @@ import { address, calc, COMMISSION_PER_LITRE, daySummary, isBilled, SALE_BRANDS,
 import { salesPng, saveSalesPng, shareSalesPng } from '../lib/exports';
 import TakenSheet from '../components/TakenSheet';
 import { dateKey, money, monthLabel } from '../lib/format';
+import CountUp from '../components/CountUp';
 import HomeBanner from '../components/HomeBanner';
 import type { DateProps, PageProps } from './common';
 
@@ -66,9 +67,9 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
 
     <div className="row between"><h2>{isToday ? "Today's milk" : `Milk on ${shortDate(date)}`}</h2>
       {!isToday && <button className="btn small" onClick={() => setDate(today)}>Show today</button>}</div>
-    <div className="brand-boxes">{brands.map(name => <div className="card box" key={name}>
+    <div className="brand-boxes">{brands.map(name => <div className={`card box${pickedRegisters && summary.brands[name]?.litres ? ' has' : ''}`} key={name}>
       <BrandImage brand={name} />
-      <div><span>{name}</span><strong>{pickedRegisters ? litresText(summary.brands[name]?.litres || 0) : <i className="skeleton line" />}</strong></div>
+      <div><span>{name}</span><strong>{pickedRegisters ? <CountUp value={summary.brands[name]?.litres || 0} format={litresText} /> : <i className="skeleton line" />}</strong></div>
     </div>)}</div>
     <button className="btn wide gradient" disabled={!pickedRegisters} onClick={() => setSales(true)}><BarChart3 size={18} /> {isToday ? 'Today milk sales' : `${shortDate(date)} milk sales`}</button>
     <button className="btn wide gradient" disabled={!pickedRegisters} onClick={() => setTaken(true)}><Undo2 size={18} /> Milk taken &amp; returned</button>
@@ -80,7 +81,7 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
         ['Commission', commissionToDate, `Till today · today ${money(todayLitres * COMMISSION_PER_LITRE)}`, () => setSales(true)],
       ] as const).map(([title, value, note, open]) =>
         <button type="button" className="card money-card" key={title} disabled={!registers} onClick={open}>
-          <small>{title}</small><strong>{registers ? money(value) : <i className="skeleton line wide" />}</strong><span>{note}</span>
+          <small>{title}</small><strong>{registers ? <CountUp value={value} format={money} /> : <i className="skeleton line wide" />}</strong><span>{note}</span>
         </button>)}
     </div>
 
