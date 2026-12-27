@@ -89,7 +89,7 @@ export function demoStore(): Store {
       r.days[day] = entry;
       await commit();
     },
-    async deletePayments(ids) { data.payments = data.payments.filter(p => !ids.includes(p.id!)); await commit(); },
+    async trashPayments(ids, trash) { const at = trash ? new Date().toISOString() : null; data.payments = data.payments.map(p => (ids.includes(p.id!) ? { ...p, deletedAt: at } : p)); await commit(); },
     async addPayment(p) { data.payments.push({ ...p, id: newId() }); await commit(); },
     async saveBill(b) {
       const key = `${b.customerId}_${b.month}`;

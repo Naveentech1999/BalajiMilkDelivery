@@ -117,7 +117,7 @@ function Main({ email }: { email: string }) {
     <button className="btn" onClick={() => { setCustomers(undefined); setCustomerLoadError(''); setCustomerRetry(n => n + 1); }}>Retry loading</button>
   </div>;
   if (!customers) return <HomeSkeleton />;
-  const props = { customers, payments, mode, actions };
+  const props = { customers, payments: payments.filter(p => !p.deletedAt), deletedPayments: payments.filter(p => p.deletedAt), mode, actions };
 
   return <Layout page={page} setPage={actions.go} email={email} demo={store.demo} sync={sync} onExport={() => void exportRegister()} onLogout={() => void store.logout()}>
     {page === 'dashboard' && <Dashboard {...props} date={date} setDate={setDate} />}

@@ -219,3 +219,8 @@ main>*{animation:rise .35s ease both}
 @media(prefers-reduced-motion:reduce){.banner .orb{animation:none}.day-bar b{transition:none}}
 
 .pay-end{display:flex;align-items:center;gap:6px;flex:none}.pay-del{display:grid;place-items:center;width:40px;height:40px;margin:-6px -8px -6px 0;border:0;background:none;color:var(--red);border-radius:10px}
+
+.undo-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 6px 6px 15px;border-radius:14px;background:var(--soft);color:var(--gtext);font-weight:700;font-size:14px}
+.undo-bar button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border:0;border-radius:11px;background:var(--green);color:#fff;font-weight:800}
+.deleted-pay{padding:0}.deleted-pay summary{padding:15px;font-weight:700;cursor:pointer;color:var(--deep)}.deleted-pay li{align-items:center}.deleted-pay li .btn{flex:none}
+.deleted-pay>.btn.wide{width:calc(100% - 30px);margin:6px 15px 15px}

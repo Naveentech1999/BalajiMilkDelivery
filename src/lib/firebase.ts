@@ -64,10 +64,11 @@ export function firebaseStore(): Store {
       }
     },
     setDay: (customerId, month, day, entry) => setDoc(doc(db, 'monthlyRegisters', `${customerId}_${month}`), { customerId, month, days: { [day]: entry }, updatedAt: serverTimestamp() }, { merge: true }),
-    async deletePayments(ids) {
+    async trashPayments(ids, trash) {
+      const deletedAt = trash ? new Date().toISOString() : null;
       for (let i = 0; i < ids.length; i += 450) {
         const batch = writeBatch(db);
-        ids.slice(i, i + 450).forEach(id => batch.delete(doc(db, 'payments', id)));
+        ids.slice(i, i + 450).forEach(id => batch.update(doc(db, 'payments', id), { deletedAt }));
         await batch.commit();
       }
     },
