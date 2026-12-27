@@ -64,6 +64,13 @@ export function firebaseStore(): Store {
       }
     },
     setDay: (customerId, month, day, entry) => setDoc(doc(db, 'monthlyRegisters', `${customerId}_${month}`), { customerId, month, days: { [day]: entry }, updatedAt: serverTimestamp() }, { merge: true }),
+    async deletePayments(ids) {
+      for (let i = 0; i < ids.length; i += 450) {
+        const batch = writeBatch(db);
+        ids.slice(i, i + 450).forEach(id => batch.delete(doc(db, 'payments', id)));
+        await batch.commit();
+      }
+    },
     async addPayment(p) { await addDoc(collection(db, 'payments'), { ...p, createdAt: serverTimestamp() }); },
     async saveBill(bill) {
       const old = await getDocs(query(collection(db, 'monthlyBills'), where('customerId', '==', bill.customerId), where('month', '==', bill.month)));

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { Download, Monitor, Moon, Sun } from 'lucide-react';
+import { Download, Monitor, Moon, Sun, Trash2 } from 'lucide-react';
 import { getTheme, setTheme, type Theme } from '../lib/theme';
-import { Empty, Field } from '../components/ui';
+import { Empty, Field, Sheet } from '../components/ui';
 import type { DeliveryMode } from '../lib/billing';
 import { customerListDocx, customersCsv } from '../lib/exports';
 import { dateKey, money, monthKey } from '../lib/format';
@@ -9,15 +9,16 @@ import { store } from '../lib/store';
 import type { Customer, Payment } from '../lib/types';
 import type { PageProps } from './common';
 
-function PaymentList({ payments, customers }: { payments: Payment[]; customers: Customer[] }) {
+function PaymentList({ payments, customers, onDelete }: { payments: Payment[]; customers: Customer[]; onDelete?: (p: Payment) => void }) {
   if (!payments.length) return <Empty>No payments recorded.</Empty>;
   return <ul className="card list">{[...payments].sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).map(p => <li key={p.id}>
-    <span><strong>{customers.find(c => c.id === p.customerId)?.name || 'Unknown'}</strong><small>{p.date} · {p.method}{p.reference ? ' · ' + p.reference : ''}</small></span><b>{money(p.amount)}</b>
+    <span><strong>{customers.find(c => c.id === p.customerId)?.name || 'Unknown'}</strong><small>{p.date} · {p.method}{p.reference ? ' · ' + p.reference : ''}</small></span><span className="pay-end"><b>{money(p.amount)}</b>{onDelete && <button type="button" className="pay-del" aria-label={`Delete payment of ${money(p.amount)} from ${customers.find(c => c.id === p.customerId)?.name || 'Unknown'}`} onClick={() => onDelete(p)}><Trash2 size={17} /></button>}</span>
   </li>)}</ul>;
 }
 
 export function Payments({ customers, payments, actions }: PageProps) {
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false), [clear, setClear] = useState<Payment[]>();
+  const one = clear?.length === 1 ? clear[0] : undefined;
   const thisMonth = payments.filter(p => p.date?.startsWith(monthKey()));
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); const form = e.currentTarget, f = new FormData(form); setBusy(true);
@@ -39,8 +40,14 @@ export function Payments({ customers, payments, actions }: PageProps) {
       </div>
       <button className="btn wide" disabled={busy}>Save payment</button>
     </form>
-    <h2>History</h2>
-    <PaymentList payments={payments} customers={customers} />
+    <div className="row between"><h2>History</h2>
+      {payments.length > 0 && <button type="button" className="btn text danger small" onClick={() => { actions.notify(''); setClear(payments); }}><Trash2 size={15} /> Clear all</button>}</div>
+    <PaymentList payments={payments} customers={customers} onDelete={p => { actions.notify(''); setClear([p]); }} />
+    {clear && <Sheet title={one ? 'Delete this payment?' : 'Clear all payments?'} onClose={() => setClear(undefined)}>
+      <p>{one ? <><strong>{customers.find(c => c.id === one.customerId)?.name || 'Unknown'}</strong> · {money(one.amount)} · {one.date}</> : <>All <strong>{clear.length} payments</strong> ({money(clear.reduce((s, p) => s + p.amount, 0))}) from every month will be deleted.</>} This cannot be undone. Customers, register and bills stay as they are.</p>
+      <footer><button type="button" className="btn ghost" onClick={() => setClear(undefined)}>Keep</button>
+        <button type="button" className="btn danger" onClick={() => { const ids = clear.map(p => p.id!); setClear(undefined); void actions.run(() => store.deletePayments(ids), ids.length === 1 ? 'Payment deleted' : 'All payments cleared'); }}>{one ? 'Delete' : 'Clear all'}</button></footer>
+    </Sheet>}
   </>;
 }
 

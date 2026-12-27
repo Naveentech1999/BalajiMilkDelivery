@@ -20,6 +20,7 @@ export interface Store {
   deleteCustomer(id: string): Promise<void>;
   setDay(customerId: string, month: string, day: string, entry: DayEntry): Promise<void>;
   addPayment(p: Omit<Payment, 'id'>): Promise<void>;
+  deletePayments(ids: string[]): Promise<void>;
   saveBill(bill: { customerId: string; month: string } & Record<string, unknown>): Promise<boolean>;
 }
 export const store: Store = import.meta.env.VITE_DEMO ? demoStore() : firebaseStore();
