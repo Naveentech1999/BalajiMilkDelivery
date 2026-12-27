@@ -13,6 +13,10 @@ export function getProducts(c: Customer): MilkProduct[] {
 }
 export const productSummary = (c: Customer) => getProducts(c).map(p => `${p.brand} ${p.milkType} · ${p.dailyQuantity} ${unitLabel(p.unit, p.dailyQuantity)}`).join(' + ');
 export const address = (c: Customer) => [c.apartment, c.floor, c.address].filter(Boolean).join(' · ');
+/** Apartment and flat as one word, e.g. Elite-3B. Empty for homes without one. */
+export const flatNo = (c: Pick<Customer, 'apartment' | 'floor'>) => [c.apartment, c.floor].map(x => (x || '').trim()).filter(Boolean).join('-');
+/** Name with the flat beside it, for lists where only the customer matters. */
+export const nameFlat = (c?: Customer) => c ? [c.name, flatNo(c)].filter(Boolean).join(' · ') : 'Unknown';
 /** Every typed word must be found, so "akash 102" finds flat 102 of Akash. */
 export const matches = (c: Customer, term: string) => {
   const text = [c.name, c.apartment, c.floor, c.address].map(v => String(v || '').toLowerCase());
