@@ -241,3 +241,37 @@ main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}m
 @keyframes float{from{transform:translateY(1.5px)}to{transform:translateY(-3px)}}
 .tabs button.active svg{animation:tabPop .4s cubic-bezier(.3,1.6,.5,1)}
 @keyframes tabPop{from{transform:scale(.7) translateY(5px)}}
+
+/* Live today: moves with the register */
+.live{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;width:100%;padding:14px 15px 12px;text-align:left;color:var(--deep);transition:transform .15s}
+.live:active{transform:scale(.985)}
+.live-head{display:flex;justify-content:space-between;align-items:center}
+.live-dot{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--gtext)}
+.live-dot i{width:9px;height:9px;border-radius:50%;background:#5fae2a;animation:livePulse 1.6s ease-out infinite}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 #5fae2a99}100%{box-shadow:0 0 0 11px #5fae2a00}}
+.live-clock{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--gtext)}
+.live-main{display:flex;align-items:center;gap:15px}
+.live-can{width:76px;height:98px;flex:none}
+.can-back{fill:var(--tint)}.can-line{fill:none;stroke:#6f9c34;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}.can-lid{fill:#8cbc3c;stroke:#6f9c34;stroke-width:3}.can-shine{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;opacity:.6}
+.can-level{transition:transform 1.4s cubic-bezier(.3,.9,.3,1)}
+.can-wave{fill:#b4df58;animation:canWave 2.6s linear infinite}.can-wave.back{fill:#d9efa6;animation-duration:3.8s;animation-direction:reverse}
+@keyframes canWave{to{transform:translateX(45px)}}
+.live-nums{display:flex;flex-direction:column;gap:5px;min-width:0}.live-nums small{font-size:13px;color:var(--muted)}
+.live-nums strong{font-size:27px;line-height:1.1;font-variant-numeric:tabular-nums}.live-nums em{font-style:normal;font-size:14px;font-weight:600;color:var(--muted)}
+.live-chips{display:flex;gap:7px;flex-wrap:wrap}.live-chips b{padding:4px 11px;border-radius:99px;font-size:12px;background:var(--soft);color:var(--gtext)}.live-chips .left{background:var(--tint);color:var(--deep)}
+.live-road{position:relative;display:block;height:58px;margin:0 26px 0 22px}
+.live-line{position:absolute;left:-22px;right:-26px;bottom:3px;height:5px;border-radius:9px;background:repeating-linear-gradient(90deg,#9db183 0 12px,transparent 12px 22px);background-size:22px 100%;animation:liveRoad 1s linear infinite}
+@keyframes liveRoad{to{background-position:-22px 0}}
+.live-house{position:absolute;bottom:9px;width:24px;height:24px;margin-left:-6px;fill:var(--line);transition:fill .6s}.live-house .door,.live-house .win{fill:var(--card)}
+.live-house.lit{fill:#6f9c34;animation:houseUp .6s cubic-bezier(.3,1.7,.5,1)}.live-house.lit .win{fill:#ffe27a}
+@keyframes houseUp{from{transform:scale(.6)}}
+.live-rider{position:absolute;bottom:4px;width:48px;margin-left:-24px;transition:left 1.4s cubic-bezier(.4,.1,.3,1)}
+.live-scooter{display:block;width:48px;filter:drop-shadow(0 0 2px var(--card));animation:liveBump .38s ease-in-out infinite alternate}.wheel{animation:spin .7s linear infinite}
+@keyframes liveBump{to{transform:translateY(-1.8px)}}
+.live-news{display:block;overflow:hidden;min-height:36px;padding:8px 12px;border-radius:11px;background:var(--tint);font-size:13.5px;font-weight:700;color:var(--gtext);transition:background .3s,color .3s}
+.live-news>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:newsIn .45s ease both}.live-news i{font-style:normal;margin-right:7px}
+@keyframes newsIn{from{opacity:0;transform:translateY(14px)}}
+.live-news.ok{background:var(--green);color:#fff}.live-news.off{background:var(--soft);color:var(--deep)}
+.live-drops{position:absolute;inset:0;pointer-events:none}.live-drops i{position:absolute;top:-14px;width:8px;height:8px;border-radius:0 50% 50% 50%;background:#8cbc3c;transform:rotate(45deg);animation:dropFall 2.4s linear infinite}
+@keyframes dropFall{0%{opacity:0;transform:translateY(0) rotate(45deg)}15%{opacity:.75}100%{opacity:0;transform:translateY(270px) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){.live *{animation:none!important}.live-drops{display:none}}
