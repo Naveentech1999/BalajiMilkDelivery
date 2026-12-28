@@ -9,7 +9,6 @@ import TakenSheet from '../components/TakenSheet';
 import { dateKey, money, monthLabel } from '../lib/format';
 import CountUp from '../components/CountUp';
 import HomeBanner from '../components/HomeBanner';
-import LiveToday from '../components/LiveToday';
 import type { DateProps, PageProps } from './common';
 
 const shortDate = (key: string) => new Date(`${key}T00:00:00`).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
@@ -65,7 +64,6 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
 
   return <>
     <HomeBanner ready={!!registers} done={active.length - unmarked} total={active.length} onOpen={() => actions.go('register')} />
-    <LiveToday customers={active} registers={registers} day={day} dateKey={today} onOpen={() => actions.go('register')} />
 
     <div className="row between"><h2>{isToday ? "Today's milk" : `Milk on ${shortDate(date)}`}</h2>
       {!isToday && <button className="btn small" onClick={() => setDate(today)}>Show today</button>}</div>
