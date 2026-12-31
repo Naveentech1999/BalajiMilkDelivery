@@ -55,7 +55,7 @@ export function firebaseStore(): Store {
       const list = Object.entries(rates);
       for (let i = 0; i < list.length; i += 450) {
         const batch = writeBatch(db);
-        list.slice(i, i + 450).forEach(([id, deliveryChargeRate]) => batch.update(doc(db, 'customers', id), { deliveryChargeRate, rateSet: true, updatedAt: serverTimestamp() }));
+        list.slice(i, i + 450).forEach(([id, deliveryChargeRate]) => batch.update(doc(db, 'customers', id), { deliveryChargeRate, rateSet: 2, updatedAt: serverTimestamp() }));
         await batch.commit();
       }
     },

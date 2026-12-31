@@ -55,11 +55,20 @@ export const isBilled = (c: Customer) => !(c.noBill ?? noBillByName(c));
 
 /** Delivery charge for each daily packet: Shilpi flats pay less than everyone else. */
 export const SHILPI_RATE = 30, OTHER_RATE = 40;
-export const inShilpi = (c: Pick<Customer, 'apartment' | 'floor' | 'address'>) => [c.apartment, c.floor, c.address].some(v => /shil+pi/i.test(v || ''));
-export const deliveryRateFor = (c: Pick<Customer, 'apartment' | 'floor' | 'address'>) => (inShilpi(c) ? SHILPI_RATE : OTHER_RATE);
-/** Customers not yet moved to the new charges are billed with them already; charges set since then are kept. */
-export const withNewRate = (c: Customer): Customer => (c.rateSet ? c : { ...c, deliveryChargeRate: deliveryRateFor(c) });
+type Place = Pick<Customer, 'name' | 'apartment' | 'floor' | 'address'>;
+const says = (list: (string | undefined)[]) => list.some(v => /shil+pi/i.test(v || ''));
+/** Some customers have the building written in their name, like "Shilpi" with flat 501. */
+export const inShilpi = (c: Place) => says([c.name, c.apartment, c.floor, c.address]);
+export const deliveryRateFor = (c: Place) => (inShilpi(c) ? SHILPI_RATE : OTHER_RATE);
+/** Not yet moved to the new charges, or given 40 before Shilpi was looked for in the name. */
+export const needsRate = (c: Customer) => !c.rateSet || (c.rateSet === true && Number(c.deliveryChargeRate) === OTHER_RATE && inShilpi(c) && !says([c.apartment, c.floor, c.address]));
+/** Those customers are billed with the right charge already; charges set since then are kept. */
+export const withNewRate = (c: Customer): Customer => (needsRate(c) ? { ...c, deliveryChargeRate: deliveryRateFor(c) } : c);
 
+/**
+ * Milk is billed ahead: a January bill charges January's milk and settles December's
+ * absent days, extra milk, returns and items. So `register` is the month before `month`.
+ */
 export function calc(c: Customer, month: string, register?: MonthlyRegister, mode: DeliveryMode = 'monthly') {
   const products = getProducts(c);
   let absentDays = 0, deliveredDays = 0, extra = 0, returned = 0, extraQty = 0, returnedQty = 0;

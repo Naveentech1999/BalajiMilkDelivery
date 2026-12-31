@@ -2,7 +2,7 @@ import newYearArt from '../assets/bill-newyear.webp';
 import riderArt from '../assets/rider-cut.webp';
 import { address, calc, flatNo, getProducts, unitLabel, type DeliveryMode } from './billing';
 import { festivalNow } from './festivals';
-import { money, monthLabel } from './format';
+import { money, monthLabel, monthName, stepMonth } from './format';
 import type { Customer, MonthlyRegister } from './types';
 
 /** One bill is drawn on this grid; ten units are one millimetre on the A4 sheet. */
@@ -10,12 +10,13 @@ const W = 955, H = 912, HEAD = 290;
 export const PER_PAGE = 6;
 const FONT = "'Plus Jakarta Sans', Arial, sans-serif";
 /** month: only when this customer's bill is for another month than the rest of the sheet. */
+/** register: the month before the bill's month. */
 export interface BillInput { customer: Customer; register?: MonthlyRegister; month?: string }
 
-/** December bills wish the new year; other months use a festival of that day, or a thank you. */
+/** January bills wish the new year; other months use a festival of that day, or a thank you. */
 export function billGreeting(month: string): { lines: string[]; wish: string; newYear: boolean } {
   const [y, m] = month.split('-').map(Number);
-  if (m === 12) return { lines: ['Happy', `New Year ${y + 1}`], wish: 'Wishing your family health and happiness', newYear: true };
+  if (m === 1) return { lines: ['Happy', `New Year ${y}`], wish: 'Wishing your family health and happiness', newYear: true };
   const fest = festivalNow()?.festival;
   if (fest) return { lines: [fest.hi], wish: fest.note, newYear: fest.scene === 'fireworks' };
   return { lines: ['Thank you!'], wish: 'Pure milk, happy homes', newYear: false };
@@ -29,7 +30,7 @@ async function art() {
 }
 
 function drawBill(g: CanvasRenderingContext2D, left: number, top: number, { customer: c, register, month: own }: BillInput, sheetMonth: string, mode: DeliveryMode, pics: Awaited<ReturnType<typeof art>>) {
-  const month = own || sheetMonth, v = calc(c, month, register, mode), greet = billGreeting(month);
+  const month = own || sheetMonth, v = calc(c, month, register, mode), greet = billGreeting(month), name = monthName(month), before = monthName(stepMonth(month, -1));
   const text = (s: string, x: number, y: number, size: number, weight: number, color: string, align: CanvasTextAlign = 'left', max = W) => {
     g.fillStyle = color; g.textAlign = align; g.textBaseline = 'alphabetic';
     let px = size; g.font = `${weight} ${px}px ${FONT}`;
@@ -58,19 +59,19 @@ function drawBill(g: CanvasRenderingContext2D, left: number, top: number, { cust
 
   // Customer
   const flat = flatNo(c);
-  text(c.name, 38, HEAD + 58, 42, 800, '#1d2b16', 'left', flat ? 560 : 880);
+  text(c.name, 38, HEAD + 58, 42, 800, '#1d2b16', 'left', 520);
   if (flat) { g.font = `800 34px ${FONT}`; const w = Math.min(330, g.measureText(flat).width + 44); box(W - 38 - w, HEAD + 18, w, 54, 27, '#e4efcf'); text(flat, W - 38 - w / 2, HEAD + 57, 34, 800, '#355e1d', 'center', w - 36); }
-  text(`Milk bill · ${monthLabel(month)}`, 38, HEAD + 100, 27, 700, '#b8420f', 'left', 480);
-  if (!flat) text(address(c), W - 38, HEAD + 100, 24, 600, '#5d6b55', 'right', 400);
-  else text(`${v.deliveredDays} present · ${v.absentDays} absent ${v.absentDays === 1 ? 'day' : 'days'}`, W - 38, HEAD + 100, 25, 600, '#5d6b55', 'right', 400);
+  text(`Milk bill · ${monthLabel(month)}`, 38, HEAD + 100, 27, 700, '#b8420f', 'left', 400);
+  if (!flat) text(address(c), W - 38, HEAD + 56, 24, 600, '#5d6b55', 'right', 330);
+  text(`${before}: ${v.deliveredDays} present · ${v.absentDays} absent ${v.absentDays === 1 ? 'day' : 'days'}`, W - 38, HEAD + 100, 25, 600, '#5d6b55', 'right', 460);
 
   // Lines: what does not apply to this customer is left out, so everything fits.
   const lines: [string, string, string?][] = getProducts(c).map(p => [`${p.brand} ${p.milkType}`, `${p.dailyQuantity} ${unitLabel(p.unit, p.dailyQuantity)} daily × ${money(p.unitPrice)}`, 'soft']);
-  lines.push(['Regular milk, full month', money(v.regular)]);
-  if (v.absent) lines.push([`Absent ${v.absentDays} ${v.absentDays === 1 ? 'day' : 'days'}`, `− ${money(v.absent)}`, 'less']);
-  if (v.extra) lines.push([`Extra milk (${v.extraQty})`, `+ ${money(v.extra)}`]);
-  if (v.returned) lines.push([`Returned milk (${v.returnedQty})`, `− ${money(v.returned)}`, 'less']);
-  for (const i of v.items) lines.push([`${i.name} × ${i.qty}`, `+ ${money(i.amount)}`]);
+  lines.push([`Regular milk, ${name}`, money(v.regular)]);
+  if (v.absent) lines.push([`${before} absent, ${v.absentDays} ${v.absentDays === 1 ? 'day' : 'days'}`, `− ${money(v.absent)}`, 'less']);
+  if (v.extra) lines.push([`${before} extra milk (${v.extraQty})`, `+ ${money(v.extra)}`]);
+  if (v.returned) lines.push([`${before} returned (${v.returnedQty})`, `− ${money(v.returned)}`, 'less']);
+  for (const i of v.items) lines.push([`${before} ${i.name} × ${i.qty}`, `+ ${money(i.amount)}`]);
   if (v.delivery) lines.push(['Delivery charge', `+ ${money(v.delivery)}`]);
   const y0 = HEAD + 124, room = H - 118 - 16 - y0, step = Math.min(52, room / lines.length), size = Math.min(29, step * .62);
   lines.forEach(([label, amount, kind], i) => {
