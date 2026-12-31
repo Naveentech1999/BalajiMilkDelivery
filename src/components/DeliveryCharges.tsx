@@ -6,7 +6,7 @@ import type { Customer } from '../lib/types';
 import type { Actions } from '../App';
 import { Sheet } from './ui';
 
-const KEY = 'old-delivery-charges';
+export const KEY = 'old-delivery-charges';
 type Rates = Record<string, number>;
 const readOld = (): Rates | undefined => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') || undefined; } catch { return undefined; } };
 const short = (n: number) => money(n).replace(/\.00$/, '');

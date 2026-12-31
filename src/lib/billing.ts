@@ -57,6 +57,8 @@ export const isBilled = (c: Customer) => !(c.noBill ?? noBillByName(c));
 export const SHILPI_RATE = 30, OTHER_RATE = 40;
 export const inShilpi = (c: Pick<Customer, 'apartment' | 'floor' | 'address'>) => [c.apartment, c.floor, c.address].some(v => /shil+pi/i.test(v || ''));
 export const deliveryRateFor = (c: Pick<Customer, 'apartment' | 'floor' | 'address'>) => (inShilpi(c) ? SHILPI_RATE : OTHER_RATE);
+/** Customers not yet moved to the new charges are billed with them already; charges set since then are kept. */
+export const withNewRate = (c: Customer): Customer => (c.rateSet ? c : { ...c, deliveryChargeRate: deliveryRateFor(c) });
 
 export function calc(c: Customer, month: string, register?: MonthlyRegister, mode: DeliveryMode = 'monthly') {
   const products = getProducts(c);

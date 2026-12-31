@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { BRANDS, deliveryRateFor, getItems, getProducts, noBillByName } from '../lib/billing';
+import { BRANDS, deliveryRateFor, getItems, getProducts, noBillByName, withNewRate } from '../lib/billing';
 import type { Customer, ExtraItem, MilkProduct } from '../lib/types';
 import { Field, Sheet } from './ui';
 
@@ -10,7 +10,7 @@ export default function CustomerForm({ customer, onSave, onClose }: { customer: 
   const [form, setForm] = useState(() => ({
     name: customer?.name || '', apartment: customer?.apartment || '', floor: customer?.floor || '', address: customer?.address || '',
     // Empty for a new customer: the charge then follows the apartment until it is typed by hand.
-    deliveryChargeRate: customer ? String(customer.deliveryChargeRate ?? deliveryRateFor(customer)) : undefined as string | undefined,
+    deliveryChargeRate: customer ? String(withNewRate(customer).deliveryChargeRate) : undefined as string | undefined,
     active: customer?.active ?? true,
   }));
   // Numbers stay as text while typing so a field can be cleared and retyped.
@@ -29,7 +29,7 @@ export default function CustomerForm({ customer, onSave, onClose }: { customer: 
     e.preventDefault(); setBusy(true);
     const list = products.map(p => ({ ...p, dailyQuantity: Number(p.dailyQuantity), unitPrice: Number(p.unitPrice) }));
     const { id: _, ...first } = list[0];
-    const ok = await onSave({ ...form, ...first, products: list, items: items.map(i => ({ ...i, name: i.name.trim(), price: Number(i.price) })), deliveryChargeRate: Number(rate), openingBalance: customer?.openingBalance ?? 0, advanceBalance: customer?.advanceBalance ?? 0, ...(noBill === undefined ? {} : { noBill }) });
+    const ok = await onSave({ ...form, ...first, products: list, items: items.map(i => ({ ...i, name: i.name.trim(), price: Number(i.price) })), deliveryChargeRate: Number(rate), rateSet: true, openingBalance: customer?.openingBalance ?? 0, advanceBalance: customer?.advanceBalance ?? 0, ...(noBill === undefined ? {} : { noBill }) });
     if (!ok) setBusy(false);
   }
   const text = (k: 'name' | 'apartment' | 'floor' | 'address', label: string, required = false) =>
