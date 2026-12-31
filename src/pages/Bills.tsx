@@ -1,22 +1,46 @@
 import { useState } from 'react';
-import { Download, Save, Share2 } from 'lucide-react';
+import { Download, FileText, Save, Share2 } from 'lucide-react';
 import { useRegisters } from '../App';
 import { CustomerCard, Empty, SearchBox } from '../components/ui';
-import { calc, isBilled, matches, productSummary } from '../lib/billing';
-import { billPdf, shareBill } from '../lib/exports';
-import { money, monthKey, monthLabel } from '../lib/format';
+import { calc, flatNo, isBilled, matches, nameFlat, productSummary } from '../lib/billing';
+import { billGreeting, PER_PAGE } from '../lib/billCards';
+import { allBillsPdf, billPdf, shareBill } from '../lib/exports';
+import { daysInMonth, money, monthKey, monthLabel } from '../lib/format';
 import { store } from '../lib/store';
 import type { PageProps } from './common';
 
+/** In the first ten days of a month the bills people want are last month's. */
+const billMonth = (now = new Date()) => monthKey(now.getDate() <= 10 ? new Date(now.getFullYear(), now.getMonth() - 1, 1) : now);
+
 export default function Bills({ customers, mode, actions }: PageProps) {
-  const [month, setMonth] = useState(monthKey()), [open, setOpen] = useState(''), [term, setTerm] = useState('');
+  const [month, setMonth] = useState(() => billMonth()), [open, setOpen] = useState(''), [term, setTerm] = useState('');
   const registers = useRegisters(month, e => actions.notify(e.message));
   const active = customers.filter(c => c.active && isBilled(c)), list = active.filter(c => matches(c, term));
   const attempt = async (task: () => Promise<unknown>) => { try { const m = await task(); if (typeof m === 'string' && m) actions.notify(m); } catch (e) { actions.notify('Failed: ' + (e as Error).message); } };
 
+  const [making, setMaking] = useState('');
+  // Flat order, so printed bills can be handed out door by door.
+  const everyone = active.map(c => ({ customer: c, register: registers?.find(r => r.customerId === c.id) }))
+    .filter(b => calc(b.customer, month, b.register, mode).total > 0)
+    .sort((a, b) => (flatNo(a.customer) || '~').localeCompare(flatNo(b.customer) || '~', 'en', { numeric: true }) || a.customer.name.localeCompare(b.customer.name));
+  const greet = billGreeting(month), lastDay = month === monthKey() ? new Date().getDate() : month > monthKey() ? 0 : daysInMonth(month);
+  const unmarked = everyone.map(b => ({ c: b.customer, days: Array.from({ length: lastDay }, (_, i) => String(i + 1)).filter(d => !b.register?.days?.[d]).length })).filter(x => x.days > 0);
+  const makeAll = (share: boolean) => attempt(async () => {
+    try { return await allBillsPdf(everyone, month, mode, share, (p, n) => setMaking(`Making page ${p} of ${n}…`)); } finally { setMaking(''); }
+  });
+
   return <>
     <h1>Monthly bills</h1>
     <div className="row between"><input type="month" aria-label="Billing month" value={month} onChange={e => { if (e.target.value) { setMonth(e.target.value); setOpen(''); } }} /><span className="pill">{monthLabel(month)}</span></div>
+    {registers && everyone.length > 0 && <section className="card all-bills">
+      <h2>{greet.newYear ? `${greet.lines.join(' ')} bills` : 'All bills together'}</h2>
+      <p>{everyone.length} {everyone.length === 1 ? 'bill' : 'bills'} for {monthLabel(month)} on {Math.ceil(everyone.length / PER_PAGE)} A4 {everyone.length > PER_PAGE ? 'pages' : 'page'}, {PER_PAGE} on each page.</p>
+      {unmarked.length > 0 && <details><summary>{unmarked.length} {unmarked.length === 1 ? 'customer has' : 'customers have'} days not marked</summary>
+        <p>Days not marked are charged as delivered. Mark absent days in Register before you share.</p>
+        <ul>{unmarked.map(x => <li key={x.c.id}>{nameFlat(x.c)}<b>{x.days} {x.days === 1 ? 'day' : 'days'}</b></li>)}</ul></details>}
+      <button className="btn wide gradient" disabled={!!making} onClick={() => void makeAll(false)}><FileText size={18} /> {making || 'Download all bills (A4 PDF)'}</button>
+      <button className="btn wide ghost" disabled={!!making} onClick={() => void makeAll(true)}><Share2 size={17} /> Share all bills PDF</button>
+    </section>}
     <SearchBox value={term} onChange={setTerm} />
     {!registers ? <Empty>Loading register…</Empty> : list.map(c => {
       const r = registers.find(x => x.customerId === c.id), v = calc(c, month, r, mode);

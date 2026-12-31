@@ -309,3 +309,6 @@ main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}m
 .fest-art .ny-jump,.fest-art .ny-arm,.fest-art .ny-burst{transform-box:view-box}.ny-burst{transform-origin:0 0;animation:nyBurst 3.2s ease-out infinite}
 @keyframes nyBurst{0%{opacity:0;transform:scale(.1)}12%{opacity:1}45%{opacity:1;transform:scale(1)}75%,100%{opacity:0;transform:scale(1.18) translateY(5px)}}
 .br-text b{font-size:21px}.br-text small{margin-top:6px;font-size:14px}
+
+.all-bills{display:flex;flex-direction:column;gap:10px;padding:16px}.all-bills p{font-size:14px;color:var(--muted)}.all-bills .btn{width:100%}
+.all-bills details{border-radius:12px;background:var(--tint);padding:0 13px}.all-bills summary{padding:12px 0;font-size:14px;font-weight:700;color:var(--deep);cursor:pointer}.all-bills ul{margin:8px 0 12px;padding:0;list-style:none;max-height:220px;overflow:auto}.all-bills li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:14px;border-top:1px solid var(--line)}

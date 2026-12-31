@@ -1,4 +1,5 @@
-import { address, calc, dayQty, getProducts, isBilled, unitLabel, type DeliveryMode } from './billing';
+import { billImage, billPagePdf, billSheetsPdf, type BillInput } from './billCards';
+import { address, calc, nameFlat, dayQty, getProducts, isBilled, unitLabel, type DeliveryMode } from './billing';
 import { money, monthLabel } from './format';
 import type { Customer, MonthlyRegister } from './types';
 
@@ -15,15 +16,6 @@ function save(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-const billRows = (v: ReturnType<typeof calc>, fmt: (n: number) => string): [string, string][] => [
-  ['Regular milk', fmt(v.regular)],
-  ['Absent credit', '- ' + fmt(v.absent)],
-  [`Extra milk (${v.extraQty})`, fmt(v.extra)],
-  [`Returned (${v.returnedQty})`, '- ' + fmt(v.returned)],
-  ['Delivery charge', fmt(v.delivery)],
-  ...v.items.map(i => [`${i.name} × ${i.qty}`, fmt(i.amount)] as [string, string]),
-];
-
 export function customersCsv(customers: Customer[]) {
   checkDownloads();
   // Quote every cell and neutralise leading =+-@ so spreadsheets don't run them as formulas.
@@ -38,43 +30,26 @@ export function customersCsv(customers: Customer[]) {
 
 export async function billPdf(c: Customer, month: string, register: MonthlyRegister | undefined, mode: DeliveryMode) {
   checkDownloads();
-  const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
-  // The built-in PDF font has no rupee sign, so print "Rs."
-  const rs = (n: number) => money(n).replace('₹', 'Rs. ');
-  const v = calc(c, month, register, mode), pdf = new jsPDF();
-  pdf.setFontSize(18); pdf.text(SHOP, 14, 18);
-  pdf.setFontSize(10); pdf.text(monthLabel(month), 14, 26); pdf.text(c.name, 14, 34); pdf.text(address(c), 14, 40);
-  autoTable(pdf, { startY: 46, head: [['Description', 'Amount']], body: [...billRows(v, rs), ['Total due', rs(v.total)]], headStyles: { fillColor: [53, 94, 29] } });
-  pdf.save(`${fileName(c.name)}-${month}.pdf`);
+  save(await billPagePdf({ customer: c, register }, month, mode), `${fileName(nameFlat(c))}-${month}.pdf`);
 }
 
-/** Draws the bill as an image and opens the phone's share sheet (WhatsApp). */
+/** Every customer's bill on A4 pages, six on a page. Shares the file, or saves it when sharing is not possible. */
+export async function allBillsPdf(bills: BillInput[], month: string, mode: DeliveryMode, share: boolean, onPage: (page: number, pages: number) => void) {
+  checkDownloads();
+  const blob = await billSheetsPdf(bills, month, mode, onPage), name = `Balaji-Milk-Bills-${month}.pdf`;
+  const file = new File([blob], name, { type: 'application/pdf' });
+  if (share && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: `Milk bills - ${monthLabel(month)}` }); return ''; }
+    catch (e) { if ((e as Error).name === 'AbortError') return ''; }
+  }
+  save(blob, name);
+  return share ? 'Bills saved in Downloads. Share the file from there.' : 'Bills saved in Downloads';
+}
+
+/** Opens the phone's share sheet (WhatsApp) with the bill as a picture. */
 export async function shareBill(c: Customer, month: string, register: MonthlyRegister | undefined, mode: DeliveryMode) {
   checkDownloads();
-  const v = calc(c, month, register, mode), products = getProducts(c), rows = billRows(v, money);
-  const canvas = document.createElement('canvas');
-  canvas.width = 900; canvas.height = 560 + products.length * 40 + rows.length * 64 + 130;
-  const x = canvas.getContext('2d')!;
-  const text = (s: string, px: number, py: number, font: string, color: string, align: CanvasTextAlign = 'left', max = 790) => {
-    x.font = `${font} Arial`; x.fillStyle = color; x.textAlign = align; x.fillText(s, px, py, max);
-  };
-  const box = (px: number, py: number, w: number, h: number, color: string) => { x.fillStyle = color; x.fillRect(px, py, w, h); };
-  box(0, 0, canvas.width, canvas.height, '#f1f5ea'); box(0, 0, 900, 180, '#355e1d');
-  text(SHOP, 55, 85, 'bold 46px', '#fff'); text(`Milk bill · ${monthLabel(month)}`, 55, 135, '28px', '#d9ee9f');
-  text(c.name, 55, 250, 'bold 36px', '#1d2b16'); text(address(c), 55, 295, '24px', '#5d6b55');
-  let y = 350;
-  for (const p of products) { text(`${p.brand} ${p.milkType} · ${p.dailyQuantity} ${unitLabel(p.unit, p.dailyQuantity)} daily · ${money(p.unitPrice)}`, 55, y, '24px', '#2f4a20'); y += 40; }
-  box(55, y, 790, 110, '#dfedbf');
-  text('PRESENT DAYS', 85, y + 40, 'bold 22px', '#355e1d'); text('ABSENT DAYS', 500, y + 40, 'bold 22px', '#355e1d');
-  text(String(v.deliveredDays), 85, y + 88, 'bold 36px', '#1d2b16'); text(String(v.absentDays), 500, y + 88, 'bold 36px', '#1d2b16');
-  y += 175;
-  for (const [label, amount] of rows) {
-    box(55, y - 38, 790, 56, '#fff'); text(label, 80, y, '26px', '#2f3d28'); text(amount, 820, y, '26px', '#2f3d28', 'right'); y += 64;
-  }
-  box(55, y - 30, 790, 84, '#355e1d');
-  text('TOTAL DUE', 80, y + 24, 'bold 32px', '#fff'); text(money(v.total), 820, y + 24, 'bold 36px', '#fff', 'right');
-
-  const blob = await new Promise<Blob>((ok, no) => canvas.toBlob(b => (b ? ok(b) : no(new Error('Could not create bill image'))), 'image/png'));
+  const v = calc(c, month, register, mode), blob = await billImage({ customer: c, register }, month, mode);
   const file = new File([blob], `${fileName(c.name)}-${month}-bill.png`, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], title: `Milk bill - ${c.name}` }); }
