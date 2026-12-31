@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Bike, Download, FileText, Save, Share2 } from 'lucide-react';
-import { useRegisters } from '../App';
+import { Bike, ChevronLeft, ChevronRight, Download, FileText, Save, Share2 } from 'lucide-react';
+import { useMonths } from '../App';
 import DeliveryCharges, { KEY as OLD_RATES } from '../components/DeliveryCharges';
 import { CustomerCard, Empty, SearchBox } from '../components/ui';
 import { calc, flatNo, isBilled, matches, nameFlat, productSummary, withNewRate } from '../lib/billing';
@@ -8,14 +8,33 @@ import { billGreeting, PER_PAGE } from '../lib/billCards';
 import { allBillsPdf, billPdf, shareBill } from '../lib/exports';
 import { daysInMonth, money, monthKey, monthLabel } from '../lib/format';
 import { store } from '../lib/store';
+import type { Customer } from '../lib/types';
 import type { PageProps } from './common';
 
 /** In the first ten days of a month the bills people want are last month's. */
 const billMonth = (now = new Date()) => monthKey(now.getDate() <= 10 ? new Date(now.getFullYear(), now.getMonth() - 1, 1) : now);
 
+const step = (month: string, by: number) => { const [y, m] = month.split('-').map(Number); return monthKey(new Date(y, m - 1 + by, 1)); };
+
+/** Month with arrows on both sides; months still to come cannot be billed. */
+function MonthPicker({ label, value, onChange }: { label: string; value: string; onChange: (month: string) => void }) {
+  const now = monthKey();
+  return <div className="month-pick" role="group" aria-label={label}>
+    <button type="button" aria-label="Previous month" onClick={() => onChange(step(value, -1))}><ChevronLeft /></button>
+    <label><strong>{monthLabel(value)}</strong><small>Tap to change</small><input type="month" aria-label={label} value={value} max={now} onClick={e => { try { e.currentTarget.showPicker?.(); } catch { /* opens by itself */ } }} onChange={e => { const m = e.target.value; if (m) onChange(m > now ? now : m); }} /></label>
+    <button type="button" aria-label="Next month" disabled={value >= now} onClick={() => onChange(step(value, 1))}><ChevronRight /></button>
+  </div>;
+}
+
 export default function Bills({ customers, mode, actions }: PageProps) {
   const [month, setMonth] = useState(() => billMonth()), [open, setOpen] = useState(''), [term, setTerm] = useState('');
-  const registers = useRegisters(month, e => actions.notify(e.message));
+  // Customers whose bill is for another month than the one chosen at the top.
+  const [own, setOwn] = useState<Record<string, string>>({});
+  const monthOf = (c: Customer) => own[c.id!] || month;
+  const setOwnMonth = (c: Customer, m?: string) => setOwn(({ [c.id!]: _, ...rest }) => (m && m !== month ? { ...rest, [c.id!]: m } : rest));
+  const loaded = useMonths([month, ...Object.values(own)], e => actions.notify(e.message));
+  const registers = loaded[month];
+  const registerOf = (c: Customer) => loaded[monthOf(c)]?.find(r => r.customerId === c.id);
   // Every amount on this page already uses the new delivery charges.
   const active = customers.map(withNewRate).filter(c => c.active && isBilled(c)), list = active.filter(c => matches(c, term));
   /** Saves the new charges to the customers when bills are made. Not waited for, so bills also work without internet. */
@@ -31,11 +50,12 @@ export default function Bills({ customers, mode, actions }: PageProps) {
 
   const [making, setMaking] = useState(''), [charges, setCharges] = useState(false);
   // Flat order, so printed bills can be handed out door by door.
-  const everyone = active.map(c => ({ customer: c, register: registers?.find(r => r.customerId === c.id) }))
-    .filter(b => calc(b.customer, month, b.register, mode).total > 0)
+  const everyone = active.map(c => ({ customer: c, register: registerOf(c), month: monthOf(c) }))
+    .filter(b => calc(b.customer, b.month, b.register, mode).total > 0)
     .sort((a, b) => (flatNo(a.customer) || '~').localeCompare(flatNo(b.customer) || '~', 'en', { numeric: true }) || a.customer.name.localeCompare(b.customer.name));
-  const greet = billGreeting(month), lastDay = month === monthKey() ? new Date().getDate() : month > monthKey() ? 0 : daysInMonth(month);
-  const unmarked = everyone.map(b => ({ c: b.customer, days: Array.from({ length: lastDay }, (_, i) => String(i + 1)).filter(d => !b.register?.days?.[d]).length })).filter(x => x.days > 0);
+  const greet = billGreeting(month), ready = everyone.every(b => loaded[b.month]), others = everyone.filter(b => b.month !== month);
+  const lastDay = (m: string) => (m === monthKey() ? new Date().getDate() : m > monthKey() ? 0 : daysInMonth(m));
+  const unmarked = everyone.map(b => ({ c: b.customer, days: Array.from({ length: lastDay(b.month) }, (_, i) => String(i + 1)).filter(d => !b.register?.days?.[d]).length })).filter(x => x.days > 0);
   const makeAll = (share: boolean) => attempt(async () => {
     const n = saveRates();
     try { const done = await allBillsPdf(everyone, month, mode, share, (p, n) => setMaking(`Making page ${p} of ${n}…`)); return n ? `${done ? done + '. ' : ''}Delivery charges updated for ${n} ${n === 1 ? 'customer' : 'customers'}` : done; } finally { setMaking(''); }
@@ -43,29 +63,35 @@ export default function Bills({ customers, mode, actions }: PageProps) {
 
   return <>
     <h1>Monthly bills</h1>
-    <div className="row between"><input type="month" aria-label="Billing month" value={month} onChange={e => { if (e.target.value) { setMonth(e.target.value); setOpen(''); } }} /><span className="pill">{monthLabel(month)}</span></div>
+    <section className="card month-card"><h2>Month for all bills</h2>
+      <MonthPicker label="Month for all bills" value={month} onChange={m => { setMonth(m); setOwn(o => Object.fromEntries(Object.entries(o).filter(([, x]) => x !== m))); }} />
+      <p>{month === monthKey() && new Date().getDate() < daysInMonth(month) ? 'This month is not finished. Bills count the full month.' : `Every bill shows ${monthLabel(month)} and its milk.`}</p></section>
     {registers && everyone.length > 0 && <section className="card all-bills">
       <h2>{greet.newYear ? `${greet.lines.join(' ')} bills` : 'All bills together'}</h2>
       <p>{everyone.length} {everyone.length === 1 ? 'bill' : 'bills'} for {monthLabel(month)} on {Math.ceil(everyone.length / PER_PAGE)} A4 {everyone.length > PER_PAGE ? 'pages' : 'page'}, {PER_PAGE} on each page. Delivery charge: Shilpi ₹30, others ₹40 for each packet.</p>
+      {others.length > 0 && <div className="other-months"><b>Different month</b>{others.map(b => <span key={b.customer.id}>{nameFlat(b.customer)}: {monthLabel(b.month)}</span>)}
+        <button type="button" className="btn text small" onClick={() => setOwn({})}>Use {monthLabel(month)} for all</button></div>}
       {unmarked.length > 0 && <details><summary>{unmarked.length} {unmarked.length === 1 ? 'customer has' : 'customers have'} days not marked</summary>
         <p>Days not marked are charged as delivered. Mark absent days in Register before you share.</p>
         <ul>{unmarked.map(x => <li key={x.c.id}>{nameFlat(x.c)}<b>{x.days} {x.days === 1 ? 'day' : 'days'}</b></li>)}</ul></details>}
-      <button className="btn wide gradient" disabled={!!making} onClick={() => void makeAll(false)}><FileText size={18} /> {making || 'Download all bills (A4 PDF)'}</button>
-      <button className="btn wide ghost" disabled={!!making} onClick={() => void makeAll(true)}><Share2 size={17} /> Share all bills PDF</button>
+      <button className="btn wide gradient" disabled={!!making || !ready} onClick={() => void makeAll(false)}><FileText size={18} /> {making || 'Download all bills (A4 PDF)'}</button>
+      <button className="btn wide ghost" disabled={!!making || !ready} onClick={() => void makeAll(true)}><Share2 size={17} /> Share all bills PDF</button>
       <button className="btn wide ghost" onClick={() => setCharges(true)}><Bike size={18} /> Check delivery charges</button>
     </section>}
     {charges && <DeliveryCharges customers={customers} mode={mode} actions={actions} onClose={() => setCharges(false)} />}
     <SearchBox value={term} onChange={setTerm} />
     {!registers ? <Empty>Loading register…</Empty> : list.map(c => {
-      const r = registers.find(x => x.customerId === c.id), v = calc(c, month, r, mode);
+      const billFor = monthOf(c), r = registerOf(c), v = calc(c, billFor, r, mode), wait = !loaded[billFor];
       const lines: [string, string][] = [['Regular milk', money(v.regular)], ['Absent credit', '− ' + money(v.absent)], [`Extra milk (${v.extraQty})`, money(v.extra)], [`Returned (${v.returnedQty})`, '− ' + money(v.returned)], ['Delivery charge', money(v.delivery)], ...v.items.map(i => [`${i.name} × ${i.qty}`, money(i.amount)] as [string, string])];
       return <CustomerCard key={c.id} c={c} sub={productSummary(c)} open={open === c.id} onToggle={() => setOpen(open === c.id ? '' : c.id!)}
-        right={<span className="due"><strong>{money(v.total)}</strong><small>due</small></span>}>
+        right={<span className="due"><strong>{money(v.total)}</strong><small>{own[c.id!] ? monthLabel(billFor) : 'due'}</small></span>}>
+        <h3 className="own-month">Month on this bill</h3>
+        <MonthPicker label={`Month on the bill of ${c.name}`} value={billFor} onChange={m => setOwnMonth(c, m)} />
         <p className="hint">{v.deliveredDays} present days · {v.absentDays} absent days</p>
         <dl>{lines.map(([k, a]) => <div className="contents" key={k}><dt>{k}</dt><dd>{a}</dd></div>)}<dt className="total">Total due</dt><dd className="total">{money(v.total)}</dd></dl>
-        <button className="btn wide" onClick={() => void attempt(() => { saveRates(); return shareBill(c, month, r, mode); })}><Share2 size={17} /> Share bill on WhatsApp</button>
-        <div className="row"><button className="btn ghost small grow" onClick={() => void attempt(() => { saveRates(); return billPdf(c, month, r, mode); })}><Download size={15} /> PDF</button>
-          <button className="btn ghost small grow" onClick={() => void attempt(async () => (await store.saveBill({ customerId: c.id!, customerName: c.name, month, ...v })) ? 'Draft bill saved' : 'A bill already exists for this month')}><Save size={15} /> Save draft bill</button></div>
+        <button className="btn wide" disabled={wait} onClick={() => void attempt(() => { saveRates(); return shareBill(c, billFor, r, mode); })}><Share2 size={17} /> Share {monthLabel(billFor)} bill</button>
+        <div className="row"><button className="btn ghost small grow" disabled={wait} onClick={() => void attempt(() => { saveRates(); return billPdf(c, billFor, r, mode); })}><Download size={15} /> PDF</button>
+          <button className="btn ghost small grow" disabled={wait} onClick={() => void attempt(async () => (await store.saveBill({ customerId: c.id!, customerName: c.name, month: billFor, ...v })) ? 'Draft bill saved' : 'A bill already exists for this month')}><Save size={15} /> Save draft bill</button></div>
       </CustomerCard>;
     })}
     {registers && !list.length && <Empty>{term ? 'No matching bills.' : 'No customers to bill yet.'}</Empty>}

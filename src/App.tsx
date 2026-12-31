@@ -44,6 +44,17 @@ export function useRegisters(month: string, fail: (e: Error) => void) {
   return state?.month === month ? state.rows : undefined;
 }
 
+/** Live registers of several months at once; a month is missing until it has loaded. */
+export function useMonths(months: string[], fail: (e: Error) => void) {
+  const [state, setState] = useState<Record<string, MonthlyRegister[]>>({});
+  const key = [...new Set(months)].sort().join();
+  useEffect(() => {
+    const stops = key.split(',').filter(Boolean).map(m => store.registers(m, rows => setState(s => ({ ...s, [m]: rows })), fail));
+    return () => stops.forEach(stop => stop());
+  }, [key]);
+  return state;
+}
+
 function HomeSkeleton() {
   return <div className="skeleton-page" role="status" aria-label="Loading">
     <div className="skeleton top" /><div className="skeleton hero" />

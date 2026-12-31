@@ -9,7 +9,8 @@ import type { Customer, MonthlyRegister } from './types';
 const W = 955, H = 912, HEAD = 290;
 export const PER_PAGE = 6;
 const FONT = "'Plus Jakarta Sans', Arial, sans-serif";
-export interface BillInput { customer: Customer; register?: MonthlyRegister }
+/** month: only when this customer's bill is for another month than the rest of the sheet. */
+export interface BillInput { customer: Customer; register?: MonthlyRegister; month?: string }
 
 /** December bills wish the new year; other months use a festival of that day, or a thank you. */
 export function billGreeting(month: string): { lines: string[]; wish: string; newYear: boolean } {
@@ -27,8 +28,8 @@ async function art() {
   return { newYear, rider };
 }
 
-function drawBill(g: CanvasRenderingContext2D, left: number, top: number, { customer: c, register }: BillInput, month: string, mode: DeliveryMode, pics: Awaited<ReturnType<typeof art>>) {
-  const v = calc(c, month, register, mode), greet = billGreeting(month);
+function drawBill(g: CanvasRenderingContext2D, left: number, top: number, { customer: c, register, month: own }: BillInput, sheetMonth: string, mode: DeliveryMode, pics: Awaited<ReturnType<typeof art>>) {
+  const month = own || sheetMonth, v = calc(c, month, register, mode), greet = billGreeting(month);
   const text = (s: string, x: number, y: number, size: number, weight: number, color: string, align: CanvasTextAlign = 'left', max = W) => {
     g.fillStyle = color; g.textAlign = align; g.textBaseline = 'alphabetic';
     let px = size; g.font = `${weight} ${px}px ${FONT}`;
