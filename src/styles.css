@@ -267,3 +267,38 @@ main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}m
 .fest-art .twinkle{transform-box:fill-box;transform-origin:center;animation:puff 1.2s ease-in-out infinite alternate}
 .blink{animation:blink 1s ease-in-out infinite alternate}@keyframes blink{from{opacity:.35}}
 @media(prefers-reduced-motion:reduce){.banner.fest *{animation:none!important}.fire b{opacity:1;transform:translateY(-25px)}}
+
+/* Home slides */
+.carousel{position:relative;min-width:0}
+.car-track{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px}.car-track::-webkit-scrollbar{display:none}
+.car-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex}.car-slide>*{flex:1;min-width:0;border-radius:22px}
+.car-slide:not(.on) *,.car-slide:not(.on) *::before,.car-slide:not(.on) *::after{animation:none!important}
+.car-dots{display:flex;justify-content:center;margin-bottom:-8px}.car-dots button{display:grid;place-items:center;min-width:28px;height:30px;padding:0 4px;border:0;background:none}
+.car-dots i{display:block;width:8px;height:8px;border-radius:9px;background:var(--muted);opacity:.45;transition:width .3s,opacity .3s,background .3s}.car-dots .on i{width:24px;background:var(--gtext);opacity:1}
+.slide-card{position:relative;overflow:hidden;min-height:196px}
+/* slide: milk delivery */
+.deliver{display:flex;flex-direction:column;background:linear-gradient(180deg,#cfe89a,#eff8d3 70%)}
+.dl-text{position:relative;z-index:3;padding:14px 16px 0}.dl-text strong{display:block;font-size:19px;line-height:1.2;color:#2c5119}.dl-text small{display:block;margin-top:2px;font-size:13px;font-weight:700;color:#b8420f}
+.dl-scene{position:relative;flex:1;min-height:138px;container-type:inline-size}
+.dl-hill{position:absolute;left:-10%;right:-10%;bottom:14px;height:62px;border-radius:50% 50% 0 0/100% 100% 0 0;background:#b4d873}
+.dl-home{position:absolute;right:8px;bottom:14px;width:122px;height:122px}
+.dl-road{position:absolute;left:0;right:0;bottom:0;height:22px;background:#4a6b33}.dl-road::after{content:'';position:absolute;left:0;right:0;top:10px;height:3px;background:repeating-linear-gradient(90deg,#fff 0 16px,transparent 16px 30px)}
+.dl-bike{position:absolute;left:0;bottom:4px;width:98px;transform:translateX(calc(100cqw - 262px));z-index:2}.dl-bike img{display:block;width:100%}
+.dl-bottle{position:absolute;left:0;bottom:44px;width:13px;transform:translate(calc(100cqw - 92px),0);z-index:2}.dl-bottle svg{display:block;width:100%}
+.dl-thanks{position:absolute;right:10px;bottom:126px;padding:4px 10px;border-radius:12px 12px 2px 12px;background:#fff;color:#355e1d;font-size:12px;font-weight:800;box-shadow:0 2px 8px #355e1d33;z-index:3}
+.on .dl-bike{animation:dlBike 6.5s linear infinite}.on .dl-bike img{animation:bump .3s ease-in-out infinite alternate}
+@keyframes dlBike{0%{transform:translateX(-110px);animation-timing-function:cubic-bezier(.2,.6,.3,1)}30%,72%{transform:translateX(calc(100cqw - 262px));animation-timing-function:cubic-bezier(.6,0,.9,.6)}100%{transform:translateX(calc(100cqw + 20px))}}
+.on .dl-bottle{animation:dlBottle 6.5s linear infinite}
+@keyframes dlBottle{0%,34%{opacity:0;transform:translate(calc(100cqw - 176px),-22px) scale(.7)}37%{opacity:1;transform:translate(calc(100cqw - 172px),-30px) scale(1.15);animation-timing-function:ease-out}43%{transform:translate(calc(100cqw - 132px),-58px) scale(1.15) rotate(12deg);animation-timing-function:ease-in}50%,100%{opacity:1;transform:translate(calc(100cqw - 92px),0) scale(1)}}
+.on .dl-thanks{animation:dlThanks 6.5s ease both infinite}
+@keyframes dlThanks{0%,51%{opacity:0;transform:scale(.4)}56%{opacity:1;transform:scale(1.08)}59%,92%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+.on .dl-person{animation:dlJoy 6.5s ease-in-out infinite}@keyframes dlJoy{0%,50%,66%,100%{transform:translateY(0)}54%,62%{transform:translateY(-4px)}58%{transform:translateY(0)}}
+/* slide: shop name */
+.brand{display:grid;place-items:center;text-align:center;background:linear-gradient(135deg,#1d3a12,#355e1d 50%,#5c8526)}
+.br-text{position:relative;z-index:2;padding:16px 14px 46px}.br-text strong{display:block;font:800 clamp(27px,8.6vw,40px)/1.05 var(--head);letter-spacing:-.03em;color:#fff}.br-text strong span{display:inline-block;margin:0 .1em}.br-text strong span:last-child{color:#d6f08c}
+.br-text b{display:block;margin-top:9px;font-size:18px;color:#ffd98a;text-wrap:balance}.br-text small{display:block;margin-top:3px;font-size:13px;font-weight:600;color:#f1f7d8}
+.on .br-text strong span{animation:brWord .6s cubic-bezier(.3,1.5,.5,1) both}@keyframes brWord{from{opacity:0;transform:translateY(24px) scale(.8)}}
+.on .br-text b{animation:brWord .6s .75s cubic-bezier(.3,1.3,.5,1) both}.on .br-text small{animation:brWord .5s 1s ease both}
+.br-milk{position:absolute;left:0;bottom:-1px;width:200%;height:42px;fill:#fff}.br-milk .far{fill:#d9efa6}.on .br-milk{animation:brMilk 7s linear infinite}@keyframes brMilk{to{transform:translateX(-25%)}}
+.br-drop{position:absolute;top:0;width:11px;height:11px;border-radius:0 50% 50% 50%;background:#fff;opacity:0}.on .br-drop{animation:brDrop 2.8s ease-in infinite}@keyframes brDrop{0%{opacity:0;transform:translateY(-14px) rotate(45deg)}15%,85%{opacity:.9}100%{opacity:0;transform:translateY(170px) rotate(45deg)}}
+@media(prefers-reduced-motion:reduce){.slide-card *{animation:none!important}}

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { festivalNow } from '../lib/festivals';
+import Carousel from './Carousel';
+import { BrandSlide, DeliverySlide } from './HomeSlides';
 import FestivalBanner from './FestivalBanner';
 import { partOf, type Part } from '../lib/daypart';
 import rider from '../assets/rider.png';
@@ -24,8 +26,11 @@ export default function HomeBanner({ ready, done, total, onOpen }: { ready: bool
   const [hello, line1, line2] = TEXT[part];
   const all = ready && total > 0 && done >= total;
   const progress = !ready ? 'Loading today…' : all ? `All ${total} marked today ✓` : `${done} of ${total} marked today`;
-  if (fest) return <FestivalBanner festival={fest.festival} startsAt={fest.startsAt} onEnd={refresh} progress={progress} all={all} onOpen={onOpen} />;
-  return <section className={`banner sky-${part}`}>
+  // The day before, greet in advance; on the day itself, with the festival's own words.
+  const wish = fest && (fest.startsAt ? /^(Happy|Merry|Eid)/.test(fest.festival.hi) ? `Advance ${fest.festival.hi}` : fest.festival.eve : fest.festival.hi);
+  const first = fest
+    ? <FestivalBanner festival={fest.festival} startsAt={fest.startsAt} onEnd={refresh} progress={progress} all={all} onOpen={onOpen} />
+    : <section className={`banner sky-${part}`}>
     <i className="orb" aria-hidden="true" />
     <span className="rider"><img src={rider} alt="Milk delivery rider on a scooter" /></span>
     <div className="banner-text"><small>{hello}</small><h1>{line1}<br /><em>{line2}</em></h1>
@@ -33,4 +38,9 @@ export default function HomeBanner({ ready, done, total, onOpen }: { ready: bool
       <span className="day-bar" aria-hidden="true"><b style={{ width: `${ready && total ? Math.round(done / total * 100) : 0}%` }} /></span>
       <button className="cta" onClick={onOpen}>{all ? 'VIEW REGISTER' : 'DELIVER NOW'}</button></div>
   </section>;
+  return <Carousel label="Greetings">
+    {first}
+    <DeliverySlide greeting={wish || `${hello}! Pure and on time`} />
+    <BrandSlide greeting={wish || hello} note={fest ? fest.festival.note : 'Pure milk, happy homes'} />
+  </Carousel>;
 }
