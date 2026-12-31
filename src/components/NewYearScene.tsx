@@ -1,10 +1,10 @@
 /** Original little crowd watching the fireworks and waiting for the new year. */
 type Look = { x: number; s: number; skin: string; hair: string; top: string; legs: string; hat?: string; long?: boolean; hold?: 'milk' | 'flag'; d: number };
 const PEOPLE: Look[] = [
-  { x: 27, s: .92, skin: '#c98a5e', hair: '#2b1a10', top: '#e8561f', legs: '#23364f', hat: '#ffd23f', hold: 'milk', d: 0 },
-  { x: 66, s: 1, skin: '#e8b48a', hair: '#3b2414', top: '#ffc34d', legs: '#7a2f55', long: true, d: .35 },
-  { x: 104, s: .66, skin: '#d79a6c', hair: '#2b1a10', top: '#8fd14f', legs: '#3b4f8a', hat: '#ff7fa3', hold: 'flag', d: .15 },
-  { x: 137, s: .95, skin: '#b87a50', hair: '#1d120b', top: '#5bb7e0', legs: '#33302e', d: .55 },
+  { x: 35, s: .88, skin: '#c98a5e', hair: '#2b1a10', top: '#e8561f', legs: '#23364f', hat: '#ffd23f', hold: 'milk', d: 0 },
+  { x: 72, s: .98, skin: '#e8b48a', hair: '#3b2414', top: '#ffc34d', legs: '#7a2f55', long: true, d: .35 },
+  { x: 107, s: .66, skin: '#d79a6c', hair: '#2b1a10', top: '#8fd14f', legs: '#3b4f8a', hat: '#ff7fa3', hold: 'flag', d: .15 },
+  { x: 138, s: .92, skin: '#b87a50', hair: '#1d120b', top: '#5bb7e0', legs: '#33302e', d: .55 },
 ];
 
 function Person({ x, s, skin, hair, top, legs, hat, long, hold, d }: Look) {
