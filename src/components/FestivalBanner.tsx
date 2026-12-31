@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import NewYearScene from './NewYearScene';
 import type { Festival, Scene } from '../lib/festivals';
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -44,16 +45,10 @@ function Art({ scene }: { scene: Scene }) {
   }
 }
 
-function Fireworks() {
-  const rays = Array.from({ length: 12 }, (_, i) => i * 30);
-  return <>{([[34, 34, '#ffd98a', 0], [76, 22, '#b4df58', .8], [66, 66, '#ff9a5c', 1.6], [22, 76, '#fff3c4', 2.4]] as const).map(([x, y, c, d], i) => <span key={i} className="fire" style={{ left: `${x}%`, top: `${y}%`, color: c }}>
-    {rays.map(a => <i key={a} style={{ transform: `rotate(${a}deg)` }}><b style={{ animationDelay: `${d}s` }} /></i>)}</span>)}</>;
-}
-
 /** Takes the place of the rider banner on a festival and on the day before it. */
 export default function FestivalBanner({ festival, startsAt, onEnd, progress, all, onOpen }: { festival: Festival; startsAt?: number; onEnd: () => void; progress: string; all: boolean; onOpen: () => void }) {
-  return <section className="banner fest" aria-label={startsAt ? festival.eve : festival.hi}>
-    <span className="fest-art" aria-hidden="true">{festival.scene === 'fireworks' ? <Fireworks /> : <svg viewBox="0 0 144 144"><Art scene={festival.scene} /></svg>}</span>
+  return <section className={`banner fest ${festival.scene}`} aria-label={startsAt ? festival.eve : festival.hi}>
+    <span className="fest-art" aria-hidden="true">{festival.scene === 'fireworks' ? <NewYearScene /> : <svg viewBox="0 0 144 144"><Art scene={festival.scene} /></svg>}</span>
     <div className="banner-text"><small>{startsAt ? 'Starting soon' : 'From Balaji Milk Delivery'}</small>
       <h1>{startsAt ? festival.eve : festival.hi}</h1>
       {startsAt ? <Countdown to={startsAt} onEnd={onEnd} /> : <p className="fest-note">{festival.note}</p>}

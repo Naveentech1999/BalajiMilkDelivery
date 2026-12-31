@@ -4,7 +4,7 @@ import Carousel from './Carousel';
 import { BrandSlide, DeliverySlide } from './HomeSlides';
 import FestivalBanner from './FestivalBanner';
 import { partOf, type Part } from '../lib/daypart';
-import rider from '../assets/rider.png';
+import rider from '../assets/rider-cut.webp';
 
 const TEXT: Record<Part, [string, string, string]> = {
   morning: ['Good morning', 'Fresh milk', 'every morning!'],
@@ -28,7 +28,7 @@ export default function HomeBanner({ ready, done, total, onOpen }: { ready: bool
   const progress = !ready ? 'Loading today…' : all ? `All ${total} marked today ✓` : `${done} of ${total} marked today`;
   // The day before, greet in advance; on the day itself, with the festival's own words.
   const wish = fest && (fest.startsAt ? /^(Happy|Merry|Eid)/.test(fest.festival.hi) ? `Advance ${fest.festival.hi}` : fest.festival.eve : fest.festival.hi);
-  const first = fest
+  const main = fest
     ? <FestivalBanner festival={fest.festival} startsAt={fest.startsAt} onEnd={refresh} progress={progress} all={all} onOpen={onOpen} />
     : <section className={`banner sky-${part}`}>
     <i className="orb" aria-hidden="true" />
@@ -39,8 +39,8 @@ export default function HomeBanner({ ready, done, total, onOpen }: { ready: bool
       <button className="cta" onClick={onOpen}>{all ? 'VIEW REGISTER' : 'DELIVER NOW'}</button></div>
   </section>;
   return <Carousel label="Greetings">
-    {first}
+    <BrandSlide greeting={wish || `${hello}! Pure milk, happy homes`} />
     <DeliverySlide greeting={wish || `${hello}! Pure and on time`} />
-    <BrandSlide greeting={wish || hello} note={fest ? fest.festival.note : 'Pure milk, happy homes'} />
+    {main}
   </Carousel>;
 }

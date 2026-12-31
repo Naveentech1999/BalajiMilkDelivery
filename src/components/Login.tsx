@@ -40,7 +40,7 @@ export default function Login() {
 
   return <main className="login">
     <div className="login-art">
-      <div className="login-brand"><Wordmark /><p>Fresh milk,<br />right at your door.</p></div>
+      <div className="login-brand"><Wordmark /><p>Fresh Milk Delivered</p></div>
       <video src={rider} autoPlay muted loop playsInline aria-label="Milk delivery rider waving" />
     </div>
     <form className="login-form" onSubmit={submit} noValidate>

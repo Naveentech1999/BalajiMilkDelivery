@@ -1,4 +1,4 @@
-import rider from '../assets/rider.png';
+import rider from '../assets/rider-cut.webp';
 
 const Bottle = () => <svg viewBox="0 0 16 30" aria-hidden="true"><path d="M5 1h6v5q4 3 4 8v12q0 3-3 3H4q-3 0-3-3V14q0-5 4-8z" fill="#fff" stroke="#5c8526" strokeWidth="1.6" /><path d="M4.5 0h7v4h-7z" fill="#e8561f" /><path d="M4 17h8v5H4z" fill="#8cbc3c" /></svg>;
 
@@ -23,12 +23,12 @@ export function DeliverySlide({ greeting }: { greeting: string }) {
   </div>;
 }
 
-/** The shop name in large letters, with today's greeting under it. */
-export function BrandSlide({ greeting, note }: { greeting: string; note: string }) {
+/** The shop name in large letters, with the tagline and today's greeting under it. */
+export function BrandSlide({ greeting }: { greeting: string }) {
   return <div className="slide-card brand">
     <div className="br-text"><strong aria-label="Balaji Milk Delivery">{['Balaji', 'Milk', 'Delivery'].map((w, i) => <span key={w} aria-hidden="true" style={{ animationDelay: `${.1 + i * .18}s` }}>{w} </span>)}</strong>
-      <b>{greeting}</b><small>{note}</small></div>
+      <b>Fresh Milk Delivered</b><small>{greeting}</small></div>
     <svg className="br-milk" viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path className="far" d="M0 26q50-18 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v34H0z" /><path d="M0 34q50 18 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0v26H0z" /></svg>
-    {[14, 82, 90, 7].map((x, i) => <i key={x} className="br-drop" style={{ left: `${x}%`, animationDelay: `${i * .7}s` }} />)}
+    {[3, 94, 90, 7].map((x, i) => <i key={x} className="br-drop" style={{ left: `${x}%`, animationDelay: `${i * .7}s` }} />)}
   </div>;
 }

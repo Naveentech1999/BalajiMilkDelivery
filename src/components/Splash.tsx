@@ -5,6 +5,6 @@ export default function Splash() {
     {/* plays once: the clip itself rides in from the left and out to the right */}
     <video src={rider} autoPlay muted playsInline />
     <h1><Wordmark /></h1>
-    <p>Fresh milk, delivered daily</p>
+    <p>Fresh Milk Delivered</p>
   </div>;
 }
