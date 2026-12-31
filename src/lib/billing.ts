@@ -53,6 +53,11 @@ export const noBillByName = (c: Named) => paysDaily(c) || [c.name, c.apartment, 
 /** Customers without a bill still count in today's milk sales. */
 export const isBilled = (c: Customer) => !(c.noBill ?? noBillByName(c));
 
+/** Delivery charge for each daily packet: Shilpi flats pay less than everyone else. */
+export const SHILPI_RATE = 30, OTHER_RATE = 40;
+export const inShilpi = (c: Pick<Customer, 'apartment' | 'floor' | 'address'>) => [c.apartment, c.floor, c.address].some(v => /shil+pi/i.test(v || ''));
+export const deliveryRateFor = (c: Pick<Customer, 'apartment' | 'floor' | 'address'>) => (inShilpi(c) ? SHILPI_RATE : OTHER_RATE);
+
 export function calc(c: Customer, month: string, register?: MonthlyRegister, mode: DeliveryMode = 'monthly') {
   const products = getProducts(c);
   let absentDays = 0, deliveredDays = 0, extra = 0, returned = 0, extraQty = 0, returnedQty = 0;

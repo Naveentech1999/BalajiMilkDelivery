@@ -17,6 +17,8 @@ export interface Store {
   registers(month: string, next: (rows: MonthlyRegister[]) => void, fail: (e: Error) => void): () => void;
   registersOnce(month: string): Promise<MonthlyRegister[]>;
   saveCustomer(data: Partial<Customer>, id?: string): Promise<void>;
+  /** Saves a new delivery charge for each customer id. */
+  setDeliveryRates(rates: Record<string, number>): Promise<void>;
   deleteCustomer(id: string): Promise<void>;
   setDay(customerId: string, month: string, day: string, entry: DayEntry): Promise<void>;
   addPayment(p: Omit<Payment, 'id'>): Promise<void>;

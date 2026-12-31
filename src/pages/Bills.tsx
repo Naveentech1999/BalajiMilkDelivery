@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Download, FileText, Save, Share2 } from 'lucide-react';
+import { Bike, Download, FileText, Save, Share2 } from 'lucide-react';
 import { useRegisters } from '../App';
+import DeliveryCharges from '../components/DeliveryCharges';
 import { CustomerCard, Empty, SearchBox } from '../components/ui';
 import { calc, flatNo, isBilled, matches, nameFlat, productSummary } from '../lib/billing';
 import { billGreeting, PER_PAGE } from '../lib/billCards';
@@ -18,7 +19,7 @@ export default function Bills({ customers, mode, actions }: PageProps) {
   const active = customers.filter(c => c.active && isBilled(c)), list = active.filter(c => matches(c, term));
   const attempt = async (task: () => Promise<unknown>) => { try { const m = await task(); if (typeof m === 'string' && m) actions.notify(m); } catch (e) { actions.notify('Failed: ' + (e as Error).message); } };
 
-  const [making, setMaking] = useState('');
+  const [making, setMaking] = useState(''), [charges, setCharges] = useState(false);
   // Flat order, so printed bills can be handed out door by door.
   const everyone = active.map(c => ({ customer: c, register: registers?.find(r => r.customerId === c.id) }))
     .filter(b => calc(b.customer, month, b.register, mode).total > 0)
@@ -40,7 +41,9 @@ export default function Bills({ customers, mode, actions }: PageProps) {
         <ul>{unmarked.map(x => <li key={x.c.id}>{nameFlat(x.c)}<b>{x.days} {x.days === 1 ? 'day' : 'days'}</b></li>)}</ul></details>}
       <button className="btn wide gradient" disabled={!!making} onClick={() => void makeAll(false)}><FileText size={18} /> {making || 'Download all bills (A4 PDF)'}</button>
       <button className="btn wide ghost" disabled={!!making} onClick={() => void makeAll(true)}><Share2 size={17} /> Share all bills PDF</button>
+      <button className="btn wide ghost" onClick={() => setCharges(true)}><Bike size={18} /> Update delivery charges</button>
     </section>}
+    {charges && <DeliveryCharges customers={customers} mode={mode} actions={actions} onClose={() => setCharges(false)} />}
     <SearchBox value={term} onChange={setTerm} />
     {!registers ? <Empty>Loading register…</Empty> : list.map(c => {
       const r = registers.find(x => x.customerId === c.id), v = calc(c, month, r, mode);

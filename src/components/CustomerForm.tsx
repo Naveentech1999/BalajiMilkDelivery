@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { BRANDS, getItems, getProducts, noBillByName } from '../lib/billing';
+import { BRANDS, deliveryRateFor, getItems, getProducts, noBillByName } from '../lib/billing';
 import type { Customer, ExtraItem, MilkProduct } from '../lib/types';
 import { Field, Sheet } from './ui';
 
@@ -9,7 +9,8 @@ const newProduct = (): MilkProduct => ({ id: 'product-' + Date.now(), brand: 'He
 export default function CustomerForm({ customer, onSave, onClose }: { customer: Customer | null; onSave: (data: Partial<Customer>) => Promise<boolean>; onClose: () => void }) {
   const [form, setForm] = useState(() => ({
     name: customer?.name || '', apartment: customer?.apartment || '', floor: customer?.floor || '', address: customer?.address || '',
-    deliveryChargeRate: String(customer?.deliveryChargeRate ?? 30),
+    // Empty for a new customer: the charge then follows the apartment until it is typed by hand.
+    deliveryChargeRate: customer ? String(customer.deliveryChargeRate ?? deliveryRateFor(customer)) : undefined as string | undefined,
     active: customer?.active ?? true,
   }));
   // Numbers stay as text while typing so a field can be cleared and retyped.
@@ -19,6 +20,7 @@ export default function CustomerForm({ customer, onSave, onClose }: { customer: 
   const setItem = (id: string, k: keyof ExtraItem, v: string) => setItems(list => list.map(i => (i.id === id ? { ...i, [k]: v } : i)));
   // Left unset until the box is tapped, so the name rule (watchman, KBR 1, KBR 2) applies.
   const [noBill, setNoBill] = useState(customer?.noBill);
+  const rate = form.deliveryChargeRate ?? String(deliveryRateFor(form));
   const set = (k: string, v: string | boolean) => setForm(f => ({ ...f, [k]: v }));
   const setProduct = (id: string, k: string, v: string) => setProducts(list => list.map(p => (p.id === id ? { ...p, [k]: v } : p)));
   const toText = (p: MilkProduct) => ({ ...p, dailyQuantity: String(p.dailyQuantity), unitPrice: String(p.unitPrice) });
@@ -27,7 +29,7 @@ export default function CustomerForm({ customer, onSave, onClose }: { customer: 
     e.preventDefault(); setBusy(true);
     const list = products.map(p => ({ ...p, dailyQuantity: Number(p.dailyQuantity), unitPrice: Number(p.unitPrice) }));
     const { id: _, ...first } = list[0];
-    const ok = await onSave({ ...form, ...first, products: list, items: items.map(i => ({ ...i, name: i.name.trim(), price: Number(i.price) })), deliveryChargeRate: Number(form.deliveryChargeRate), openingBalance: customer?.openingBalance ?? 0, advanceBalance: customer?.advanceBalance ?? 0, ...(noBill === undefined ? {} : { noBill }) });
+    const ok = await onSave({ ...form, ...first, products: list, items: items.map(i => ({ ...i, name: i.name.trim(), price: Number(i.price) })), deliveryChargeRate: Number(rate), openingBalance: customer?.openingBalance ?? 0, advanceBalance: customer?.advanceBalance ?? 0, ...(noBill === undefined ? {} : { noBill }) });
     if (!ok) setBusy(false);
   }
   const text = (k: 'name' | 'apartment' | 'floor' | 'address', label: string, required = false) =>
@@ -57,7 +59,7 @@ export default function CustomerForm({ customer, onSave, onClose }: { customer: 
         </div>
         <button type="button" className="btn text danger small" onClick={() => setItems(l => l.filter(x => x.id !== item.id))}><Trash2 size={14} /> Remove</button>
       </fieldset>)}
-      <div className="grid2"><Field label="Delivery charge per unit (₹)"><input type="number" step="0.01" min="0" required inputMode="decimal" value={form.deliveryChargeRate} onChange={e => set('deliveryChargeRate', e.target.value)} /></Field>
+      <div className="grid2"><Field label="Delivery charge per unit (₹)"><input type="number" step="0.01" min="0" required inputMode="decimal" value={rate} onChange={e => set('deliveryChargeRate', e.target.value)} /></Field>
         <label className="check"><input type="checkbox" checked={form.active} onChange={e => set('active', e.target.checked)} /> Active subscription</label>
         <label className="check"><input type="checkbox" checked={noBill ?? noBillByName(form)} onChange={e => setNoBill(e.target.checked)} /> No bill (only today sales)</label></div>
       <footer><button type="button" className="btn ghost" onClick={onClose}>Cancel</button><button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Save customer'}</button></footer>
