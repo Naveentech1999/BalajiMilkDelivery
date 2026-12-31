@@ -53,6 +53,14 @@ function HomeSkeleton() {
 }
 
 function Main({ email }: { email: string }) {
+  // The register, milk boxes and bills move to the new date by themselves at midnight.
+  const [, setDay] = useState(dateKey());
+  useEffect(() => {
+    const check = () => setDay(dateKey());
+    const t = setInterval(check, 5000);
+    document.addEventListener('visibilitychange', check);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', check); };
+  }, []);
   const [page, setPage] = useState<Page>('dashboard');
   const [customers, setCustomers] = useState<Customer[]>();
   const [customerLoadError, setCustomerLoadError] = useState('');

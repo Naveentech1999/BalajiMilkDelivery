@@ -241,3 +241,29 @@ main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}m
 @keyframes float{from{transform:translateY(1.5px)}to{transform:translateY(-3px)}}
 .tabs button.active svg{animation:tabPop .4s cubic-bezier(.3,1.6,.5,1)}
 @keyframes tabPop{from{transform:scale(.7) translateY(5px)}}
+
+/* Festival banner: same place and size as the rider banner, always on green */
+.asleep *{animation-play-state:paused!important}
+.banner.fest{position:relative;min-height:182px;background:linear-gradient(120deg,#1d3a12 0%,#355e1d 55%,#5c8526 100%)}
+.fest-art{position:relative;width:40%;flex:none;align-self:stretch;min-height:150px}.fest-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.banner.fest .banner-text small{color:#d9efa6}.banner.fest .banner-text h1{font-size:24px;color:#ffd98a;text-wrap:balance}.banner.fest .banner-text p{color:#f1f7d8;margin:7px 0 0}.banner.fest .banner-text .fest-note{font-size:13px;margin:7px 0 11px;text-wrap:balance}
+.count{display:flex;justify-content:center;gap:6px;margin:9px 0 11px}
+.count>span{display:block;width:50px;padding:6px 0 5px;border-radius:11px;background:#ffffff1f;overflow:hidden}
+.count b{display:block;font-size:21px;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums;animation:tick .3s ease both}
+.banner.fest .count small{margin:1px 0 0;font-size:10.5px;font-weight:600}
+@keyframes tick{from{opacity:0;transform:translateY(-9px)}}
+.fire{position:absolute;width:0;height:0}.fire>i{position:absolute;width:0;height:0}
+.fire b{position:absolute;left:-2px;top:-17px;width:4px;height:17px;border-radius:3px;background:currentColor;opacity:0;animation:boom 3.3s ease-out infinite both}
+@keyframes boom{0%{opacity:0;transform:translateY(0) scaleY(.2)}8%{opacity:1}38%{opacity:1;transform:translateY(-24px) scaleY(1)}66%,100%{opacity:0;transform:translateY(-38px) scaleY(.35)}}
+.fest-art g,.fest-art path{transform-box:view-box}
+.sway,.hang,.flag{animation:sway 3s ease-in-out infinite alternate}.sway.late{animation-delay:-1.4s}.hang{transform-origin:50% 0}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.fest-art .sway{transform-box:fill-box;transform-origin:50% 40%}
+.fest-art .flag{transform-origin:36px 60px;animation-name:wave}@keyframes wave{from{transform:skewY(-3deg)}to{transform:skewY(4deg)}}
+.fest-art .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flame .5s ease-in-out infinite alternate}@keyframes flame{from{transform:scale(.92,.9) rotate(-3deg)}to{transform:scale(1.05,1.12) rotate(3deg)}}
+.puff{animation:puff 2.6s ease-in-out infinite alternate}@keyframes puff{from{transform:scale(.8)}to{transform:scale(1.12)}}
+.turn{animation:spin 14s linear infinite}
+.leaves{animation:puff 2.4s ease-in-out infinite alternate}
+.fest-art .twinkle{transform-box:fill-box;transform-origin:center;animation:puff 1.2s ease-in-out infinite alternate}
+.blink{animation:blink 1s ease-in-out infinite alternate}@keyframes blink{from{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.banner.fest *{animation:none!important}.fire b{opacity:1;transform:translateY(-25px)}}
