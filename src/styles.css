@@ -314,3 +314,19 @@ main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}m
 .all-bills details{border-radius:12px;background:var(--tint);padding:0 13px}.all-bills summary{padding:12px 0;font-size:14px;font-weight:700;color:var(--deep);cursor:pointer}.all-bills ul{margin:8px 0 12px;padding:0;list-style:none;max-height:220px;overflow:auto}.all-bills li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:14px;border-top:1px solid var(--line)}
 .rate-group h3{display:flex;justify-content:space-between;gap:10px;margin:14px 0 4px;font-size:15px}.rate-group h3 b{color:var(--gtext)}.rate-group ul{margin:0;padding:0;list-style:none}.rate-group li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.rate-group li small{display:block;font-size:12.5px;color:var(--muted)}.rate-group li>b{flex:none;font-variant-numeric:tabular-nums}
 .rate-note{padding:10px 13px;border-radius:12px;background:var(--tint);font-size:13.5px}
+/* slide: shop name in snow */
+.snow{text-align:center;background:linear-gradient(180deg,#0f4c81,#2f86bd 55%,#8ccbe9)}
+.snow .br-text{padding:17px 12px 0;z-index:2}.br-text strong{white-space:nowrap;font-size:clamp(22px,8vw,40px)}
+.snow .br-text strong span:last-child{color:#c9f07a}.snow .br-text b{margin-top:7px;color:#ffe08a}.snow .br-text small{margin-top:4px;color:#fff}
+.sn-hills{position:absolute;left:0;bottom:0;width:100%;height:80px}.sn-tree{position:absolute;bottom:12px}
+.sn-fill{position:absolute;inset:0;z-index:3;background:linear-gradient(180deg,#fff,#e6f4fc);clip-path:inset(90% 0 0)}
+.snow .br-text.copy strong{color:#0f4c81}.snow .br-text.copy strong span:last-child{color:#3f7a24}.snow .br-text.copy b{color:#c2410c}.snow .br-text.copy small{color:#1f4d70}
+.sn-top{position:absolute;inset:0;z-index:3;transform:translateY(90%)}.sn-top svg{position:absolute;left:0;top:-13px;width:100%;height:14px}
+.sn-man{position:absolute;right:12px;bottom:3px;width:74px;z-index:4;overflow:visible}
+.sn-sky{position:absolute;inset:0;z-index:5;pointer-events:none}.sn-sky i{position:absolute;top:-10px;border-radius:50%;background:#fff;box-shadow:0 0 2px #5aa6d3;opacity:0}
+.on .sn-fill{animation:snFill 9.4s linear infinite}.on .sn-top{animation:snTop 9.4s linear infinite}
+@keyframes snFill{0%,6%{clip-path:inset(94% 0 0)}66%,76%{clip-path:inset(0)}90%,100%{clip-path:inset(94% 0 0)}}
+@keyframes snTop{0%,6%{transform:translateY(94%)}66%,76%{transform:translateY(0)}90%,100%{transform:translateY(94%)}}
+.on .sn-sky i{animation:snFall 3s linear infinite}@keyframes snFall{0%{opacity:0;transform:translate(0,0)}8%,88%{opacity:1}100%{opacity:0;transform:translate(var(--drift),225px)}}
+.on .sn-man{animation:snSway 2.4s ease-in-out infinite alternate;transform-origin:50% 96%}@keyframes snSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.on .sn-wave{animation:snWave .7s ease-in-out infinite alternate;transform-origin:69px 65px;transform-box:view-box}@keyframes snWave{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}

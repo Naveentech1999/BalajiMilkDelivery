@@ -1,7 +1,8 @@
 import { Children, useEffect, useRef, useState, type ReactNode } from 'react';
 
-const STAY = 6500, AFTER_TOUCH = 12000;
+const STAY = [9600, 6500], AFTER_TOUCH = 12000;
 
+/** STAY: the first slide has a longer picture to play; the others share the second time. */
 /** Slides that swipe by finger and move on by themselves. Only the slide in view is animated. */
 export default function Carousel({ label, children }: { label: string; children: ReactNode }) {
   const slides = Children.toArray(children), n = slides.length;
@@ -18,7 +19,7 @@ export default function Carousel({ label, children }: { label: string; children:
     const t = setTimeout(function next() {
       if (document.hidden || Date.now() < hold.current) { again = setTimeout(next, 1000); return; }
       go((at + 1) % n);
-    }, STAY);
+    }, STAY[Math.min(at, STAY.length - 1)]);
     let again: ReturnType<typeof setTimeout> | undefined;
     return () => { clearTimeout(t); clearTimeout(again); };
   }, [at, n]);
