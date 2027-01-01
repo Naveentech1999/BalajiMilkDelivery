@@ -63,7 +63,7 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
   }
 
   return <>
-    <HomeBanner ready={!!registers} done={active.length - unmarked} total={active.length} onOpen={() => actions.go('register')} />
+    <HomeBanner ready={!!registers} done={active.length - unmarked} total={active.length} onOpen={() => actions.go('register')} onSales={() => setSales(true)} onBills={() => actions.go('bills')} onCustomers={() => actions.go('customers')} />
 
     <div className="row between"><h2>{isToday ? "Today's milk" : `Milk on ${shortDate(date)}`}</h2>
       {!isToday && <button className="btn small" onClick={() => setDate(today)}>Show today</button>}</div>
