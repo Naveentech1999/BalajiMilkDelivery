@@ -291,7 +291,7 @@ main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}m
 @keyframes dlThanks{0%,51%{opacity:0;transform:scale(.4)}56%{opacity:1;transform:scale(1.08)}59%,92%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
 .on .dl-person{animation:dlJoy 6.5s ease-in-out infinite}@keyframes dlJoy{0%,50%,66%,100%{transform:translateY(0)}54%,62%{transform:translateY(-4px)}58%{transform:translateY(0)}}
 /* slide: shop name */
-.brand{display:grid;place-items:center;text-align:center;background:linear-gradient(135deg,#1d3a12,#355e1d 50%,#5c8526)}
+.slide-card.brand{display:grid;place-items:center;text-align:center;background:linear-gradient(135deg,#1d3a12,#355e1d 50%,#5c8526)}
 .br-text{position:relative;z-index:2;padding:16px 14px 46px}.br-text strong{display:block;font:800 clamp(27px,8.6vw,40px)/1.05 var(--head);letter-spacing:-.03em;color:#fff}.br-text strong span{display:inline-block;margin:0 .1em}.br-text strong span:last-child{color:#d6f08c}
 .br-text b{display:block;margin-top:9px;font-size:18px;color:#ffd98a;text-wrap:balance}.br-text small{display:block;margin-top:3px;font-size:13px;font-weight:600;color:#f1f7d8}
 .on .br-text strong span{animation:brWord .6s cubic-bezier(.3,1.5,.5,1) both}@keyframes brWord{from{opacity:0;transform:translateY(24px) scale(.8)}}
