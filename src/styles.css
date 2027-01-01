@@ -283,5 +283,7 @@ main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}m
 .ride{position:relative;overflow:hidden;aspect-ratio:16/10;max-height:400px;width:100%;background:#dfe9d3}.ride-video{display:block;width:100%;height:100%;object-fit:cover}
 .with-video .banner-text{opacity:0;transform:translateX(26px);transition:opacity .6s ease,transform .6s ease;pointer-events:none}.with-video .banner-text.show{opacity:1;transform:none}
 .with-video .banner-text small{color:#1d2b16}
-.ride-foot{display:flex;align-items:center;gap:12px;padding:10px 12px}.ride-foot>div{flex:1;min-width:0}.ride-foot p{margin:0 0 6px;font-size:12.5px;font-weight:700}.ride-foot .cta{flex:none;margin:0}
+.ride-foot{display:flex;align-items:center;gap:12px;padding:10px 12px}.ride-foot>div{flex:1;min-width:0}.ride-foot .day-bar{margin-left:0}.ride-foot p{margin:0 0 6px;font-size:12.5px;font-weight:700}.ride-foot .cta{flex:none;margin:0}
 @media(prefers-reduced-motion:reduce){.with-video .banner-text{transition:none}}
+.with-video .banner-text{text-shadow:0 0 6px #fff,0 0 2px #fff}.with-video .banner-text::before{inset:-46px -60px -40px -46px;background:radial-gradient(closest-side,#fffffff5 48%,#ffffffc9 68%,#fff0)}
+.with-video .banner-text h1 em{color:#5f9420}
