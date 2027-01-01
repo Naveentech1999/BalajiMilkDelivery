@@ -286,22 +286,24 @@ main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}m
 .with-video.sky-night .banner-text small{color:#fff}.with-video.sky-night .banner-text h1 em{color:#a6dc4f}.with-video.sky-night .ride-foot p{color:var(--text,inherit)}
 .with-video.sky-night .day-bar{background:var(--line)}.with-video.sky-evening .tagline{color:#1d2b16!important}
 
-/* ---- the drawn delivery (8 s): rides in, gives the packet, rides away ---- */
-.toon{display:block;width:100%;height:100%;--sun:#ffd95c;--pane:#8fc7e2;--door:#7a4a2a}.toon.sky-afternoon{--sun:#ffe373}.toon.sky-evening{--sun:#ff7a45;--pane:#ffd27a;--sky1:#8d6fc0;--sky2:#ffb37a}.toon.sky-night{--pane:#ffd577}
-.banner .toon.sky-evening{--sky1:#9a7cc8;--sky2:#ffb884}
-.toon *{animation-duration:8s;animation-fill-mode:both;animation-timing-function:ease-in-out}.toon.still *{animation-play-state:paused;animation-delay:var(--at)}
-.tn-pane{fill:var(--pane)}.tn-door{fill:var(--door)}.tn-bulb{fill:#fff6da;stroke:#d8c79c;stroke-width:1.5}.tn-glow{opacity:0}.tn-beam{opacity:0}
-.sky-evening .tn-glow{opacity:.6}.sky-night .tn-glow{opacity:.85}.sky-evening .tn-bulb,.sky-night .tn-bulb{fill:#fff0b0;stroke:#ffd36b}.sky-night .tn-beam{opacity:.34}.sky-evening .tn-beam{opacity:.16}
-.tn-shade,.tn-dim{fill:none;pointer-events:none}.sky-evening .tn-shade{fill:#ffc9a0;mix-blend-mode:multiply}.sky-night .tn-shade{fill:#5a6bb5;mix-blend-mode:multiply}.sky-evening .tn-dim{fill:#c2410c;opacity:.06}.sky-night .tn-dim{fill:#0a1440;opacity:.16}
-.tn-ride{animation-name:tnRide}@keyframes tnRide{0%{transform:translateX(-270px);animation-timing-function:cubic-bezier(.2,.6,.35,1)}23%,61%{transform:translateX(44px);animation-timing-function:cubic-bezier(.55,0,.75,.5)}84%,100%{transform:translateX(700px)}}
-.tn-wheel{animation-name:tnWheel}@keyframes tnWheel{0%{transform:rotate(-850deg);animation-timing-function:cubic-bezier(.2,.6,.35,1)}23%,61%{transform:rotate(0);animation-timing-function:cubic-bezier(.55,0,.75,.5)}84%,100%{transform:rotate(1780deg)}}
-.tn-body{animation-name:tnBody}@keyframes tnBody{0%,16%{transform:none}22%{transform:rotate(1.3deg)}26%,60%{transform:none}65%{transform:rotate(-2deg)}74%,100%{transform:none}}
-.tn-arm{animation-name:tnArm}@keyframes tnArm{0%,25%{transform:rotate(27deg)}32%,34%{transform:rotate(66deg)}44%,51%{transform:rotate(-4deg)}60%,100%{transform:rotate(27deg)}}
-.tn-give{animation-name:tnGive}@keyframes tnGive{0%,32.9%{opacity:0}33%,49.9%{opacity:1}50%,100%{opacity:0}}.tn-got{animation-name:tnGot}@keyframes tnGot{0%,49.9%{opacity:0}50%,100%{opacity:1}}.tn-give,.tn-got{animation-timing-function:step-end!important}
-.tn-take{animation-name:tnTake}@keyframes tnTake{0%,35%{transform:rotate(-68deg)}45%,51%{transform:rotate(11deg)}60%,100%{transform:rotate(-20deg)}}
-.tn-wave{animation-name:tnWave}@keyframes tnWave{0%,60%{transform:rotate(38deg)}66%{transform:rotate(-22deg)}72%{transform:rotate(6deg)}78%{transform:rotate(-22deg)}84%{transform:rotate(6deg)}90%{transform:rotate(-22deg)}96%,100%{transform:rotate(0)}}
-.tn-look{animation-name:tnLook;transform-origin:0 -150px}@keyframes tnLook{0%,48%{transform:none}53%{transform:rotate(-5deg)}58%{transform:rotate(3deg)}63%,100%{transform:none}}
-.tn-nod{animation-name:tnNod;transform-origin:95px -200px}@keyframes tnNod{0%,42%{transform:none}47%{transform:rotate(6deg)}52%,100%{transform:none}}
-.toon .tn-clouds{animation:tnCloud 14s ease-in-out infinite alternate}@keyframes tnCloud{from{transform:translateX(-14px)}to{transform:translateX(18px)}}
-.slide>.toon{position:absolute;inset:0}.with-video .banner-text::before{background:radial-gradient(closest-side,#ffffffe6 40%,#ffffff99 66%,#fff0)}
+/* ---- home scene: the shop's bike rides, everything behind it goes by ---- */
+/* ---- the bike: turning wheels, soft engine shake ---- */
+.bike{position:relative;display:block}.bike img{display:block;width:100%}.bike .wheel{position:absolute;width:13%;animation:none;opacity:.85}.bike .wheel.rear{left:21.5%;top:83%}.bike .wheel.front{left:78.5%;top:82%}
+.bike .wheel g{transform-origin:0 0}
+.scene{position:absolute;inset:0;z-index:-1;--go:cubic-bezier(.45,.05,.4,1)}
+.scene i{position:absolute}.sc-sun{left:9%;top:16px;width:38px;height:38px;border-radius:50%;background:#ffe27a;box-shadow:0 0 0 9px #ffe27a40,0 0 30px 12px #ffe27a55}.sky-evening .sc-sun{top:62px;background:#ff8f4a;box-shadow:0 0 0 9px #ff8f4a40,0 0 34px 14px #ff8f4a55}.sky-night .sc-sun{background:#fdf6cf;box-shadow:0 0 22px 6px #fdf6cf44}
+.sc-cloud{width:58px;height:17px;border-radius:20px;background:#fff;opacity:.85}.sc-cloud::before{content:'';position:absolute;left:13px;top:-11px;width:27px;height:27px;border-radius:50%;background:#fff}.sc-cloud.c1{left:22%;top:34px;animation:scCloud 26s ease-in-out infinite alternate}.sc-cloud.c2{left:2%;top:82px;scale:.65;animation:scCloud 34s ease-in-out infinite alternate-reverse}.sky-night .sc-cloud{opacity:.16}
+@keyframes scCloud{from{transform:translateX(-22px)}to{transform:translateX(46px)}}
+.sc-layer{position:absolute;left:0;max-width:none;will-change:transform;animation:scMove 12s infinite both}.sc-layer.far{--d:240px;bottom:62px;fill:var(--hill)}.sc-layer.mid{--d:360px;bottom:38px}.sc-layer.near{--d:720px;bottom:25px}
+.grass{fill:var(--land)}.leaf{fill:var(--leaf)}.leaf.lite{fill:var(--lite)}
+.sc-ground{left:0;right:0;bottom:26px;height:20px;background:var(--land)}.sc-road{left:0;right:0;bottom:0;height:32px;background:var(--road);border-top:3px solid #d9ddd2}.sky-night .sc-road{border-color:#6d777f}
+.sc-layer{animation:scMove 16s linear infinite}.sc-layer.mid{animation-duration:16s}@keyframes scMove{to{transform:translateX(calc(var(--d)*-1))}}
+.sc-dash{left:0;bottom:8px;width:2160px;height:3px;background:repeating-linear-gradient(90deg,#fff 0 20px,transparent 20px 40px);opacity:.85;--d:720px;animation:scMove 16s linear infinite}
+.sc-bike{position:absolute;left:12px;bottom:6px;width:118px;animation:scLean 4s ease-in-out infinite}.sc-bike::after{content:'';position:absolute;left:8%;right:4%;bottom:-3px;height:8px;border-radius:50%;background:#00000038;z-index:-1}
+@keyframes scLean{0%,100%{transform:none}50%{transform:translateX(9px)}}.sc-bike .bike img{animation:bump .24s ease-in-out infinite alternate}@keyframes bump{to{transform:translateY(-1.2px)}}.sc-bike .wheel g{animation:scWheel .7s linear infinite}@keyframes scWheel{to{transform:rotate(360deg)}}
+.sc-pane{fill:#bfe3f2}.sky-evening .sc-pane,.sky-night .sc-pane{fill:#ffd577}.sky-night .sc-layer.near{filter:brightness(.62) saturate(.85)}
+.slide .scene{z-index:0;overflow:hidden;background:linear-gradient(180deg,var(--sky1),var(--sky2) 62%)}.scene.paused *,.scene.paused *::before{animation-play-state:paused}
+@media(min-width:700px){.sc-bike{width:190px;left:40px}}
+@media(prefers-reduced-motion:reduce){.scene *{animation:none!important}}
+.with-video .banner-text::before{background:radial-gradient(closest-side,#ffffffe6 40%,#ffffff99 66%,#fff0)}
 @media(max-width:375px){.with-video .banner-text{top:8px;right:6px}.with-video .tagline{font-size:11.5px}}

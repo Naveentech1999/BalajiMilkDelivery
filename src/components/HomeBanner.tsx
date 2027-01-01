@@ -11,7 +11,7 @@ function greeting() {
   return !fest.startsAt ? hi : /^(Happy|Merry|Eid)/.test(hi) ? `Advance ${hi}` : eve;
 }
 
-/** Top card of Home: the drawn delivery and picture slides, with today's progress below. */
+/** Top card of Home: the riding bike and picture slides, with today's progress below. */
 export default function HomeBanner({ ready, done, total, onOpen, ...links }: { ready: boolean; done: number; total: number; onOpen: () => void; onSales: () => void; onBills: () => void; onCustomers: () => void }) {
   const [, tick] = useState(0);
   useEffect(() => {
@@ -26,7 +26,7 @@ export default function HomeBanner({ ready, done, total, onOpen, ...links }: { r
   const bar = <span className="day-bar" aria-hidden="true"><b style={{ width: `${ready && total ? Math.round(done / total * 100) : 0}%` }} /></span>;
   const button = <button className="cta" onClick={onOpen}>{all ? 'VIEW REGISTER' : 'DELIVER NOW'}</button>;
   return <section className={`banner with-video sky-${partOf()}`}>
-    <HomeCarousel part={partOf()} name={name} {...links} />
+    <HomeCarousel name={name} {...links} />
     <div className="ride-foot"><div>{progress}{bar}</div>{button}</div>
   </section>;
 }
