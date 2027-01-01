@@ -6,7 +6,9 @@ import { money, monthLabel, monthName, stepMonth } from './format';
 import type { Customer, MonthlyRegister } from './types';
 
 /** One bill is drawn on this grid; ten units are one millimetre on the A4 sheet. */
-const W = 955, H = 912, HEAD = 290;
+const W = 955, H = 930, HEAD = 290, PAY = 70;
+/** Customers pay the bill to this number. */
+export const PAY_NUMBER = '9603918990';
 export const PER_PAGE = 6;
 const FONT = "'Plus Jakarta Sans', Arial, sans-serif";
 /** month: only when this customer's bill is for another month than the rest of the sheet. */
@@ -73,13 +75,19 @@ function drawBill(g: CanvasRenderingContext2D, left: number, top: number, { cust
   if (v.returned) lines.push([`${before} returned (${v.returnedQty})`, `− ${money(v.returned)}`, 'less']);
   for (const i of v.items) lines.push([`${before} ${i.name} × ${i.qty}`, `+ ${money(i.amount)}`]);
   if (v.delivery) lines.push(['Delivery charge', `+ ${money(v.delivery)}`]);
-  const y0 = HEAD + 124, room = H - 118 - 16 - y0, step = Math.min(52, room / lines.length), size = Math.min(29, step * .62);
+  const y0 = HEAD + 124, room = H - 118 - PAY - 12 - y0, step = Math.min(52, room / lines.length), size = Math.min(29, step * .62);
   lines.forEach(([label, amount, kind], i) => {
     const y = y0 + i * step, base = y + step / 2 + size * .36;
     if (kind === 'soft') box(28, y + 1, W - 56, step - 2, 10, '#f1f7e2');
     else { g.fillStyle = '#e6eddb'; g.fillRect(38, y + step - 1, W - 76, 2); }
     text(label, 42, base, size, kind === 'soft' ? 700 : 600, '#2f3d28', 'left', 440); text(amount, W - 42, base, size, 700, kind === 'less' ? '#b83a32' : '#1d2b16', 'right', 440);
   });
+
+  // Where to pay
+  const py = H - 118 - PAY, mid = py + PAY / 2; g.fillStyle = '#fff3d6'; g.fillRect(0, py, W, PAY);
+  box(40, mid - 25, 32, 50, 7, '#355e1d'); box(44, mid - 19, 24, 36, 3, '#fff'); box(52, mid + 19, 8, 3, 1.5, '#fff'); text('₹', 56, mid + 8, 25, 800, '#355e1d', 'center');
+  text('Please pay to this PhonePe number', 88, mid + 9, 27, 700, '#1d2b16', 'left', 510);
+  text(PAY_NUMBER, W - 42, mid + 14, 42, 800, '#b8420f', 'right', 320);
 
   // Total
   const ty = H - 118; g.fillStyle = '#355e1d'; g.fillRect(0, ty, W, 118);
@@ -116,7 +124,7 @@ export async function billPagePdf(bill: BillInput, month: string, mode: Delivery
 export async function billSheetsPdf(bills: BillInput[], month: string, mode: DeliveryMode, onPage?: (page: number, pages: number) => void) {
   const [{ jsPDF }, pics] = await Promise.all([import('jspdf'), art()]);
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: false }), pages = Math.ceil(bills.length / PER_PAGE);
-  const PW = 2100, PH = 2970, gapX = 60, gapY = 60, mx = (PW - 2 * W - gapX) / 2, my = (PH - 3 * H - 2 * gapY) / 2;
+  const PW = 2100, PH = 2970, gapX = 60, gapY = 40, mx = (PW - 2 * W - gapX) / 2, my = (PH - 3 * H - 2 * gapY) / 2;
   for (let p = 0; p < pages; p++) {
     onPage?.(p + 1, pages);
     await new Promise(done => setTimeout(done)); // lets the button show its progress
