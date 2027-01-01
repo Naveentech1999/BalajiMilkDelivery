@@ -1,9 +1,10 @@
-import rider from '../assets/rider-ride.mp4';
+import Bike from './Bike';
 import Wordmark from './Wordmark';
+
+/** Opening screen: only the bike riding in, the road under it and the shop name. */
 export default function Splash() {
   return <div className="splash" role="status">
-    {/* plays once: the clip itself rides in from the left and out to the right */}
-    <video src={rider} autoPlay muted playsInline />
+    <div className="sp-ride"><Bike /><i className="sp-road" /></div>
     <h1><Wordmark /></h1>
     <p>Fresh Milk Delivered</p>
   </div>;
