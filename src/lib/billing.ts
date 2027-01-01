@@ -48,8 +48,11 @@ export const paysDaily = (c: Named) => [c.name, c.apartment, c.floor].some(v => 
 const TEA_POINT_FROM = '2026-12-13';
 /** Tea Point is shown and counted only from Sunday 13 December 2026. */
 export const startedBy = (c: Named, date: string) => !paysDaily(c) || date >= TEA_POINT_FROM;
-/** Tea points, watchmen, KBR 1 and KBR 2 get no monthly bill unless the customer's own setting says otherwise. */
-export const noBillByName = (c: Named) => paysDaily(c) || [c.name, c.apartment, c.floor].some(v => /watch[\s-]*man/i.test(v || '')) || /^\s*kbr[\s-]*[12]\s*$/i.test(c.name);
+/** Tea points, watchmen (Rajesh in Shilpi is one), KBR 1 and KBR 2 get no customer bill unless the customer's own setting says otherwise. */
+export const noBillByName = (c: Named & { address?: string }) => paysDaily(c)
+  || [c.name, c.apartment, c.floor, c.address].some(v => /wat?ch[\s-]*m[ae]n/i.test(v || ''))
+  || (/\brajesh\b/i.test(c.name) && inShilpi({ ...c, address: c.address || '' }))
+  || /^\s*kbr[\s-]*[12]\s*$/i.test(c.name);
 /** Customers without a bill still count in today's milk sales. */
 export const isBilled = (c: Customer) => !(c.noBill ?? noBillByName(c));
 
