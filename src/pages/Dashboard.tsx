@@ -32,17 +32,16 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
   const days = Array.from({ length: Number(day) }, (_, i) => String(i + 1));
   // The same people as the milk sales of that date, so both always show the same amount.
   const soldTo = (d: string) => (d === day ? active : customers);
-  // Every date, newest first: the full milk sale of everyone, then what goes on customer bills (milk and extra items).
+  // Every date, newest first: the full milk sale of everyone and the commission that comes off it.
   const byDate = [...days].reverse().map(d => {
     const list = soldTo(d), marks = list.map(c => rows.find(r => r.customerId === c.id)?.days?.[d]?.status), s = daySummary(list, rows, d);
-    return { d, present: marks.filter(m => m === 'delivered').length, absent: marks.filter(m => m === 'absent').length, amount: s.amount, items: s.itemsAmount };
+    return { d, present: marks.filter(m => m === 'delivered').length, absent: marks.filter(m => m === 'absent').length, sale: s.amount, commission: s.litres * COMMISSION_PER_LITRE, items: s.itemsAmount };
   });
   const sum = (list: number[]) => list.reduce((n, x) => n + x, 0);
-  const paidToDate = sum(byDate.map(x => x.amount)), itemsToDate = sum(byDate.map(x => x.items));
+  const saleToDate = sum(byDate.map(x => x.sale)), commissionToDate = sum(byDate.map(x => x.commission)), paidToDate = saleToDate - commissionToDate;
   const byCustomer = customers.filter(isBilled).map(c => ({ c, amount: sum(days.filter(d => soldTo(d).includes(c)).map(d => { const s = daySummary([c], rows, d); return s.amount + s.itemsAmount; })) }))
     .filter(x => x.c.active || x.amount > 0).sort((a, b) => a.c.name.localeCompare(b.c.name));
-  const billToDate = sum(byCustomer.map(x => x.amount)), noBillToDate = paidToDate + itemsToDate - billToDate;
-  const commissionToDate = days.reduce((s, d) => s + daySummary(customers, rows, d).litres, 0) * COMMISSION_PER_LITRE;
+  const billToDate = sum(byCustomer.map(x => x.amount));
   const delivery = billed.reduce((s, c) => s + calc(c, month, rows.find(r => r.customerId === c.id), mode).delivery, 0);
   // A past date also counts customers who have been paused since.
   const summary = daySummary(isToday ? active : customers, pickedRows, pickedDay);
@@ -76,7 +75,7 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
     <button className="btn wide gradient" disabled={!pickedRegisters} onClick={() => setTaken(true)}><Undo2 size={18} /> Milk taken &amp; returned</button>
     <div className="money-cards">
       {([
-        ['Daily payment', paidToDate, `Till today · today ${money(byDate[0].amount)}`, () => setList('dates')],
+        ['Daily payment', paidToDate, `After commission · today ${money(byDate[0].sale - byDate[0].commission)}`, () => setList('dates')],
         ['Customers bill', billToDate, 'Each customer, without delivery', () => setList('customers')],
         ['Delivery charges', delivery, `All customers, ${monthLabel(month)}`, () => actions.go('bills')],
         ['Commission', commissionToDate, `Till today · today ${money(todayLitres * COMMISSION_PER_LITRE)}`, () => setSales(true)],
@@ -87,11 +86,11 @@ export default function Dashboard({ customers, mode, actions, date, setDate }: P
     </div>
 
     {list === 'dates' && <Sheet title="Daily payment" onClose={() => setList(undefined)}>
-      <p className="hint">Same as milk sales of each day, for all customers.{noBillToDate > 0.005 && ` ${money(noBillToDate)} of this is from customers without a bill (Tea Point, watchmen, KBR 1 and KBR 2).`}</p>
+      <p className="hint">Milk sales of each day after commission (₹{COMMISSION_PER_LITRE} a litre), for all customers.</p>
       <ul className="day-list">{byDate.map(x => <li key={x.d}>
-        <div><b>{x.d} {monthLabel(month)}</b><small>{x.present} present · {x.absent} absent{x.items > 0 && ` · other items ${money(x.items)}`}</small></div><strong>{money(x.amount)}</strong>
+        <div><b>{x.d} {monthLabel(month)}</b><small>{x.present} present · {x.absent} absent</small><small>Sale {money(x.sale)} − commission {money(x.commission)}{x.items > 0 && ` · other items ${money(x.items)}`}</small></div><strong>{money(x.sale - x.commission)}</strong>
       </li>)}</ul>
-      <p className="day-total"><span>Total till today</span><strong>{money(paidToDate)}</strong></p>
+      <p className="day-total"><span>After commission</span><strong>{money(paidToDate)}</strong></p>
     </Sheet>}
 
     {list === 'customers' && <Sheet title="Customers bill" onClose={() => setList(undefined)}>
