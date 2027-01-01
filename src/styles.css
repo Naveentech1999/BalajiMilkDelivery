@@ -242,97 +242,19 @@ main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}m
 .tabs button.active svg{animation:tabPop .4s cubic-bezier(.3,1.6,.5,1)}
 @keyframes tabPop{from{transform:scale(.7) translateY(5px)}}
 
-/* Festival banner: same place and size as the rider banner, always on green */
 .asleep *{animation-play-state:paused!important}
-.banner.fest{position:relative;min-height:182px;background:linear-gradient(120deg,#1d3a12 0%,#355e1d 55%,#5c8526 100%)}
-.fest-art{position:relative;width:40%;flex:none;align-self:stretch;min-height:150px}.fest-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.banner.fest .banner-text small{color:#d9efa6}.banner.fest .banner-text h1{font-size:24px;color:#ffd98a;text-wrap:balance}.banner.fest .banner-text p{color:#f1f7d8;margin:7px 0 0}.banner.fest .banner-text .fest-note{font-size:13px;margin:7px 0 11px;text-wrap:balance}
-.count{display:flex;justify-content:center;gap:6px;margin:9px 0 11px}
-.count>span{display:block;width:50px;padding:6px 0 5px;border-radius:11px;background:#ffffff1f;overflow:hidden}
-.count b{display:block;font-size:21px;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums;animation:tick .3s ease both}
-.banner.fest .count small{margin:1px 0 0;font-size:10.5px;font-weight:600}
-@keyframes tick{from{opacity:0;transform:translateY(-9px)}}
-.fest-art g,.fest-art path{transform-box:view-box}
-.sway,.hang,.flag{animation:sway 3s ease-in-out infinite alternate}.sway.late{animation-delay:-1.4s}.hang{transform-origin:50% 0}
-@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
-.fest-art .sway{transform-box:fill-box;transform-origin:50% 40%}
-.fest-art .flag{transform-origin:36px 60px;animation-name:wave}@keyframes wave{from{transform:skewY(-3deg)}to{transform:skewY(4deg)}}
-.fest-art .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flame .5s ease-in-out infinite alternate}@keyframes flame{from{transform:scale(.92,.9) rotate(-3deg)}to{transform:scale(1.05,1.12) rotate(3deg)}}
-.puff{animation:puff 2.6s ease-in-out infinite alternate}@keyframes puff{from{transform:scale(.8)}to{transform:scale(1.12)}}
-.turn{animation:spin 14s linear infinite}
-.leaves{animation:puff 2.4s ease-in-out infinite alternate}
-.fest-art .twinkle{transform-box:fill-box;transform-origin:center;animation:puff 1.2s ease-in-out infinite alternate}
-.blink{animation:blink 1s ease-in-out infinite alternate}@keyframes blink{from{opacity:.35}}
-@media(prefers-reduced-motion:reduce){.banner.fest *{animation:none!important}}
 
-/* Home slides */
-.carousel{position:relative;min-width:0}
-.car-track{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:22px}.car-track::-webkit-scrollbar{display:none}
-.car-slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex}.car-slide>*{flex:1;min-width:0;border-radius:22px}
-.car-slide:not(.on) *,.car-slide:not(.on) *::before,.car-slide:not(.on) *::after{animation:none!important}
-.car-dots{display:flex;justify-content:center;margin-bottom:-8px}.car-dots button{display:grid;place-items:center;min-width:28px;height:30px;padding:0 4px;border:0;background:none}
-.car-dots i{display:block;width:8px;height:8px;border-radius:9px;background:var(--muted);opacity:.45;transition:width .3s,opacity .3s,background .3s}.car-dots .on i{width:24px;background:var(--gtext);opacity:1}
-.slide-card{position:relative;overflow:hidden;min-height:196px}
-/* slide: milk delivery */
-.deliver{display:flex;flex-direction:column;background:linear-gradient(180deg,#cfe89a,#eff8d3 70%)}
-.dl-text{position:relative;z-index:3;padding:14px 16px 0}.dl-text strong{display:block;font-size:19px;line-height:1.2;color:#2c5119}.dl-text small{display:block;margin-top:2px;font-size:13px;font-weight:700;color:#b8420f}
-.dl-scene{position:relative;flex:1;min-height:138px;container-type:inline-size}
-.dl-hill{position:absolute;left:-10%;right:-10%;bottom:14px;height:62px;border-radius:50% 50% 0 0/100% 100% 0 0;background:#b4d873}
-.dl-home{position:absolute;right:8px;bottom:14px;width:122px;height:122px}
-.dl-road{position:absolute;left:0;right:0;bottom:0;height:22px;background:#4a6b33}.dl-road::after{content:'';position:absolute;left:0;right:0;top:10px;height:3px;background:repeating-linear-gradient(90deg,#fff 0 16px,transparent 16px 30px)}
-.dl-bike{position:absolute;left:0;bottom:4px;width:98px;transform:translateX(calc(100cqw - 262px));z-index:2}.dl-bike img{display:block;width:100%}
-.dl-bottle{position:absolute;left:0;bottom:44px;width:13px;transform:translate(calc(100cqw - 92px),0);z-index:2}.dl-bottle svg{display:block;width:100%}
-.dl-thanks{position:absolute;right:10px;bottom:126px;padding:4px 10px;border-radius:12px 12px 2px 12px;background:#fff;color:#355e1d;font-size:12px;font-weight:800;box-shadow:0 2px 8px #355e1d33;z-index:3}
-.on .dl-bike{animation:dlBike 6.5s linear infinite}.on .dl-bike img{animation:bump .3s ease-in-out infinite alternate}
-@keyframes dlBike{0%{transform:translateX(-110px);animation-timing-function:cubic-bezier(.2,.6,.3,1)}30%,72%{transform:translateX(calc(100cqw - 262px));animation-timing-function:cubic-bezier(.6,0,.9,.6)}100%{transform:translateX(calc(100cqw + 20px))}}
-.on .dl-bottle{animation:dlBottle 6.5s linear infinite}
-@keyframes dlBottle{0%,34%{opacity:0;transform:translate(calc(100cqw - 176px),-22px) scale(.7)}37%{opacity:1;transform:translate(calc(100cqw - 172px),-30px) scale(1.15);animation-timing-function:ease-out}43%{transform:translate(calc(100cqw - 132px),-58px) scale(1.15) rotate(12deg);animation-timing-function:ease-in}50%,100%{opacity:1;transform:translate(calc(100cqw - 92px),0) scale(1)}}
-.on .dl-thanks{animation:dlThanks 6.5s ease both infinite}
-@keyframes dlThanks{0%,51%{opacity:0;transform:scale(.4)}56%{opacity:1;transform:scale(1.08)}59%,92%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
-.on .dl-person{animation:dlJoy 6.5s ease-in-out infinite}@keyframes dlJoy{0%,50%,66%,100%{transform:translateY(0)}54%,62%{transform:translateY(-4px)}58%{transform:translateY(0)}}
-/* slide: shop name */
-.slide-card.brand{display:grid;place-items:center;text-align:center;background:linear-gradient(135deg,#1d3a12,#355e1d 50%,#5c8526)}
-.br-text{position:relative;z-index:2;padding:16px 14px 46px}.br-text strong{display:block;font:800 clamp(27px,8.6vw,40px)/1.05 var(--head);letter-spacing:-.03em;color:#fff}.br-text strong span{display:inline-block;margin:0 .1em}.br-text strong span:last-child{color:#d6f08c}
-.br-text b{display:block;margin-top:9px;font-size:18px;color:#ffd98a;text-wrap:balance}.br-text small{display:block;margin-top:3px;font-size:13px;font-weight:600;color:#f1f7d8}
-.on .br-text strong span{animation:brWord .6s cubic-bezier(.3,1.5,.5,1) both}@keyframes brWord{from{opacity:0;transform:translateY(24px) scale(.8)}}
-.on .br-text b{animation:brWord .6s .75s cubic-bezier(.3,1.3,.5,1) both}.on .br-text small{animation:brWord .5s 1s ease both}
-.br-milk{position:absolute;left:0;bottom:-1px;width:200%;height:42px;fill:#fff}.br-milk .far{fill:#d9efa6}.on .br-milk{animation:brMilk 7s linear infinite}@keyframes brMilk{to{transform:translateX(-25%)}}
-.br-drop{position:absolute;top:0;width:11px;height:11px;border-radius:0 50% 50% 50%;background:#fff;opacity:0}.on .br-drop{animation:brDrop 2.8s ease-in infinite}@keyframes brDrop{0%{opacity:0;transform:translateY(-14px) rotate(45deg)}15%,85%{opacity:.9}100%{opacity:0;transform:translateY(170px) rotate(45deg)}}
-@media(prefers-reduced-motion:reduce){.slide-card *{animation:none!important}}
 
-/* New Year crowd */
-.banner.fireworks{padding-left:6px}.banner.fireworks .fest-art{width:47%}
-.ny-scene{position:absolute;inset:-8px 0 -14px;width:100%;height:calc(100% + 22px)!important}
-.ny-jump{animation:nyJump .75s cubic-bezier(.35,0,.65,1) infinite alternate}@keyframes nyJump{0%,18%{transform:translateY(0)}100%{transform:translateY(-9px)}}
-.ny-arm{animation:nyArm .75s ease-in-out infinite alternate}.ny-arm.left{transform-origin:-9px -40px}.ny-arm.right{transform-origin:9px -40px;animation-name:nyArmR}
-@keyframes nyArm{from{transform:rotate(-14deg)}to{transform:rotate(12deg)}}@keyframes nyArmR{from{transform:rotate(14deg)}to{transform:rotate(-12deg)}}
-.fest-art .ny-jump,.fest-art .ny-arm,.fest-art .ny-burst{transform-box:view-box}.ny-burst{transform-origin:0 0;animation:nyBurst 3.2s ease-out infinite}
-@keyframes nyBurst{0%{opacity:0;transform:scale(.1)}12%{opacity:1}45%{opacity:1;transform:scale(1)}75%,100%{opacity:0;transform:scale(1.18) translateY(5px)}}
-.br-text b{font-size:21px}.br-text small{margin-top:6px;font-size:14px}
 
 .all-bills{display:flex;flex-direction:column;gap:10px;padding:16px}.all-bills p{font-size:14px;color:var(--muted)}.all-bills .btn{width:100%}
 .all-bills details{border-radius:12px;background:var(--tint);padding:0 13px}.all-bills summary{padding:12px 0;font-size:14px;font-weight:700;color:var(--deep);cursor:pointer}.all-bills ul{margin:8px 0 12px;padding:0;list-style:none;max-height:220px;overflow:auto}.all-bills li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:14px;border-top:1px solid var(--line)}
 .rate-group h3{display:flex;justify-content:space-between;gap:10px;margin:14px 0 4px;font-size:15px}.rate-group h3 b{color:var(--gtext)}.rate-group ul{margin:0;padding:0;list-style:none}.rate-group li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.rate-group li small{display:block;font-size:12.5px;color:var(--muted)}.rate-group li>b{flex:none;font-variant-numeric:tabular-nums}
 .rate-note{padding:10px 13px;border-radius:12px;background:var(--tint);font-size:13.5px}
-/* slide: shop name in snow */
-.snow{text-align:center;background:linear-gradient(180deg,#0f4c81,#2f86bd 55%,#8ccbe9)}
-.snow .br-text{padding:17px 12px 0;z-index:2}.br-text strong{white-space:nowrap;font-size:clamp(22px,8vw,40px)}
-.snow .br-text strong span:last-child{color:#c9f07a}.snow .br-text b{margin-top:7px;color:#ffe08a}.snow .br-text small{margin-top:4px;color:#fff}
-.sn-hills{position:absolute;left:0;bottom:0;width:100%;height:80px}.sn-tree{position:absolute;bottom:12px}
-.sn-fill{position:absolute;inset:0;z-index:3;background:linear-gradient(180deg,#fff,#e6f4fc);clip-path:inset(90% 0 0)}
-.snow .br-text.copy strong{color:#0f4c81}.snow .br-text.copy strong span:last-child{color:#3f7a24}.snow .br-text.copy b{color:#c2410c}.snow .br-text.copy small{color:#1f4d70}
-.sn-top{position:absolute;inset:0;z-index:3;transform:translateY(90%)}.sn-top svg{position:absolute;left:0;top:-13px;width:100%;height:14px}
-.sn-man{position:absolute;right:12px;bottom:3px;width:74px;z-index:4;overflow:visible}
-.sn-sky{position:absolute;inset:0;z-index:5;pointer-events:none}.sn-sky i{position:absolute;top:-10px;border-radius:50%;background:#fff;box-shadow:0 0 2px #5aa6d3;opacity:0}
-.on .sn-fill{animation:snFill 9.4s linear infinite}.on .sn-top{animation:snTop 9.4s linear infinite}
-@keyframes snFill{0%,6%{clip-path:inset(94% 0 0)}66%,76%{clip-path:inset(0)}90%,100%{clip-path:inset(94% 0 0)}}
-@keyframes snTop{0%,6%{transform:translateY(94%)}66%,76%{transform:translateY(0)}90%,100%{transform:translateY(94%)}}
-.on .sn-sky i{animation:snFall 3s linear infinite}@keyframes snFall{0%{opacity:0;transform:translate(0,0)}8%,88%{opacity:1}100%{opacity:0;transform:translate(var(--drift),225px)}}
-.on .sn-man{animation:snSway 2.4s ease-in-out infinite alternate;transform-origin:50% 96%}@keyframes snSway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-.on .sn-wave{animation:snWave .7s ease-in-out infinite alternate;transform-origin:69px 65px;transform-box:view-box}@keyframes snWave{from{transform:rotate(-9deg)}to{transform:rotate(12deg)}}
 .month-card{padding:16px;display:flex;flex-direction:column;gap:9px}.month-card p{font-size:14px;color:var(--muted)}
 .month-pick{display:grid;grid-template-columns:48px 1fr 48px;gap:8px}.month-pick>button{display:grid;place-items:center;height:54px;border:0;border-radius:13px;background:var(--soft);color:var(--gtext)}.month-pick>button:disabled{opacity:.35}
 .month-pick label{position:relative;display:grid;place-content:center;text-align:center;height:54px;border-radius:13px;background:var(--field);overflow:hidden;color:var(--deep)}.month-pick label strong{font-size:17px}.month-pick label small{font-size:11.5px;font-weight:500;color:var(--muted)}
 .month-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.month-pick label:focus-within{outline:2px solid var(--green)}
 .own-month{margin:4px 0 7px;font-size:14px}.own-month+.month-pick{margin-bottom:12px}
 .other-months{display:flex;flex-direction:column;gap:4px;padding:11px 13px;border-radius:12px;background:var(--tint);font-size:14px}.other-months .btn{align-self:flex-start;padding-left:0;width:auto}
+
+.banner{min-height:182px}.banner .tagline{display:block;margin-top:4px;font-size:14px;font-weight:800;color:#4c7a1f}.banner.sky-night .tagline{color:#d6f08c}
