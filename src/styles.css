@@ -301,3 +301,8 @@ main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}m
 @media(prefers-reduced-motion:reduce){.packs .brand-photo{animation:none}}
 .slide .cta{white-space:nowrap}.slide-text p,.slide-packs p{text-wrap:balance}
 @media(max-width:375px){.packs .brand-photo{width:56px;height:54px}.slide-packs h2{font-size:18px}.slide-packs p{font-size:10px;margin-bottom:4px}.slide-text h2{font-size:18px}.slide .cta{padding:6px 14px;margin-top:5px}}
+
+/* night video: light name on a dark glow */
+.with-video.sky-night .banner-text{text-shadow:0 1px 6px #0b1430}.with-video.sky-night .banner-text::before{display:block;background:radial-gradient(closest-side,#0b1430eb 48%,#0b1430b3 68%,#0b143000)}
+.with-video.sky-night .banner-text small{color:#fff}.with-video.sky-night .banner-text h1 em{color:#a6dc4f}.with-video.sky-night .ride-foot p{color:var(--text,inherit)}
+.with-video.sky-night .day-bar{background:var(--line)}.with-video.sky-evening .tagline{color:#1d2b16!important}

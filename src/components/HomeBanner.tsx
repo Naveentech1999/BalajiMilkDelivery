@@ -3,7 +3,6 @@ import { festivalNow } from '../lib/festivals';
 import { partOf } from '../lib/daypart';
 import HomeScene from './HomeScene';
 import HomeCarousel from './HomeCarousel';
-import { rideVideo } from './HomeVideo';
 
 /** Small line over the shop name: a festival wish on its day and the day before, otherwise the time of day. */
 function greeting() {
@@ -27,8 +26,8 @@ export default function HomeBanner({ ready, done, total, onOpen, ...links }: { r
   const progress = <p>{!ready ? 'Loading today…' : all ? `All ${total} marked today ✓` : `${done} of ${total} marked today`}</p>;
   const bar = <span className="day-bar" aria-hidden="true"><b style={{ width: `${ready && total ? Math.round(done / total * 100) : 0}%` }} /></span>;
   const button = <button className="cta" onClick={onOpen}>{all ? 'VIEW REGISTER' : 'DELIVER NOW'}</button>;
-  if (rideVideo && !broken) return <section className="banner with-video">
-    <HomeCarousel video={rideVideo} name={name} onFail={() => setBroken(true)} {...links} />
+  if (!broken) return <section className={`banner with-video sky-${partOf()}`}>
+    <HomeCarousel part={partOf()} name={name} onFail={() => setBroken(true)} {...links} />
     <div className="ride-foot"><div>{progress}{bar}</div>{button}</div>
   </section>;
   return <section className={`banner sky-${partOf()}`}>
