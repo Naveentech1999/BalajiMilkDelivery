@@ -53,7 +53,7 @@ function drawBill(g: CanvasRenderingContext2D, left: number, top: number, { cust
     g.drawImage(pics.rider, W - 268, 36, 222, 222 * pics.rider.height / pics.rider.width);
   }
   text('BALAJI MILK DELIVERY', 38, 58, 30, 800, '#fff', 'left', 440);
-  text('Fresh Milk Delivered', 38, 92, 23, 600, '#d6f08c', 'left', 440);
+  text('Fresh Milk Delivered Daily', 38, 92, 23, 600, '#d6f08c', 'left', 440);
   greet.lines.forEach((line, i) => text(line, 36, (greet.lines.length > 1 ? 160 : 190) + i * 60, 62, 800, '#ffd98a', 'left', 480));
   text(greet.wish, 38, 260, 22, 600, '#f1f7d8', 'left', 470);
 

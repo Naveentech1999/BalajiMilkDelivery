@@ -23,7 +23,7 @@ export default function HomeBanner({ ready, done, total, onOpen }: { ready: bool
   const all = ready && total > 0 && done >= total;
   return <section className={`banner sky-${partOf()}`}>
     <HomeScene />
-    <div className="banner-text"><small>{greeting()}</small><h1>Balaji Milk <em>Delivery</em></h1><strong className="tagline">Fresh Milk Delivered</strong>
+    <div className="banner-text"><small>{greeting()}</small><h1>Balaji Milk <em>Delivery</em></h1><strong className="tagline">Fresh Milk Delivered Daily</strong>
       <p>{!ready ? 'Loading today…' : all ? `All ${total} marked today ✓` : `${done} of ${total} marked today`}</p>
       <span className="day-bar" aria-hidden="true"><b style={{ width: `${ready && total ? Math.round(done / total * 100) : 0}%` }} /></span>
       <button className="cta" onClick={onOpen}>{all ? 'VIEW REGISTER' : 'DELIVER NOW'}</button></div>

@@ -273,3 +273,7 @@ main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}m
 .sp-ride{display:block;width:min(56vw,230px);margin-bottom:10px;animation:spIn .9s cubic-bezier(.16,.8,.3,1) both,spOut .6s 2.8s cubic-bezier(.6,0,.9,.5) forwards}.sp-ride img{display:block;width:100%;animation:bump .22s ease-in-out infinite alternate}
 @keyframes spIn{from{transform:translateX(-95vw)}}@keyframes spOut{to{transform:translateX(100vw)}}
 @media(prefers-reduced-motion:reduce){.scene *,.sp-ride,.sp-ride *,.sc-throw{animation:none!important}}
+/* shop name on Home in the menu's colours; a soft light behind it keeps the green readable on the sky */
+.banner-text h1{color:#1d2b16;letter-spacing:-.04em;font-weight:800}.banner-text h1 em{color:#8cbc3c}
+.banner .tagline{color:#1d2b16;font-size:13.5px}.banner-text::before{content:'';position:absolute;z-index:-1;inset:-34px -40px -6px -34px;background:radial-gradient(closest-side,#fffffff2 30%,#ffffffb8 62%,#fff0);pointer-events:none}
+.sky-night .banner-text::before{display:none}.sky-night .banner-text h1{color:#fff}.sky-night .banner-text h1 em{color:#8cbc3c}
