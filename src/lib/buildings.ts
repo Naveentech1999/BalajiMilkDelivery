@@ -30,16 +30,9 @@ export function placeOf(c: Place): { building: string; block: number; flat: stri
   return { building, block, flat: [...ap, ...fl].join(' ').replace(/^g(?=\s*\d|round|$)/, '0 ') };
 }
 
-/** Bills building by building in flat order; every building starts on a new sheet. */
-export function sheetsOf<B extends { customer: Customer }>(bills: B[], perPage: number): B[][] {
+/** Bills building by building in flat order, one after another without gaps. */
+export function byBuilding<B extends { customer: Customer }>(bills: B[]): B[] {
   const rank = (b: string) => { const i = ORDER.indexOf(b); return !b ? 99 : i < 0 ? 50 : i; };
-  const rows = bills.map(bill => ({ bill, p: placeOf(bill.customer) })).sort((a, b) => rank(a.p.building) - rank(b.p.building) || a.p.building.localeCompare(b.p.building, 'en', { numeric: true })
-    || a.p.block - b.p.block || a.p.flat.localeCompare(b.p.flat, 'en', { numeric: true }) || a.bill.customer.name.localeCompare(b.bill.customer.name));
-  const sheets: B[][] = []; let last = '';
-  for (const { bill, p } of rows) {
-    const key = `${p.building}|${p.block}`, sheet = sheets[sheets.length - 1];
-    if (!sheet || key !== last || sheet.length >= perPage) sheets.push([bill]); else sheet.push(bill);
-    last = key;
-  }
-  return sheets;
+  return bills.map(bill => ({ bill, p: placeOf(bill.customer) })).sort((a, b) => rank(a.p.building) - rank(b.p.building) || a.p.building.localeCompare(b.p.building, 'en', { numeric: true })
+    || a.p.block - b.p.block || a.p.flat.localeCompare(b.p.flat, 'en', { numeric: true }) || a.bill.customer.name.localeCompare(b.bill.customer.name)).map(x => x.bill);
 }

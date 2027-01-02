@@ -4,7 +4,6 @@ import { useMonths } from '../App';
 import DeliveryCharges, { KEY as OLD_RATES } from '../components/DeliveryCharges';
 import { CustomerCard, Empty, SearchBox } from '../components/ui';
 import { calc, isBilled, matches, nameFlat, needsRate, productSummary, withNewRate } from '../lib/billing';
-import { sheetsOf } from '../lib/buildings';
 import { billGreeting, PER_PAGE } from '../lib/billCards';
 import { allBillsPdf, billPdf, shareBill } from '../lib/exports';
 import { daysInMonth, money, monthKey, monthLabel, monthName, stepMonth } from '../lib/format';
@@ -53,7 +52,7 @@ export default function Bills({ customers, mode, actions }: PageProps) {
   const [making, setMaking] = useState(''), [charges, setCharges] = useState(false);
   const everyone = active.map(c => ({ customer: c, register: registerOf(c), month: monthOf(c) }))
     .filter(b => calc(b.customer, b.month, b.register, mode).total > 0);
-  const pages = sheetsOf(everyone, PER_PAGE).length; // building by building, in flat order
+  const pages = Math.ceil(everyone.length / PER_PAGE);
   const greet = billGreeting(month), ready = everyone.every(b => loaded[stepMonth(b.month, -1)]), others = everyone.filter(b => b.month !== month);
   const lastDay = (m: string) => (m === monthKey() ? new Date().getDate() : m > monthKey() ? 0 : daysInMonth(m));
   const unmarked = everyone.map(b => ({ c: b.customer, days: Array.from({ length: lastDay(stepMonth(b.month, -1)) }, (_, i) => String(i + 1)).filter(d => !b.register?.days?.[d]).length })).filter(x => x.days > 0);
