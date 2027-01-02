@@ -307,3 +307,4 @@ main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}m
 @media(prefers-reduced-motion:reduce){.scene *{animation:none!important}}
 .with-video .banner-text::before{background:radial-gradient(closest-side,#ffffffe6 40%,#ffffff99 66%,#fff0)}
 @media(max-width:375px){.with-video .banner-text{top:8px;right:6px}.with-video .tagline{font-size:11.5px}}
+.plain-bill{margin-bottom:8px}

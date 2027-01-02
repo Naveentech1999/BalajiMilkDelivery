@@ -56,15 +56,19 @@ export const noBillByName = (c: Named & { address?: string }) => paysDaily(c)
 /** Customers without a bill still count in today's milk sales. */
 export const isBilled = (c: Customer) => !(c.noBill ?? noBillByName(c));
 
-/** Delivery charge for each daily packet: Shilpi flats pay less than everyone else. */
+/** Delivery charge for each daily packet: Shilpi, KBR 1 and KBR 2 flats pay less than everyone else. */
 export const SHILPI_RATE = 30, OTHER_RATE = 40;
 type Place = Pick<Customer, 'name' | 'apartment' | 'floor' | 'address'>;
 const says = (list: (string | undefined)[]) => list.some(v => /shil+pi/i.test(v || ''));
 /** Some customers have the building written in their name, like "Shilpi" with flat 501. */
 export const inShilpi = (c: Place) => says([c.name, c.apartment, c.floor, c.address]);
-export const deliveryRateFor = (c: Place) => (inShilpi(c) ? SHILPI_RATE : OTHER_RATE);
-/** Not yet moved to the new charges, or given 40 before Shilpi was looked for in the name. */
-export const needsRate = (c: Customer) => !c.rateSet || (c.rateSet === true && Number(c.deliveryChargeRate) === OTHER_RATE && inShilpi(c) && !says([c.apartment, c.floor, c.address]));
+/** Shilpi, KBR 1 and KBR 2, wherever the building is written ("KBR 2", "kbr-2", "KBR" with flat 501). */
+export const lowRate = (c: Place) => inShilpi(c) || [c.name, c.apartment, c.floor, c.address].some(v => /\bkbr(?![\s-]*[3-9]\b)/i.test(v || ''));
+export const deliveryRateFor = (c: Place) => (lowRate(c) ? SHILPI_RATE : OTHER_RATE);
+/** Saved with a charge under the present rule. Older marks are `true` and 2, from before KBR paid 30. */
+export const RATE_MARK = 3;
+/** Not yet moved to the new charges, or in a 30 building with another charge from before. */
+export const needsRate = (c: Customer) => !c.rateSet || (c.rateSet !== RATE_MARK && lowRate(c) && Number(c.deliveryChargeRate) !== SHILPI_RATE);
 /** Those customers are billed with the right charge already; charges set since then are kept. */
 export const withNewRate = (c: Customer): Customer => (needsRate(c) ? { ...c, deliveryChargeRate: deliveryRateFor(c) } : c);
 
@@ -73,11 +77,11 @@ export const withNewRate = (c: Customer): Customer => (needsRate(c) ? { ...c, de
  * absent days, extra milk, returns and items. So `register` is the month before `month`.
  */
 export function calc(c: Customer, month: string, register?: MonthlyRegister, mode: DeliveryMode = 'monthly') {
-  const products = getProducts(c);
+  const products = getProducts(c), plain = !!c.plainBills?.includes(month);
   let absentDays = 0, deliveredDays = 0, extra = 0, returned = 0, extraQty = 0, returnedQty = 0;
   for (const day of Object.values(register?.days || {})) {
     if (day.status === 'absent') absentDays++; else deliveredDays++;
-    products.forEach((p, i) => {
+    if (!plain) products.forEach((p, i) => {
       const q = dayQty(day, p, i);
       extraQty += q.extra; returnedQty += q.returned;
       extra += q.extra * p.unitPrice; returned += q.returned * p.unitPrice;
@@ -93,7 +97,7 @@ export function calc(c: Customer, month: string, register?: MonthlyRegister, mod
     return { name: item.name, qty, amount: qty * item.price };
   }).filter(item => item.qty > 0);
   const total = Math.max(0, regular + extra + delivery - absent - returned) + items.reduce((s, i) => s + i.amount, 0);
-  return { regular, absent, extra, returned, delivery, items, total, extraQty, returnedQty, absentDays, deliveredDays };
+  return { regular, absent, extra, returned, delivery, items, total, extraQty, returnedQty, absentDays, deliveredDays, plain };
 }
 export type Bill = ReturnType<typeof calc>;
 

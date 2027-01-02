@@ -52,6 +52,7 @@ function drawBill(g: CanvasRenderingContext2D, left: number, top: number, { cust
     const grad = g.createLinearGradient(0, 0, W, HEAD); grad.addColorStop(0, '#1d3a12'); grad.addColorStop(1, '#6b9a2c');
     g.fillStyle = grad; g.fillRect(0, 0, W, HEAD);
     g.fillStyle = '#dcecb4'; g.beginPath(); g.ellipse(W - 170, HEAD + 40, 260, 190, 0, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.fillRect(0, HEAD, W, H - HEAD); // the hill stays in the header
     g.drawImage(pics.rider, W - 268, 36, 222, 222 * pics.rider.height / pics.rider.width);
   }
   text('BALAJI MILK DELIVERY', 38, 58, 30, 800, '#fff', 'left', 440);
@@ -71,8 +72,8 @@ function drawBill(g: CanvasRenderingContext2D, left: number, top: number, { cust
   const lines: [string, string, string?][] = getProducts(c).map(p => [`${p.brand} ${p.milkType}`, `${p.dailyQuantity} ${unitLabel(p.unit, p.dailyQuantity)} daily × ${money(p.unitPrice)}`, 'soft']);
   lines.push([`Regular milk, ${name}`, money(v.regular)]);
   if (v.absent) lines.push([`${before} absent, ${v.absentDays} ${v.absentDays === 1 ? 'day' : 'days'}`, `− ${money(v.absent)}`, 'less']);
-  if (v.extra) lines.push([`${before} extra milk (${v.extraQty})`, `+ ${money(v.extra)}`]);
-  if (v.returned) lines.push([`${before} returned (${v.returnedQty})`, `− ${money(v.returned)}`, 'less']);
+  if (v.extra || v.plain) lines.push([`${before} extra milk (${v.extraQty})`, `+ ${money(v.extra)}`]);
+  if (v.returned || v.plain) lines.push([`${before} returned (${v.returnedQty})`, `− ${money(v.returned)}`, 'less']);
   for (const i of v.items) lines.push([`${before} ${i.name} × ${i.qty}`, `+ ${money(i.amount)}`]);
   if (v.delivery) lines.push(['Delivery charge', `+ ${money(v.delivery)}`]);
   const y0 = HEAD + 124, room = H - 118 - PAY - 12 - y0, step = Math.min(52, room / lines.length), size = Math.min(29, step * .62);

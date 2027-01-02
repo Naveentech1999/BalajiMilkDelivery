@@ -1,4 +1,4 @@
-const CACHE_NAME = 'balaji-milk-point-v89';
+const CACHE_NAME = 'balaji-milk-point-v90';
 const APP_SHELL = ['/', '/manifest.webmanifest', '/icon-192.png'];
 
 // Keeps the page together with the code it needs, so the app opens at once and without internet.

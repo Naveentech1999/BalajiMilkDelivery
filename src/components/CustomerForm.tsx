@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
-import { BRANDS, deliveryRateFor, getItems, getProducts, noBillByName, withNewRate } from '../lib/billing';
+import { BRANDS, deliveryRateFor, getItems, getProducts, noBillByName, RATE_MARK, withNewRate } from '../lib/billing';
 import type { Customer, ExtraItem, MilkProduct } from '../lib/types';
 import { Field, Sheet } from './ui';
 
@@ -29,7 +29,7 @@ export default function CustomerForm({ customer, onSave, onClose }: { customer: 
     e.preventDefault(); setBusy(true);
     const list = products.map(p => ({ ...p, dailyQuantity: Number(p.dailyQuantity), unitPrice: Number(p.unitPrice) }));
     const { id: _, ...first } = list[0];
-    const ok = await onSave({ ...form, ...first, products: list, items: items.map(i => ({ ...i, name: i.name.trim(), price: Number(i.price) })), deliveryChargeRate: Number(rate), rateSet: 2, openingBalance: customer?.openingBalance ?? 0, advanceBalance: customer?.advanceBalance ?? 0, ...(noBill === undefined ? {} : { noBill }) });
+    const ok = await onSave({ ...form, ...first, products: list, items: items.map(i => ({ ...i, name: i.name.trim(), price: Number(i.price) })), deliveryChargeRate: Number(rate), rateSet: RATE_MARK, openingBalance: customer?.openingBalance ?? 0, advanceBalance: customer?.advanceBalance ?? 0, ...(noBill === undefined ? {} : { noBill }) });
     if (!ok) setBusy(false);
   }
   const text = (k: 'name' | 'apartment' | 'floor' | 'address', label: string, required = false) =>

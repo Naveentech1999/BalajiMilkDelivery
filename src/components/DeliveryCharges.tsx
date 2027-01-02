@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { type DeliveryMode, deliveryRateFor, getProducts, inShilpi, nameFlat, SHILPI_RATE, OTHER_RATE, unitLabel } from '../lib/billing';
+import { type DeliveryMode, deliveryRateFor, getProducts, lowRate, nameFlat, SHILPI_RATE, OTHER_RATE, unitLabel } from '../lib/billing';
 import { money } from '../lib/format';
 import { store } from '../lib/store';
 import type { Customer } from '../lib/types';
@@ -18,7 +18,7 @@ export default function DeliveryCharges({ customers, mode, actions, onClose }: {
     const products = getProducts(c), units = products.reduce((s, p) => s + p.dailyQuantity, 0), rate = deliveryRateFor(c);
     return { c, units, rate, litres: products.some(p => p.unit !== 'packet'), changed: Number(c.deliveryChargeRate) !== rate };
   }).sort((a, b) => nameFlat(a.c).localeCompare(nameFlat(b.c), 'en', { numeric: true }));
-  const groups = [{ title: 'Shilpi flats', rate: SHILPI_RATE, list: rows.filter(r => inShilpi(r.c)) }, { title: 'All other customers', rate: OTHER_RATE, list: rows.filter(r => !inShilpi(r.c)) }];
+  const groups = [{ title: 'Shilpi, KBR 1 and KBR 2', rate: SHILPI_RATE, list: rows.filter(r => lowRate(r.c)) }, { title: 'All other customers', rate: OTHER_RATE, list: rows.filter(r => !lowRate(r.c)) }];
   const changes = rows.filter(r => r.changed);
 
   async function apply(rates: Rates, message: string, keep?: Rates) {

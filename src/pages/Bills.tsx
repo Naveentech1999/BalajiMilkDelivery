@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Bike, ChevronLeft, ChevronRight, Download, FileText, Save, Share2 } from 'lucide-react';
+import { Bike, ChevronLeft, ChevronRight, Download, Eraser, FileText, Save, Share2, Undo2 } from 'lucide-react';
 import { useMonths } from '../App';
 import DeliveryCharges, { KEY as OLD_RATES } from '../components/DeliveryCharges';
 import { CustomerCard, Empty, SearchBox } from '../components/ui';
@@ -45,6 +45,8 @@ export default function Bills({ customers, mode, actions }: PageProps) {
     store.setDeliveryRates(Object.fromEntries(todo.map(c => [c.id!, withNewRate(c).deliveryChargeRate]))).catch(e => actions.notify('Delivery charges were not saved: ' + (e as Error).message));
     return changed.length;
   };
+  /** This one bill charges regular milk, absent days, items and delivery only. */
+  const setPlain = (c: Customer, m: string, on: boolean) => void actions.run(() => store.saveCustomer({ plainBills: [...(c.plainBills || []).filter(x => x !== m), ...(on ? [m] : [])] }, c.id), on ? 'Extra and returned milk removed from this bill' : 'Extra and returned milk are back on this bill');
   const attempt = async (task: () => Promise<unknown>) => { try { const m = await task(); if (typeof m === 'string' && m) actions.notify(m); } catch (e) { actions.notify('Failed: ' + (e as Error).message); } };
 
   const [making, setMaking] = useState(''), [charges, setCharges] = useState(false);
@@ -67,7 +69,7 @@ export default function Bills({ customers, mode, actions }: PageProps) {
       <p>Bills charge {monthName(month)} milk and take off {monthName(stepMonth(month, -1))} absent days.</p></section>
     {registers && everyone.length > 0 && <section className="card all-bills">
       <h2>{greet.newYear ? `${greet.lines.join(' ')} bills` : 'All bills together'}</h2>
-      <p>{everyone.length} {everyone.length === 1 ? 'bill' : 'bills'} for {monthLabel(month)} on {Math.ceil(everyone.length / PER_PAGE)} A4 {everyone.length > PER_PAGE ? 'pages' : 'page'}, {PER_PAGE} on each page. Delivery charge: Shilpi ₹30, others ₹40 for each packet.</p>
+      <p>{everyone.length} {everyone.length === 1 ? 'bill' : 'bills'} for {monthLabel(month)} on {Math.ceil(everyone.length / PER_PAGE)} A4 {everyone.length > PER_PAGE ? 'pages' : 'page'}, {PER_PAGE} on each page. Delivery charge: Shilpi, KBR 1 and KBR 2 ₹30, others ₹40 for each packet.</p>
       {others.length > 0 && <div className="other-months"><b>Different month</b>{others.map(b => <span key={b.customer.id}>{nameFlat(b.customer)}: {monthLabel(b.month)}</span>)}
         <button type="button" className="btn text small" onClick={() => setOwn({})}>Use {monthLabel(month)} for all</button></div>}
       {unmarked.length > 0 && <details><summary>{unmarked.length} {unmarked.length === 1 ? 'customer has' : 'customers have'} {monthName(stepMonth(month, -1))} days not marked</summary>
@@ -88,6 +90,7 @@ export default function Bills({ customers, mode, actions }: PageProps) {
         <MonthPicker label={`Month on the bill of ${c.name}`} value={billFor} onChange={m => setOwnMonth(c, m)} />
         <p className="hint">{before}: {v.deliveredDays} present days · {v.absentDays} absent days</p>
         <dl>{lines.map(([k, a]) => <div className="contents" key={k}><dt>{k}</dt><dd>{a}</dd></div>)}<dt className="total">Total due</dt><dd className="total">{money(v.total)}</dd></dl>
+        {(v.plain || v.extraQty > 0 || v.returnedQty > 0) && <button type="button" className="btn wide ghost plain-bill" disabled={wait} onClick={() => setPlain(c, billFor, !v.plain)}>{v.plain ? <><Undo2 size={16} /> Put back extra and returned milk</> : <><Eraser size={16} /> Remove extra and returned milk</>}</button>}
         <button className="btn wide" disabled={wait} onClick={() => void attempt(() => { saveRates(); return shareBill(c, billFor, r, mode); })}><Share2 size={17} /> Share {monthLabel(billFor)} bill</button>
         <div className="row"><button className="btn ghost small grow" disabled={wait} onClick={() => void attempt(() => { saveRates(); return billPdf(c, billFor, r, mode); })}><Download size={15} /> PDF</button>
           <button className="btn ghost small grow" disabled={wait} onClick={() => void attempt(async () => (await store.saveBill({ customerId: c.id!, customerName: c.name, month: billFor, ...v })) ? 'Draft bill saved' : 'A bill already exists for this month')}><Save size={15} /> Save draft bill</button></div>

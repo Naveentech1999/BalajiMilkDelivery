@@ -95,7 +95,7 @@ export function Settings({ mode, setMode }: { mode: DeliveryMode; setMode: (m: D
     <div className="card pad">
       <Field label="Delivery charge calculation"><select value={mode} onChange={e => setMode(e.target.value as DeliveryMode)}>
         <option value="monthly">Per subscribed unit per month</option><option value="daily">Per delivered unit per day</option></select></Field>
-      <p className="hint">New customers start at ₹30 per unit. Change the rate on each customer. This setting is remembered on this device.</p>
+      <p className="hint">New customers start at ₹30 per unit in Shilpi, KBR 1 and KBR 2, and ₹40 elsewhere. Change the rate on each customer. This setting is remembered on this device.</p>
     </div>
     <div className="card pad"><Appearance /></div>
   </>;
