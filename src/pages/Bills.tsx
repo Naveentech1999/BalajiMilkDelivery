@@ -3,7 +3,8 @@ import { Bike, ChevronLeft, ChevronRight, Download, Eraser, FileText, Save, Shar
 import { useMonths } from '../App';
 import DeliveryCharges, { KEY as OLD_RATES } from '../components/DeliveryCharges';
 import { CustomerCard, Empty, SearchBox } from '../components/ui';
-import { calc, flatNo, isBilled, matches, nameFlat, needsRate, productSummary, withNewRate } from '../lib/billing';
+import { calc, isBilled, matches, nameFlat, needsRate, productSummary, withNewRate } from '../lib/billing';
+import { sheetsOf } from '../lib/buildings';
 import { billGreeting, PER_PAGE } from '../lib/billCards';
 import { allBillsPdf, billPdf, shareBill } from '../lib/exports';
 import { daysInMonth, money, monthKey, monthLabel, monthName, stepMonth } from '../lib/format';
@@ -50,10 +51,9 @@ export default function Bills({ customers, mode, actions }: PageProps) {
   const attempt = async (task: () => Promise<unknown>) => { try { const m = await task(); if (typeof m === 'string' && m) actions.notify(m); } catch (e) { actions.notify('Failed: ' + (e as Error).message); } };
 
   const [making, setMaking] = useState(''), [charges, setCharges] = useState(false);
-  // Flat order, so printed bills can be handed out door by door.
   const everyone = active.map(c => ({ customer: c, register: registerOf(c), month: monthOf(c) }))
-    .filter(b => calc(b.customer, b.month, b.register, mode).total > 0)
-    .sort((a, b) => (flatNo(a.customer) || '~').localeCompare(flatNo(b.customer) || '~', 'en', { numeric: true }) || a.customer.name.localeCompare(b.customer.name));
+    .filter(b => calc(b.customer, b.month, b.register, mode).total > 0);
+  const pages = sheetsOf(everyone, PER_PAGE).length; // building by building, in flat order
   const greet = billGreeting(month), ready = everyone.every(b => loaded[stepMonth(b.month, -1)]), others = everyone.filter(b => b.month !== month);
   const lastDay = (m: string) => (m === monthKey() ? new Date().getDate() : m > monthKey() ? 0 : daysInMonth(m));
   const unmarked = everyone.map(b => ({ c: b.customer, days: Array.from({ length: lastDay(stepMonth(b.month, -1)) }, (_, i) => String(i + 1)).filter(d => !b.register?.days?.[d]).length })).filter(x => x.days > 0);
@@ -69,7 +69,7 @@ export default function Bills({ customers, mode, actions }: PageProps) {
       <p>Bills charge {monthName(month)} milk and take off {monthName(stepMonth(month, -1))} absent days.</p></section>
     {registers && everyone.length > 0 && <section className="card all-bills">
       <h2>{greet.newYear ? `${greet.lines.join(' ')} bills` : 'All bills together'}</h2>
-      <p>{everyone.length} {everyone.length === 1 ? 'bill' : 'bills'} for {monthLabel(month)} on {Math.ceil(everyone.length / PER_PAGE)} A4 {everyone.length > PER_PAGE ? 'pages' : 'page'}, {PER_PAGE} on each page. Delivery charge: Shilpi, KBR 1 and KBR 2 ₹30, others ₹40 for each packet.</p>
+      <p>{everyone.length} {everyone.length === 1 ? 'bill' : 'bills'} for {monthLabel(month)} on {pages} A4 {pages > 1 ? 'pages' : 'page'}, {PER_PAGE} on each page. Delivery charge: Shilpi, KBR 1 and KBR 2 ₹30, others ₹40 for each packet.</p>
       {others.length > 0 && <div className="other-months"><b>Different month</b>{others.map(b => <span key={b.customer.id}>{nameFlat(b.customer)}: {monthLabel(b.month)}</span>)}
         <button type="button" className="btn text small" onClick={() => setOwn({})}>Use {monthLabel(month)} for all</button></div>}
       {unmarked.length > 0 && <details><summary>{unmarked.length} {unmarked.length === 1 ? 'customer has' : 'customers have'} {monthName(stepMonth(month, -1))} days not marked</summary>
