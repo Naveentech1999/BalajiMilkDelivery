@@ -1,7 +1,6 @@
 import newYearArt from '../assets/bill-newyear.webp';
 import riderArt from '../assets/rider-cut.webp';
 import { address, calc, flatNo, getProducts, unitLabel, type DeliveryMode } from './billing';
-import { groupByBuilding, sheetsOf } from './buildings';
 import { festivalNow } from './festivals';
 import { money, monthLabel, monthName, stepMonth } from './format';
 import type { Customer, MonthlyRegister } from './types';
@@ -122,11 +121,11 @@ export async function billPagePdf(bill: BillInput, month: string, mode: Delivery
   return pdf.output('blob');
 }
 
-/** Everybody's bills on A4 paper: two across, three down, one building after another, with dotted lines to cut along. */
+/** Everybody's bills on A4 paper: two across, three down, with dotted lines to cut along. */
 export async function billSheetsPdf(bills: BillInput[], month: string, mode: DeliveryMode, onPage?: (page: number, pages: number) => void) {
   const [{ jsPDF }, pics] = await Promise.all([import('jspdf'), art()]);
-  const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: false }), sheets = sheetsOf(groupByBuilding(bills), PER_PAGE), pages = sheets.length;
-  const PW = 2100, PH = 2970, gapX = 60, gapY = 30, mx = (PW - 2 * W - gapX) / 2, my = 82;
+  const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: false }), pages = Math.ceil(bills.length / PER_PAGE);
+  const PW = 2100, PH = 2970, gapX = 60, gapY = 40, mx = (PW - 2 * W - gapX) / 2, my = (PH - 3 * H - 2 * gapY) / 2;
   for (let p = 0; p < pages; p++) {
     onPage?.(p + 1, pages);
     await new Promise(done => setTimeout(done)); // lets the button show its progress
@@ -135,11 +134,7 @@ export async function billSheetsPdf(bills: BillInput[], month: string, mode: Del
     g.moveTo(PW / 2, 0); g.lineTo(PW / 2, PH);
     for (const row of [1, 2]) { const y = my + row * (H + gapY) - gapY / 2; g.moveTo(0, y); g.lineTo(PW, y); }
     g.stroke(); g.setLineDash([]);
-    // Building name on top of the sheet, on a white patch over the cutting line
-    g.font = `800 36px ${FONT}`; let title = sheets[p].title; while (title.length > 3 && g.measureText(title).width > PW - 200) title = title.slice(0, -2) + '…';
-    const tw = g.measureText(title).width; g.fillStyle = '#fff'; g.fillRect(PW / 2 - tw / 2 - 24, 0, tw + 48, my);
-    g.fillStyle = '#1d2b16'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(title, PW / 2, 62);
-    sheets[p].bills.forEach((b, i) => drawBill(g, mx + (i % 2) * (W + gapX), my + Math.floor(i / 2) * (H + gapY), b, month, mode, pics));
+    bills.slice(p * PER_PAGE, (p + 1) * PER_PAGE).forEach((b, i) => drawBill(g, mx + (i % 2) * (W + gapX), my + Math.floor(i / 2) * (H + gapY), b, month, mode, pics));
     if (p) pdf.addPage('a4');
     pdf.addImage(canvas.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 210, 297);
     canvas.width = canvas.height = 0; // frees the phone's memory before the next page

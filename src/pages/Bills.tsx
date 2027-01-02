@@ -3,8 +3,7 @@ import { Bike, ChevronLeft, ChevronRight, Download, Eraser, FileText, Save, Shar
 import { useMonths } from '../App';
 import DeliveryCharges, { KEY as OLD_RATES } from '../components/DeliveryCharges';
 import { CustomerCard, Empty, SearchBox } from '../components/ui';
-import { calc, isBilled, matches, nameFlat, needsRate, productSummary, withNewRate } from '../lib/billing';
-import { groupByBuilding, sheetsOf } from '../lib/buildings';
+import { calc, flatNo, isBilled, matches, nameFlat, needsRate, productSummary, withNewRate } from '../lib/billing';
 import { billGreeting, PER_PAGE } from '../lib/billCards';
 import { allBillsPdf, billPdf, shareBill } from '../lib/exports';
 import { daysInMonth, money, monthKey, monthLabel, monthName, stepMonth } from '../lib/format';
@@ -51,17 +50,16 @@ export default function Bills({ customers, mode, actions }: PageProps) {
   const attempt = async (task: () => Promise<unknown>) => { try { const m = await task(); if (typeof m === 'string' && m) actions.notify(m); } catch (e) { actions.notify('Failed: ' + (e as Error).message); } };
 
   const [making, setMaking] = useState(''), [charges, setCharges] = useState(false);
+  // Flat order, so printed bills can be handed out door by door.
   const everyone = active.map(c => ({ customer: c, register: registerOf(c), month: monthOf(c) }))
-    .filter(b => calc(b.customer, b.month, b.register, mode).total > 0);
-  // Building by building in flat order, so printed bills can be handed out door by door.
-  const groups = groupByBuilding(everyone), pages = sheetsOf(groups, PER_PAGE).length;
-  const left = customers.filter(c => !everyone.some(b => b.customer.id === c.id)).map(c => ({ c, why: !c.active ? 'Paused' : !isBilled(c) ? 'No bill' : 'Amount is ₹0' }));
+    .filter(b => calc(b.customer, b.month, b.register, mode).total > 0)
+    .sort((a, b) => (flatNo(a.customer) || '~').localeCompare(flatNo(b.customer) || '~', 'en', { numeric: true }) || a.customer.name.localeCompare(b.customer.name));
   const greet = billGreeting(month), ready = everyone.every(b => loaded[stepMonth(b.month, -1)]), others = everyone.filter(b => b.month !== month);
   const lastDay = (m: string) => (m === monthKey() ? new Date().getDate() : m > monthKey() ? 0 : daysInMonth(m));
   const unmarked = everyone.map(b => ({ c: b.customer, days: Array.from({ length: lastDay(stepMonth(b.month, -1)) }, (_, i) => String(i + 1)).filter(d => !b.register?.days?.[d]).length })).filter(x => x.days > 0);
-  const makeAll = (share: boolean, bills = everyone, title = '') => attempt(async () => {
+  const makeAll = (share: boolean) => attempt(async () => {
     const n = saveRates();
-    try { const done = await allBillsPdf(bills, month, mode, share, title, (p, n) => setMaking(`Making page ${p} of ${n}…`)); return n ? `${done ? done + '. ' : ''}Delivery charges updated for ${n} ${n === 1 ? 'customer' : 'customers'}` : done; } finally { setMaking(''); }
+    try { const done = await allBillsPdf(everyone, month, mode, share, (p, n) => setMaking(`Making page ${p} of ${n}…`)); return n ? `${done ? done + '. ' : ''}Delivery charges updated for ${n} ${n === 1 ? 'customer' : 'customers'}` : done; } finally { setMaking(''); }
   });
 
   return <>
@@ -71,7 +69,7 @@ export default function Bills({ customers, mode, actions }: PageProps) {
       <p>Bills charge {monthName(month)} milk and take off {monthName(stepMonth(month, -1))} absent days.</p></section>
     {registers && everyone.length > 0 && <section className="card all-bills">
       <h2>{greet.newYear ? `${greet.lines.join(' ')} bills` : 'All bills together'}</h2>
-      <p>{everyone.length} {everyone.length === 1 ? 'bill' : 'bills'} for {monthLabel(month)} on {pages} A4 {pages > 1 ? 'pages' : 'page'}, apartment by apartment, up to {PER_PAGE} on each page. Delivery charge: Shilpi, KBR 1 and KBR 2 ₹30, others ₹40 for each packet.</p>
+      <p>{everyone.length} {everyone.length === 1 ? 'bill' : 'bills'} for {monthLabel(month)} on {Math.ceil(everyone.length / PER_PAGE)} A4 {everyone.length > PER_PAGE ? 'pages' : 'page'}, {PER_PAGE} on each page. Delivery charge: Shilpi, KBR 1 and KBR 2 ₹30, others ₹40 for each packet.</p>
       {others.length > 0 && <div className="other-months"><b>Different month</b>{others.map(b => <span key={b.customer.id}>{nameFlat(b.customer)}: {monthLabel(b.month)}</span>)}
         <button type="button" className="btn text small" onClick={() => setOwn({})}>Use {monthLabel(month)} for all</button></div>}
       {unmarked.length > 0 && <details><summary>{unmarked.length} {unmarked.length === 1 ? 'customer has' : 'customers have'} {monthName(stepMonth(month, -1))} days not marked</summary>
@@ -79,11 +77,6 @@ export default function Bills({ customers, mode, actions }: PageProps) {
         <ul>{unmarked.map(x => <li key={x.c.id}>{nameFlat(x.c)}<b>{x.days} {x.days === 1 ? 'day' : 'days'}</b></li>)}</ul></details>}
       <button className="btn wide gradient" disabled={!!making || !ready} onClick={() => void makeAll(false)}><FileText size={18} /> {making || 'Download all bills (A4 PDF)'}</button>
       <button className="btn wide ghost" disabled={!!making || !ready} onClick={() => void makeAll(true)}><Share2 size={17} /> Share all bills PDF</button>
-      <h3 className="by-building-title">Apartment wise</h3>
-      <ul className="by-building">{groups.map(g => <li key={g.title}><details><summary><strong>{g.title}</strong><small>{g.bills.length} {g.bills.length === 1 ? 'bill' : 'bills'} · see flats</small></summary>
-        <p>{g.bills.map(b => [b.customer.floor || b.customer.apartment, b.customer.name].filter(Boolean).join(' ')).join(', ')}</p></details>
-        <button type="button" className="btn ghost small" aria-label={`Download ${g.title} bills`} disabled={!!making || !ready} onClick={() => void makeAll(false, g.bills, g.title)}><Download size={15} /> PDF</button></li>)}</ul>
-      {left.length > 0 && <details><summary>{left.length} {left.length === 1 ? 'customer is' : 'customers are'} not in the PDF</summary><ul>{left.map(x => <li key={x.c.id}>{nameFlat(x.c)}<b>{x.why}</b></li>)}</ul></details>}
       <button className="btn wide ghost" onClick={() => setCharges(true)}><Bike size={18} /> Check delivery charges</button>
     </section>}
     {charges && <DeliveryCharges customers={customers} mode={mode} actions={actions} onClose={() => setCharges(false)} />}
