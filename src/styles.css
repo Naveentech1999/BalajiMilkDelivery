@@ -308,3 +308,6 @@ main>:nth-child(2){animation-delay:.05s}main>:nth-child(3){animation-delay:.1s}m
 .with-video .banner-text::before{background:radial-gradient(closest-side,#ffffffe6 40%,#ffffff99 66%,#fff0)}
 @media(max-width:375px){.with-video .banner-text{top:8px;right:6px}.with-video .tagline{font-size:11.5px}}
 .plain-bill{margin-bottom:8px}
+.by-building-title{margin:16px 0 6px;font-size:15px}.by-building{list-style:none;margin:0 0 12px;padding:0}.by-building li{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.all-bills .by-building details{flex:1;min-width:0;margin:0;padding:0;background:none}.by-building summary{cursor:pointer}.by-building summary small{display:block;font-weight:600;opacity:.75}.by-building details p{margin:6px 0 0;font-size:13px}.by-building .btn{flex:none}
+.all-bills .by-building{max-height:none}.all-bills .by-building .btn{width:auto}.all-bills .by-building summary{padding:0}

@@ -33,10 +33,10 @@ export async function billPdf(c: Customer, month: string, register: MonthlyRegis
   save(await billPagePdf({ customer: c, register }, month, mode), `${fileName(nameFlat(c))}-${month}.pdf`);
 }
 
-/** Every customer's bill on A4 pages, six on a page. Shares the file, or saves it when sharing is not possible. */
-export async function allBillsPdf(bills: BillInput[], month: string, mode: DeliveryMode, share: boolean, onPage: (page: number, pages: number) => void) {
+/** Bills on A4 pages, six on a page; `title` names the building when only one is wanted. Shares the file, or saves it when sharing is not possible. */
+export async function allBillsPdf(bills: BillInput[], month: string, mode: DeliveryMode, share: boolean, title: string, onPage: (page: number, pages: number) => void) {
   checkDownloads();
-  const blob = await billSheetsPdf(bills, month, mode, onPage), name = `Balaji-Milk-Bills-${month}.pdf`;
+  const blob = await billSheetsPdf(bills, month, mode, onPage), name = `Balaji-Milk-Bills-${title ? fileName(title) + '-' : ''}${month}.pdf`;
   const file = new File([blob], name, { type: 'application/pdf' });
   if (share && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], title: `Milk bills - ${monthLabel(month)}` }); return ''; }
