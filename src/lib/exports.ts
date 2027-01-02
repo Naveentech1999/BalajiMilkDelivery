@@ -1,4 +1,4 @@
-import { billImage, billPagePdf, billSheetsPdf, type BillInput, type ListRow } from './billCards';
+import { billImage, billPagePdf, billSheetsPdf, type BillInput } from './billCards';
 import { address, calc, nameFlat, dayQty, getProducts, isBilled, unitLabel, type DeliveryMode } from './billing';
 import { money, monthLabel } from './format';
 import type { Customer, MonthlyRegister } from './types';
@@ -34,9 +34,9 @@ export async function billPdf(c: Customer, month: string, register: MonthlyRegis
 }
 
 /** Bills on A4 pages, six on a page; `title` names the building when only one is wanted. Shares the file, or saves it when sharing is not possible. */
-export async function allBillsPdf(bills: BillInput[], month: string, mode: DeliveryMode, share: boolean, title: string, people: ListRow[], onPage: (page: number, pages: number) => void) {
+export async function allBillsPdf(bills: BillInput[], month: string, mode: DeliveryMode, share: boolean, title: string, onPage: (page: number, pages: number) => void) {
   checkDownloads();
-  const blob = await billSheetsPdf(bills, month, mode, people, onPage), name = `Balaji-Milk-Bills-${title ? fileName(title) + '-' : ''}${month}.pdf`;
+  const blob = await billSheetsPdf(bills, month, mode, onPage), name = `Balaji-Milk-Bills-${title ? fileName(title) + '-' : ''}${month}.pdf`;
   const file = new File([blob], name, { type: 'application/pdf' });
   if (share && navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file], title: `Milk bills - ${monthLabel(month)}` }); return ''; }

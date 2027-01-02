@@ -56,14 +56,12 @@ export default function Bills({ customers, mode, actions }: PageProps) {
   // Building by building in flat order, so printed bills can be handed out door by door.
   const groups = groupByBuilding(everyone), pages = sheetsOf(groups, PER_PAGE).length;
   const left = customers.filter(c => !everyone.some(b => b.customer.id === c.id)).map(c => ({ c, why: !c.active ? 'Paused' : !isBilled(c) ? 'No bill' : 'Amount is ₹0' }));
-  // The list in front of the bills has every customer, also those without a bill.
-  const people = [...everyone.map(b => ({ customer: b.customer, amount: calc(b.customer, b.month, b.register, mode).total })), ...left.map(x => ({ customer: x.c, amount: 0, note: x.why }))];
   const greet = billGreeting(month), ready = everyone.every(b => loaded[stepMonth(b.month, -1)]), others = everyone.filter(b => b.month !== month);
   const lastDay = (m: string) => (m === monthKey() ? new Date().getDate() : m > monthKey() ? 0 : daysInMonth(m));
   const unmarked = everyone.map(b => ({ c: b.customer, days: Array.from({ length: lastDay(stepMonth(b.month, -1)) }, (_, i) => String(i + 1)).filter(d => !b.register?.days?.[d]).length })).filter(x => x.days > 0);
   const makeAll = (share: boolean, bills = everyone, title = '') => attempt(async () => {
     const n = saveRates();
-    try { const done = await allBillsPdf(bills, month, mode, share, title, title ? [] : people, (p, n) => setMaking(`Making page ${p} of ${n}…`)); return n ? `${done ? done + '. ' : ''}Delivery charges updated for ${n} ${n === 1 ? 'customer' : 'customers'}` : done; } finally { setMaking(''); }
+    try { const done = await allBillsPdf(bills, month, mode, share, title, (p, n) => setMaking(`Making page ${p} of ${n}…`)); return n ? `${done ? done + '. ' : ''}Delivery charges updated for ${n} ${n === 1 ? 'customer' : 'customers'}` : done; } finally { setMaking(''); }
   });
 
   return <>
@@ -73,7 +71,7 @@ export default function Bills({ customers, mode, actions }: PageProps) {
       <p>Bills charge {monthName(month)} milk and take off {monthName(stepMonth(month, -1))} absent days.</p></section>
     {registers && everyone.length > 0 && <section className="card all-bills">
       <h2>{greet.newYear ? `${greet.lines.join(' ')} bills` : 'All bills together'}</h2>
-      <p>{everyone.length} {everyone.length === 1 ? 'bill' : 'bills'} for {monthLabel(month)} on {pages} A4 {pages > 1 ? 'pages' : 'page'}, apartment by apartment, up to {PER_PAGE} on each page. The PDF starts with a list of all {customers.length} customers. Delivery charge: Shilpi, KBR 1 and KBR 2 ₹30, others ₹40 for each packet.</p>
+      <p>{everyone.length} {everyone.length === 1 ? 'bill' : 'bills'} for {monthLabel(month)} on {pages} A4 {pages > 1 ? 'pages' : 'page'}, apartment by apartment, up to {PER_PAGE} on each page. Delivery charge: Shilpi, KBR 1 and KBR 2 ₹30, others ₹40 for each packet.</p>
       {others.length > 0 && <div className="other-months"><b>Different month</b>{others.map(b => <span key={b.customer.id}>{nameFlat(b.customer)}: {monthLabel(b.month)}</span>)}
         <button type="button" className="btn text small" onClick={() => setOwn({})}>Use {monthLabel(month)} for all</button></div>}
       {unmarked.length > 0 && <details><summary>{unmarked.length} {unmarked.length === 1 ? 'customer has' : 'customers have'} {monthName(stepMonth(month, -1))} days not marked</summary>

@@ -122,54 +122,11 @@ export async function billPagePdf(bill: BillInput, month: string, mode: Delivery
   return pdf.output('blob');
 }
 
-/** One line of the customer list; `note` says why there is no bill. */
-export interface ListRow { customer: Customer; amount: number; note?: string }
-
-/** All customers, building by building, on A4 pages that go before the bills. */
-function listPages(rows: ListRow[], month: string) {
-  const groups = groupByBuilding(rows), ROW = 58, TOP = 300, BOTTOM = 2850, L = 90, R = 2010, out: HTMLCanvasElement[] = [];
-  let g!: CanvasRenderingContext2D, y = BOTTOM, count = 0;
-  const put = (s: string, x: number, size: number, weight: number, color: string, max: number, align: CanvasTextAlign = 'left') => {
-    g.font = `${weight} ${size}px ${FONT}`; g.fillStyle = color; g.textAlign = align; g.textBaseline = 'alphabetic';
-    let t = s; while (t.length > 1 && g.measureText(t).width > max) t = t.slice(0, -2) + '…';
-    g.fillText(t, x, y + 40);
-  };
-  const page = () => {
-    const made = canvasOf(2100, 2970); g = made.g; out.push(made.canvas);
-    g.fillStyle = '#355e1d'; g.fillRect(0, 0, 2100, 200);
-    y = 50; put('BALAJI MILK DELIVERY', L, 46, 800, '#fff', 1100); put(monthLabel(month), R, 46, 800, '#ffd98a', 700, 'right');
-    y = 112; put('All customers, apartment wise', L, 32, 600, '#d6f08c', 1100); put(`${rows.length} customers · page ${out.length}`, R, 32, 600, '#d6f08c', 700, 'right');
-    y = 214; put('No.', L, 27, 700, '#5d6b55', 100); put('Flat', L + 110, 27, 700, '#5d6b55', 250); put('Customer', L + 400, 27, 700, '#5d6b55', 500); put('Daily milk', L + 950, 27, 700, '#5d6b55', 600); put('Bill', R, 27, 700, '#5d6b55', 200, 'right');
-    y = TOP - 20;
-  };
-  const head = (title: string, n: number, more: boolean) => { g.fillStyle = '#e4efcf'; g.fillRect(L - 20, y, R - L + 40, ROW); put(`${title}${more ? ' (continued)' : ''}`, L, 34, 800, '#1d2b16', 1200); put(`${n} ${n === 1 ? 'customer' : 'customers'}`, R, 29, 700, '#355e1d', 500, 'right'); y += ROW + 4; };
-  for (const { title, bills: list } of groups) {
-    if (y + ROW * 3 > BOTTOM) page();
-    head(title, list.length, false);
-    for (const { customer: c, amount, note } of list) {
-      if (y + ROW > BOTTOM) { page(); head(title, list.length, true); }
-      put(String(++count), L, 29, 600, '#5d6b55', 100); put(c.floor?.trim() || c.apartment?.trim() || '-', L + 110, 31, 800, '#355e1d', 270); put(c.name, L + 400, 31, 700, '#1d2b16', 530);
-      put(getProducts(c).map(p => `${p.brand} ${p.milkType} ${p.dailyQuantity} ${unitLabel(p.unit, p.dailyQuantity)}`).join(' + '), L + 950, 27, 600, '#2f3d28', 690);
-      put(note || money(amount), R, note ? 27 : 31, note ? 600 : 800, note ? '#b83a32' : '#1d2b16', 260, 'right');
-      g.fillStyle = '#e6eddb'; g.fillRect(L, y + ROW - 2, R - L, 2); y += ROW;
-    }
-    if (list.length === 1) { y += 18; continue; }
-    const due = list.reduce((s, r) => s + (r.note ? 0 : r.amount), 0); if (y + ROW > BOTTOM) page();
-    put(`${title} total`, L + 400, 30, 800, '#355e1d', 900); put(money(due), R, 32, 800, '#b8420f', 400, 'right'); y += ROW + 22;
-  }
-  if (y + 90 > BOTTOM) page();
-  g.fillStyle = '#355e1d'; g.fillRect(L - 20, y, R - L + 40, 84); y += 14;
-  put('TOTAL OF ALL BILLS', L, 36, 800, '#fff', 900); put(money(rows.reduce((s, r) => s + (r.note ? 0 : r.amount), 0)), R, 42, 800, '#ffd98a', 600, 'right');
-  return out;
-}
-
 /** Everybody's bills on A4 paper: two across, three down, one building after another, with dotted lines to cut along. */
-export async function billSheetsPdf(bills: BillInput[], month: string, mode: DeliveryMode, people: ListRow[], onPage?: (page: number, pages: number) => void) {
+export async function billSheetsPdf(bills: BillInput[], month: string, mode: DeliveryMode, onPage?: (page: number, pages: number) => void) {
   const [{ jsPDF }, pics] = await Promise.all([import('jspdf'), art()]);
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', compress: false }), sheets = sheetsOf(groupByBuilding(bills), PER_PAGE), pages = sheets.length;
   const PW = 2100, PH = 2970, gapX = 60, gapY = 30, mx = (PW - 2 * W - gapX) / 2, my = 82;
-  const lists = people.length ? listPages(people, month) : [];
-  lists.forEach((canvas, i) => { if (i) pdf.addPage('a4'); pdf.addImage(canvas.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 210, 297); canvas.width = canvas.height = 0; });
   for (let p = 0; p < pages; p++) {
     onPage?.(p + 1, pages);
     await new Promise(done => setTimeout(done)); // lets the button show its progress
@@ -183,7 +140,7 @@ export async function billSheetsPdf(bills: BillInput[], month: string, mode: Del
     const tw = g.measureText(title).width; g.fillStyle = '#fff'; g.fillRect(PW / 2 - tw / 2 - 24, 0, tw + 48, my);
     g.fillStyle = '#1d2b16'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(title, PW / 2, 62);
     sheets[p].bills.forEach((b, i) => drawBill(g, mx + (i % 2) * (W + gapX), my + Math.floor(i / 2) * (H + gapY), b, month, mode, pics));
-    if (p || lists.length) pdf.addPage('a4');
+    if (p) pdf.addPage('a4');
     pdf.addImage(canvas.toDataURL('image/jpeg', .9), 'JPEG', 0, 0, 210, 297);
     canvas.width = canvas.height = 0; // frees the phone's memory before the next page
   }
